@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { AppShell } from "./components/AppShell/AppShell";
 import { RequireAuth } from "./features/auth/RequireAuth";
+import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { Placeholder } from "./pages/Placeholder";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -11,7 +12,7 @@ export const router = createBrowserRouter([
   {
     element: <AppShell />,
     children: [
-      { path: "/", element: <Placeholder title="Небо зараз" note={SOON} /> },
+      { path: "/", element: <HomePage /> },
       { path: "/passes", element: <Placeholder title="Прольоти" note={SOON} /> },
       { path: "/night", element: <Placeholder title="Якість ночі" note={SOON} /> },
       { path: "/clubs", element: <Placeholder title="Клуби" note={SOON} /> },

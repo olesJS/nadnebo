@@ -18,8 +18,10 @@
     "@tanstack/react-query": "^5.108.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-globe.gl": "^2.38.0",
     "react-hook-form": "^7.93.0",
     "react-router": "^8.5.3",
+    "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -27,6 +29,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",

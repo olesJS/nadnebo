@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 3 · `feat/astro-core`. T13 виконано, модуль завершено. Наступна: PR 3, далі T14 [opus].**
+Поточний стан: **модуль 4 · `feat/globe`. T14 виконано. Наступна: T15 [sonnet].**
 
 ---
+
+## 2026-12-10 · T14 · реалістична Земля
+- Зроблено: `scripts/fetch_textures.py` + `make textures` → `frontend/public/textures/earth-day.jpg` (Blue Marble NG, грудень 2004) і `earth-night.jpg` (Black Marble 2016), обидві 4096×2048 JPEG; `react-globe.gl` 2.38 + `three` 0.187; `components/Globe` (ShaderMaterial день/ніч за напрямком на підсонячну точку, атмосфера `--globe-atmosphere`, позначка локації HTML-елементом, ховається за глобусом); `api/sky.ts` `useSubsolarPoint` (`/sky/sun`, щохвилини або для заданого `at`); головна `/` показує глобус; атрибуція NASA Earth Observatory у README і футері.
+- Рішення: старий хост eoimages.gsfc.nasa.gov не відповідає — джерела з assets.science.nasa.gov; Pillow ставиться лише на час запуску скрипта (`uv run --with pillow`), залежності бекенду не змінено; у шейдері нормаль у світових координатах (three-globe повертає меш), напрям на Сонце — через `getCoords` бібліотеки, межа — cos(зенітної відстані) = 0, перехідна смуга ±6° (громадянські сутінки); позначка — HTML, бо шрифти three.js без кирилиці; pixel ratio ≤ 2. Межу перевірено знімком headless Chrome: 2026-12-09 22:18 UTC, підсонячна точка (−22.88°, −156.44°), межа на екваторі ≈ −66.4° — збігається.
+- Відомі проблеми / борг: локацій у фронтенді ще немає (T18) — позначка на заглушці «Львів»; бандл > 500 кБ через three.js (розбити `import()` для глобуса під час T34); червоний фільтр текстур для нічного режиму — T34; FPS виміряти вручну на Intel Mac.
+- Наступна: T15 [sonnet]
 
 ## 2026-12-09 · T13 · зорі й Сонце для фронтенду
 - Зроблено: `astro_core/stars.py` (F12 `hour_angle_to_horizontal`, `star_look_angles`; прецесія `precess_from_j2000`), `sun.py` `subsolar_point`; `GET /api/v1/sky/sun?at=` (за замовчуванням — зараз, наївний час → 422); `scripts/build_sky_data.py` + `make sky-data` → `frontend/public/data/stars.json` (523 зорі, mag ≤ 4.0, 250 з назвами) і `constellations.json` (89 фігур); атрибуція у README. Тести `tests/astro/test_stars.py` (проти Skyfield max 0.0084°), `tests/api/test_sky.py`.

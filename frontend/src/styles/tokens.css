@@ -13,6 +13,7 @@
   --on-accent: #17110a;
   --danger: #e0412e;
   --constellation: #3a4049;
+  --globe-atmosphere: #6f8fb8;
 
   /* Typography */
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
@@ -55,4 +56,5 @@
   --accent: #ff5a3c;
   --on-accent: #0a0000;
   --constellation: #4a140c;
+  --globe-atmosphere: #4a140c;
 }

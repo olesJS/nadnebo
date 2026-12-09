@@ -1,0 +1,16 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.globe {
+  height: min(72vh, 760px);
+  border: 1px solid var(--line);
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-13);
+}
