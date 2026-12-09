@@ -11,6 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.ingest.std_magnitude import apply_std_magnitudes
 from app.models import (
     ImportRun,
     OrbitalElements,
@@ -162,6 +163,7 @@ def _store(db: Session, group: SatelliteGroup, payload: list[dict[str, Any]]) ->
             set_={"name": stmt.excluded.name, "intl_designator": stmt.excluded.intl_designator},
         )
     )
+    apply_std_magnitudes(db)
 
     elem_keys = ("norad_id", "epoch", "mean_motion", "eccentricity", "inclination", "raan")
     elem_keys += ("arg_perigee", "mean_anomaly", "bstar", "raw_omm")

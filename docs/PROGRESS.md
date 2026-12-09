@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 3 · `feat/astro-core`. T10 виконано. Наступна: T11 [opus].**
+Поточний стан: **модуль 3 · `feat/astro-core`. T11 виконано. Наступна: T12 [sonnet].**
 
 ---
+
+## 2026-12-09 · T11 · яскравість F11 і сід std_magnitude
+- Зроблено: `app/astro_core/magnitude.py` (F11 `phase_angle` — β при супутнику, `apparent_magnitude` → `None` без m_std, +∞ при β = 180°); `app/ingest/std_magnitude.py` — 27 об'єктів з `quicksat.mag` МакКанца (2026-09-14), `apply_std_magnitudes` заповнює лише порожні `std_magnitude` + `std_mag_source`, викликається в кожному імпорті CelesTrak і вручну `python -m app.ingest.std_magnitude`. Тести `tests/astro/test_magnitude.py` (граничні випадки, β проти Skyfield max 0.0074°), `tests/ingest/test_std_magnitude.py`.
+- Рішення: сід скриптом, а не міграцією — на момент міграції таблиця `satellites` порожня (рядки з'являються з імпортом); не перезаписуємо наявні значення, щоб не губити майбутні правки адміна; конвенція МакКанца (1000 км, фаза 50 %) збігається з нормуванням F11 (−0.753).
+- Відомі проблеми / борг: для CSS (48274) і модулів станцій у `quicksat.mag` величини немає → `null`; спалахи й обертання ступенів не моделюються.
+- Наступна: T12 [sonnet]
 
 ## 2026-12-09 · T10 · пошук прольотів
 - Зроблено: `app/astro_core/propagation.py` (F1 `satrec_from_omm`, `propagate_many` через `SatrecArray`, `propagate`, NaN при помилці SGP4, `is_stale` > 14 діб, `MAX_HORIZON` 7 діб; F2 `orbit_parameters`), `passes.py` (F10 `find_passes` → список `Pass`: схід/кульмінація/захід, Az сходу/заходу, max El у радіанах, межі видимої частини за F8 з кроком 10 с); константа μ. Тести `tests/astro/test_propagation.py`, `test_passes.py`: 703 прольоти проти Skyfield `find_events` у 4 точках, max |Δt| 0.53 с; бенчмарк 150 × 7 діб — 3.8 с.
