@@ -10,9 +10,21 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 1 · `feat/foundation`. PR 1 відкрито, чекає мерджу. Наступна задача: T06 [sonnet].**
+Поточний стан: **модуль 2 · `feat/orbital-data`. T07 виконано. Наступна: PR 2, далі T08 [opus].**
 
 ---
+
+## 2026-12-09 · T07 · планувальник і API каталогу
+- Зроблено: `app/scheduler.py` (APScheduler `BackgroundScheduler`, по одному interval-завданню на активну групу з `refresh_hours`, id `celestrak:<code>`), запуск у lifespan (`SCHEDULER_ENABLED`); `GET /satellites?group=&q=&page=` (по 50, пошук за назвою або NORAD), `GET /satellites/{norad}` (+ останні елементи), `GET /elements/current?group=` (останній OMM на супутник); `GET /admin/imports`, `POST /admin/imports/{source}/run` (`celestrak` або `celestrak:<code>`), лише admin. Тести: `tests/api/test_catalog.py`.
+- Рішення: планувальник стартує до `sync_jobs` — лише запущений планувальник дотримується унікальності id (перевірено тестом); перший запуск через 30 с після старту, повтори відсікає правило 2 год в імпортері; ручний запуск іде тим самим кодом, тож 2 год діють і для нього (може бути `skipped`); `httpx` перенесено з dev у runtime; `uv.lock` перегенеровано uv 0.5 (як в образі), щоб не міняти формат файлу.
+- Відомі проблеми / борг: після рестарту завдання перераховуються з нуля (jobstore у пам'яті) — це нормально завдяки правилу 2 год; зміна `refresh_hours`/`is_active` підхоплюється лише після рестарту (адмінка груп — T3x має викликати `sync_jobs`).
+- Наступна: PR 2, далі T08 [opus]
+
+## 2026-12-09 · T06 · імпортер CelesTrak
+- Зроблено: `app/ingest/celestrak.py` (`parse_omm`, `import_group`, `import_all`) і CLI `app/ingest/run.py` (`make import`). Upsert `satellites`, новий рядок `orbital_elements` лише для нового epoch (`ON CONFLICT DO NOTHING`), членство в групі синхронізується з останньою відповіддю, кожен запуск пишеться в `import_runs` (`source = celestrak:<code>`). Реальний імпорт: stations 18, visual 156, усього 171 супутник.
+- Рішення: правило 2 год рахується від останнього `ok` (помилка вікно не відкриває); не-200 і мережеві помилки — до 3 спроб із паузами 5 і 15 с; 200 з не-JSON тілом — помилка без повторів; один зіпсований запис відкочує весь імпорт групи; `records_upserted` = кількість нових epoch.
+- Відомі проблеми / борг: ліміт «100 помилкових відповідей за 2 год» окремо не рахується (3 спроби на групу його не досягають).
+- Наступна: T07 [sonnet]
 
 ## 2026-12-09 · T05 · авторизація фронтенду
 - Зроблено: `src/api/client.ts` (`apiFetch`, `ApiError` з `status/code/detail`), `src/api/auth.ts` (`useMe` — 401/403 → `null`, `useLogin`, `useRegister`, `useLogout` з очищенням кешу); сторінки `/login`, `/register` (react-hook-form + zod, обмеження як у `RegisterIn`, повтор пароля, помилки сервера над формою); `RequireAuth` (гість → `/login?next=…`, не та роль → «Немає доступу»); `/admin` захищено роллю admin, пункт «Адмін» у навігації лише для адміна; меню користувача в шапці (Radix Dropdown: email, роль, «Вийти»), для гостя — «Увійти».
