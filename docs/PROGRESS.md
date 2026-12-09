@@ -17,7 +17,7 @@ Claude Code дописує сюди запис після кожної зада�
 ## 2026-12-09 · T04 · авторизація бекенду
 - Зроблено: `POST /auth/register|login|logout`, `GET /me`; argon2id, JWT HS256 у httpOnly-cookie `access_token` (SameSite=Lax, Secure з `COOKIE_SECURE`, 7 діб); залежності `optional_user`, `current_user`, `require_admin`, `require_club_organizer` (за path-параметром `club_id`, лише approved organizer); заблокований → 403 `user_blocked`; rate limit входу 5/хв на IP → 429; помилки `{"detail","code"}` через `ApiError(HTTPException)`. Нові модулі в `app/core/`, `app/schemas/`, `app/services/`; фікстури БД перенесено в `tests/conftest.py` (+ `db`, `api` з rollback).
 - Рішення: реєстрація одразу входить (ставить cookie); статус блокування перевіряється після пароля; адмін не має автоматичних прав організатора клубу (SPEC §2 їх не дає).
-- Відомі проблеми / борг: роутери лежать у `app/api/`, а не `app/api/v1/`, як радить `.claude/rules/backend.md`, і `config.py`/`db.py` не в `app/core/` — переносити окремо, якщо треба. Rate limit у пам'яті скидається при перезапуску. Вхід за IP: за реверс-проксі (деплой, T37) треба брати IP з `X-Forwarded-For`.
+- Відомі проблеми / борг: `config.py`/`db.py` не в `app/core/`, як радить `.claude/rules/backend.md` — переносити окремо, якщо треба. Rate limit у пам'яті скидається при перезапуску. Вхід за IP: за реверс-проксі (деплой, T37) треба брати IP з `X-Forwarded-For`.
 - Наступна: T05 [sonnet]
 
 ## 2026-12-09 · T03 · моделі БД і перша міграція

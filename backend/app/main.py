@@ -1,6 +1,6 @@
 from fastapi import APIRouter, FastAPI
 
-from app.api import auth, health
+from app.api.v1 import auth, health
 from app.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.rate_limit import RateLimiter
