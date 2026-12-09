@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 1 · `feat/foundation`. Наступна задача: T05 [sonnet].**
+Поточний стан: **модуль 1 · `feat/foundation`. Наступний крок: PR 1 (відкрито після T05).**
 
 ---
+
+## 2026-12-09 · T05 · авторизація фронтенду
+- Зроблено: `src/api/client.ts` (`apiFetch`, `ApiError` з `status/code/detail`), `src/api/auth.ts` (`useMe` — 401/403 → `null`, `useLogin`, `useRegister`, `useLogout` з очищенням кешу); сторінки `/login`, `/register` (react-hook-form + zod, обмеження як у `RegisterIn`, повтор пароля, помилки сервера над формою); `RequireAuth` (гість → `/login?next=…`, не та роль → «Немає доступу»); `/admin` захищено роллю admin, пункт «Адмін» у навігації лише для адміна; меню користувача в шапці (Radix Dropdown: email, роль, «Вийти»), для гостя — «Увійти».
+- Рішення: `next` приймається лише як внутрішній шлях (`/…`, не `//…`) — без відкритого редіректу; інші розділи не закриті, бо за SPEC §2 гість бачить їх частково — обмеження додаватимуться в задачах розділів.
+- Відомі проблеми / борг: помилка виходу показується лише при повторному відкритті меню (Radix закриває меню після вибору).
+- Наступна: PR 1, далі T06 [sonnet]
 
 ## 2026-12-09 · T04 · авторизація бекенду
 - Зроблено: `POST /auth/register|login|logout`, `GET /me`; argon2id, JWT HS256 у httpOnly-cookie `access_token` (SameSite=Lax, Secure з `COOKIE_SECURE`, 7 діб); залежності `optional_user`, `current_user`, `require_admin`, `require_club_organizer` (за path-параметром `club_id`, лише approved organizer); заблокований → 403 `user_blocked`; rate limit входу 5/хв на IP → 429; помилки `{"detail","code"}` через `ApiError(HTTPException)`. Нові модулі в `app/core/`, `app/schemas/`, `app/services/`; фікстури БД перенесено в `tests/conftest.py` (+ `db`, `api` з rollback).

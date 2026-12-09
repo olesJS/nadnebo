@@ -1,4 +1,6 @@
 import { NavLink, Outlet } from "react-router";
+import { useMe } from "../../api/auth";
+import { UserMenu } from "../../features/auth/UserMenu";
 import { Clock } from "./Clock";
 import styles from "./AppShell.module.css";
 
@@ -8,10 +10,14 @@ const NAV = [
   { to: "/night", label: "Якість ночі" },
   { to: "/clubs", label: "Клуби" },
   { to: "/journal", label: "Журнал" },
-  { to: "/admin", label: "Адмін" },
+  { to: "/admin", label: "Адмін", adminOnly: true },
 ];
 
 export function AppShell() {
+  const me = useMe();
+  const isAdmin = me.data?.role === "admin";
+  const nav = NAV.filter((item) => !item.adminOnly || isAdmin);
+
   return (
     <>
       <header className={styles.header}>
@@ -20,7 +26,7 @@ export function AppShell() {
             НАДНЕБО
           </NavLink>
           <nav className={styles.nav} aria-label="Головна навігація">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -34,6 +40,7 @@ export function AppShell() {
           <div className={styles.status}>
             <span className={styles.location}>Локацію не вибрано</span>
             <Clock />
+            <UserMenu />
           </div>
         </div>
       </header>

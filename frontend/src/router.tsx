@@ -1,6 +1,9 @@
 import { createBrowserRouter } from "react-router";
 import { AppShell } from "./components/AppShell/AppShell";
+import { RequireAuth } from "./features/auth/RequireAuth";
+import { LoginPage } from "./pages/LoginPage";
 import { Placeholder } from "./pages/Placeholder";
+import { RegisterPage } from "./pages/RegisterPage";
 
 const SOON = "Розділ ще в розробці.";
 
@@ -13,7 +16,16 @@ export const router = createBrowserRouter([
       { path: "/night", element: <Placeholder title="Якість ночі" note={SOON} /> },
       { path: "/clubs", element: <Placeholder title="Клуби" note={SOON} /> },
       { path: "/journal", element: <Placeholder title="Журнал спостережень" note={SOON} /> },
-      { path: "/admin", element: <Placeholder title="Адмін-панель" note={SOON} /> },
+      {
+        path: "/admin",
+        element: (
+          <RequireAuth role="admin">
+            <Placeholder title="Адмін-панель" note={SOON} />
+          </RequireAuth>
+        ),
+      },
+      { path: "/login", element: <LoginPage /> },
+      { path: "/register", element: <RegisterPage /> },
       { path: "*", element: <Placeholder title="Сторінку не знайдено" note="Перевірте адресу або поверніться на головну." /> },
     ],
   },

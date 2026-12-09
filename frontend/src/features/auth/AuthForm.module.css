@@ -1,0 +1,81 @@
+.page {
+  max-width: 400px;
+}
+
+.title {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-24);
+}
+
+.form {
+  margin-top: var(--sp-22);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-18);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.fieldLabel {
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.input {
+  height: var(--control-h);
+  padding: 0 var(--sp-3);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--fs-14);
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.fieldError {
+  font-size: var(--fs-13);
+  color: var(--danger);
+}
+
+.formError {
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  font-size: var(--fs-14);
+  color: var(--danger);
+}
+
+.submit {
+  height: var(--control-h-main);
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.alt {
+  margin-top: var(--sp-18);
+  font-size: var(--fs-14);
+  color: var(--muted);
+}
