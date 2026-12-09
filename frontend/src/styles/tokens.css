@@ -1,0 +1,58 @@
+/* Design tokens: docs/DESIGN.md. Components must use these variables only. */
+:root {
+  /* Colors: "Graphite" theme (default) */
+  --bg: #0a0b0d;
+  --surface: #0e1014;
+  --surface-selected: #14171c;
+  --ink: #d8dce2;
+  --ink-2: #aeb4bd;
+  --muted: #8a919c;
+  --line: #2e333b;
+  --line-soft: #1d2026;
+  --accent: #e8a33d;
+  --on-accent: #17110a;
+  --danger: #e0412e;
+  --constellation: #3a4049;
+
+  /* Typography */
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-18: 18px;
+  --fs-24: 24px;
+  --fs-30: 30px;
+  --fs-40: 40px;
+  --label-spacing: 1.2px;
+
+  /* Space and shape (4 px step) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-14: 14px;
+  --sp-18: 18px;
+  --sp-22: 22px;
+  --sp-28: 28px;
+  --radius: 2px;
+  --content-max: 1400px;
+  --gutter: 28px;
+  --control-h: 36px;
+  --control-h-main: 44px;
+}
+
+/* Night (red) mode, switched in T34 */
+[data-theme="night"] {
+  --bg: #0a0000;
+  --surface: #120201;
+  --surface-selected: #1a0402;
+  --ink: #e0412e;
+  --ink-2: #e0412e;
+  --muted: #a0331f;
+  --line: #4a140c;
+  --line-soft: #2a0a06;
+  --accent: #ff5a3c;
+  --on-accent: #0a0000;
+  --constellation: #4a140c;
+}

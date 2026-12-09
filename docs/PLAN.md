@@ -13,17 +13,17 @@
 
 ## Модуль 1 · `feat/foundation` — каркас, БД, авторизація
 
-- [ ] **T01** [sonnet] Каркас бекенду. `backend/`: FastAPI-застосунок, `pyproject.toml` (uv, Python 3.12), ruff, pytest, `Dockerfile` (python:3.12-slim), `docker-compose.yml` (сервіси `db` postgres:16 з томом, `backend` з `--workers 1`), `GET /api/v1/health`, налаштування через pydantic-settings з `.env`.
+- [x] **T01** [sonnet] Каркас бекенду. `backend/`: FastAPI-застосунок, `pyproject.toml` (uv, Python 3.12), ruff, pytest, `Dockerfile` (python:3.12-slim), `docker-compose.yml` (сервіси `db` postgres:16 з томом, `backend` з `--workers 1`), `GET /api/v1/health`, налаштування через pydantic-settings з `.env`.
   Готово, коли: `make up` піднімає db+backend; `curl localhost:8000/api/v1/health` → `{"status":"ok"}`; `make test` проходить (тест health).
-- [ ] **T02** [sonnet] Каркас фронтенду. `frontend/`: Vite + React + TypeScript, React Router, TanStack Query, ESLint, `tokens.css` і базові стилі з `docs/DESIGN.md`, шрифти IBM Plex, оболонка з верхньою панеллю і маршрутами-заглушками (`/`, `/passes`, `/night`, `/clubs`, `/journal`, `/admin`), проксі `/api` → `localhost:8000`, футер з атрибуціями.
+- [x] **T02** [sonnet] Каркас фронтенду. `frontend/`: Vite + React + TypeScript, React Router, TanStack Query, ESLint, `tokens.css` і базові стилі з `docs/DESIGN.md`, шрифти IBM Plex, оболонка з верхньою панеллю і маршрутами-заглушками (`/`, `/passes`, `/night`, `/clubs`, `/journal`, `/admin`), проксі `/api` → `localhost:8000`, футер з атрибуціями.
   Готово, коли: `make fe-dev` відкриває оболонку в стилі «Графіт»; `make fe-check` (tsc + eslint) зелений.
-- [ ] **T03** [opus] Моделі БД і перша міграція. SQLAlchemy 2 (синхронно, psycopg 3) для всіх 19 таблиць §6, enum-и, CHECK, UNIQUE, індекси, `btree_gist` і EXCLUDE на `gear_bookings`, згенерована `locations.grid_cell`; Alembic; сід `satellite_groups` (`stations`, `visual`) і `model_settings` (§5 F13).
+- [x] **T03** [opus] Моделі БД і перша міграція. SQLAlchemy 2 (синхронно, psycopg 3) для всіх 19 таблиць §6, enum-и, CHECK, UNIQUE, індекси, `btree_gist` і EXCLUDE на `gear_bookings`, згенерована `locations.grid_cell`; Alembic; сід `satellite_groups` (`stations`, `visual`) і `model_settings` (§5 F13).
   Готово, коли: `make migrate` на порожній БД створює схему; тест вставляє два бронювання, що перетинаються, і отримує помилку від БД; тест CHECK на `bortle`.
-- [ ] **T04** [sonnet] Авторизація бекенду. register / login / logout / me, argon2, JWT у httpOnly-cookie (7 діб), залежності `current_user`, `require_admin`, `require_club_organizer(club_id)`, блокування користувача, rate limit на login.
+- [x] **T04** [sonnet] Авторизація бекенду. register / login / logout / me, argon2, JWT у httpOnly-cookie (7 діб), залежності `current_user`, `require_admin`, `require_club_organizer(club_id)`, блокування користувача, rate limit на login.
   Готово, коли: тести на реєстрацію, вхід, невірний пароль, заблокованого користувача, доступ спостерігача до адмін-ендпоінта → 403.
-- [ ] **T05** [sonnet] Авторизація фронтенду. Сторінки входу й реєстрації, хук `useMe`, захищені маршрути, меню користувача у шапці, вихід.
+- [x] **T05** [sonnet] Авторизація фронтенду. Сторінки входу й реєстрації, хук `useMe`, захищені маршрути, меню користувача у шапці, вихід.
   Готово, коли: можна зареєструватися, увійти, побачити ім'я в шапці, вийти; захищена сторінка редіректить на вхід.
-- [ ] **PR 1** `feat/foundation` → main.
+- [x] **PR 1** `feat/foundation` → main.
 
 ## Модуль 2 · `feat/orbital-data` — орбітальні дані
 
