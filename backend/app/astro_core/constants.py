@@ -13,3 +13,6 @@ EARTH_RADIUS_KM = WGS84_A_KM
 
 # Astronomical unit (IAU 2012)
 AU_KM = 149_597_870.7
+
+# Earth gravitational parameter μ, km³/s² (F2)
+MU_EARTH_KM3_S2 = 398600.4418
