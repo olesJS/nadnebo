@@ -47,7 +47,7 @@
   Готово, коли: тести API; повторний запит бере кеш (перевірка кількості розрахунків).
 - [x] **T13** [opus] Зорі й Сонце для фронтенду. F12 у `astro_core/stars.py` + тест; скрипт `scripts/build_sky_data.py`: HYG → `frontend/public/data/stars.json` (mag ≤ 4.0: ra, dec, mag, назва), d3-celestial → `constellations.json` (лінії); `GET /sky/sun?at=` (підсонячна точка).
   Готово, коли: файли згенеровані й закомічені (з атрибуцією у README); F12 < 0.05° проти Skyfield.
-- [ ] **PR 3** `feat/astro-core` → main.
+- [x] **PR 3** `feat/astro-core` → main.
 
 ## Модуль 4 · `feat/globe` — глобус і головна
 
