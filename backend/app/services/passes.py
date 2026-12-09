@@ -1,0 +1,208 @@
+"""Pass cache and queries (SPEC §5 "Кеш прольотів", F10).
+
+Passes are computed for the centre of a 0.1° grid cell at sea level and stored in
+`pass_predictions`. A cell is recomputed (a) after an orbit import, for cells that hold a
+location, and (b) on demand for a guest when its cache is older than 6 h. One process-wide lock
+serialises computations (the backend is a single process) so concurrent requests for the same
+cell compute once.
+"""
+
+import logging
+import threading
+from datetime import UTC, datetime, timedelta
+from decimal import ROUND_HALF_UP, Decimal
+
+import numpy as np
+from sqlalchemy import delete, func, or_, select
+from sqlalchemy.orm import Session
+
+from app.astro_core.passes import find_passes
+from app.astro_core.propagation import MAX_HORIZON, is_stale, satrec_from_omm
+from app.astro_core.track import Track, min_visible_magnitude, sample_track
+from app.core.errors import ApiError
+from app.models import Location, OrbitalElements, PassPrediction, Satellite
+from app.services import catalog
+
+log = logging.getLogger(__name__)
+
+CACHE_TTL = timedelta(hours=6)
+_TENTH = Decimal("0.1")
+_lock = threading.Lock()
+
+
+def utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
+def grid_cell(lat: float | Decimal, lon: float | Decimal) -> str:
+    """Cache key "49.8:24.0"; rounds half away from zero like the SQL `round(numeric, 1)`."""
+
+    def part(x: float | Decimal) -> str:
+        r = Decimal(str(x)).quantize(_TENTH, rounding=ROUND_HALF_UP)
+        return str(abs(r) if r == 0 else r)  # numeric has no "-0.0"
+
+    return f"{part(lat)}:{part(lon)}"
+
+
+def cell_center(cell: str) -> tuple[float, float]:
+    lat, lon = cell.split(":")
+    return float(lat), float(lon)
+
+
+def _cached_at(db: Session, cell: str) -> datetime | None:
+    return db.scalar(
+        select(func.max(PassPrediction.computed_at)).where(PassPrediction.grid_cell == cell)
+    )
+
+
+def compute_cell(db: Session, cell: str, now: datetime) -> int:
+    """Replace the cached passes of ``cell`` with a fresh 7-day search; returns the row count."""
+    lat, lon = cell_center(cell)
+    rows = [
+        (n, el)
+        for n, _, el in catalog.current_elements(db, None)
+        if not is_stale(el.epoch, now)  # F1: elements older than 14 days are not predicted
+    ]
+    std_mags = {
+        n: None if m is None else float(m)
+        for n, m in db.execute(
+            select(Satellite.norad_id, Satellite.std_magnitude).where(
+                Satellite.norad_id.in_([n for n, _ in rows])
+            )
+        )
+    }
+    satrecs = {}
+    for norad_id, el in rows:
+        try:
+            satrecs[norad_id] = (satrec_from_omm(el.raw_omm), el)
+        except (KeyError, ValueError):
+            log.warning("skipping satellite %s: unusable OMM", norad_id)
+
+    found = find_passes(
+        [sat for sat, _ in satrecs.values()],
+        np.radians(lat),
+        np.radians(lon),
+        0.0,
+        now,
+        MAX_HORIZON,
+    )
+    predictions = []
+    for p in found:
+        sat, el = satrecs[p.norad_id]
+        min_mag = None
+        if p.vis_start_at is not None and p.vis_end_at is not None:
+            track = sample_track(
+                sat,
+                std_mags[p.norad_id],
+                np.radians(lat),
+                np.radians(lon),
+                0.0,
+                p.vis_start_at,
+                p.vis_end_at,
+            )
+            min_mag = min_visible_magnitude(track)
+        predictions.append(
+            PassPrediction(
+                grid_cell=cell,
+                norad_id=p.norad_id,
+                elements_id=el.id,
+                rise_at=p.rise_at,
+                culm_at=p.culm_at,
+                set_at=p.set_at,
+                rise_az=float(np.degrees(p.rise_az)),
+                set_az=float(np.degrees(p.set_az)),
+                max_el=float(np.degrees(p.max_el)),
+                vis_start_at=p.vis_start_at,
+                vis_end_at=p.vis_end_at,
+                min_magnitude=min_mag,
+                computed_at=now,
+            )
+        )
+    db.execute(delete(PassPrediction).where(PassPrediction.grid_cell == cell))
+    db.add_all(predictions)
+    db.commit()
+    return len(predictions)
+
+
+def refresh_cell(db: Session, cell: str, now: datetime, *, newer_than: datetime) -> bool:
+    """Compute ``cell`` unless its cache was computed at or after ``newer_than``."""
+
+    def fresh() -> bool:
+        at = _cached_at(db, cell)
+        return at is not None and at >= newer_than
+
+    if fresh():
+        return False
+    with _lock:
+        if fresh():  # another request finished while we waited
+            return False
+        compute_cell(db, cell, now)
+        return True
+
+
+def recompute_location_cells(db: Session, now: datetime | None = None) -> int:
+    """After an orbit import: recompute cells that hold a location and predate the new elements."""
+    now = now or utcnow()
+    latest = db.scalar(select(func.max(OrbitalElements.fetched_at)))
+    if latest is None:
+        return 0
+    cells = db.scalars(select(Location.grid_cell).distinct().order_by(Location.grid_cell)).all()
+    done = 0
+    for cell in cells:
+        try:
+            done += refresh_cell(db, cell, now, newer_than=latest)
+        except Exception:  # one bad cell must not block the others
+            db.rollback()
+            log.exception("could not recompute passes for cell %s", cell)
+    return done
+
+
+def ensure_cell(db: Session, cell: str, now: datetime) -> None:
+    """Compute ``cell`` on the fly if it is not cached or the cache is older than 6 h."""
+    refresh_cell(db, cell, now, newer_than=now - CACHE_TTL)
+
+
+def list_passes(
+    db: Session, cell: str, now: datetime, *, days: int, max_mag: float | None
+) -> tuple[list[tuple[PassPrediction, str]], datetime | None]:
+    """Visible passes of the cell that have not ended and start within ``days`` days.
+
+    Passes of objects with unknown brightness are kept when ``max_mag`` is given.
+    """
+    query = (
+        select(PassPrediction, Satellite.name)
+        .join(Satellite, Satellite.norad_id == PassPrediction.norad_id)
+        .where(
+            PassPrediction.grid_cell == cell,
+            PassPrediction.vis_start_at.is_not(None),
+            PassPrediction.set_at > now,
+            PassPrediction.rise_at < now + timedelta(days=days),
+        )
+        .order_by(PassPrediction.rise_at, PassPrediction.norad_id)
+    )
+    if max_mag is not None:
+        query = query.where(
+            or_(PassPrediction.min_magnitude.is_(None), PassPrediction.min_magnitude <= max_mag)
+        )
+    return [(p, name) for p, name in db.execute(query).all()], _cached_at(db, cell)
+
+
+def pass_track(db: Session, pass_id: int) -> tuple[PassPrediction, str, Track]:
+    """Samples of a cached pass from rise to set every 10 s (Az, El, magnitude)."""
+    pred = db.get(PassPrediction, pass_id)
+    if pred is None:
+        raise ApiError(404, "pass_not_found", "Проліт не знайдено (кеш міг оновитися)")
+    elements = db.get(OrbitalElements, pred.elements_id)
+    sat = db.get(Satellite, pred.norad_id)
+    assert elements is not None and sat is not None  # FK ON DELETE CASCADE
+    lat, lon = cell_center(pred.grid_cell)
+    track = sample_track(
+        satrec_from_omm(elements.raw_omm),
+        None if sat.std_magnitude is None else float(sat.std_magnitude),
+        np.radians(lat),
+        np.radians(lon),
+        0.0,
+        pred.rise_at,
+        pred.set_at,
+    )
+    return pred, sat.name, track

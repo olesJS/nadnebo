@@ -26,6 +26,16 @@ def teme_to_ecef(r_teme: ArrayLike, theta: ArrayLike) -> Array:
     return np.stack(np.broadcast_arrays(c * x + s * y, -s * x + c * y, z), axis=-1)
 
 
+# F4
+def ecef_to_teme(r_ecef: ArrayLike, theta: ArrayLike) -> Array:
+    """Inverse of ``teme_to_ecef``: r_TEME = R_z(−θ)·r_ECEF (same shapes and units)."""
+    r = np.asarray(r_ecef, dtype=np.float64)
+    theta = np.asarray(theta, dtype=np.float64)
+    c, s = np.cos(theta), np.sin(theta)
+    x, y, z = r[..., 0], r[..., 1], r[..., 2]
+    return np.stack(np.broadcast_arrays(c * x - s * y, s * x + c * y, z), axis=-1)
+
+
 # F5
 def geodetic_to_ecef(lat: ArrayLike, lon: ArrayLike, h: ArrayLike = 0.0) -> Array:
     """WGS-84 geodetic coordinates to ECEF.

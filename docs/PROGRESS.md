@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 3 · `feat/astro-core`. T11 виконано. Наступна: T12 [sonnet].**
+Поточний стан: **модуль 3 · `feat/astro-core`. T12 виконано. Наступна: T13 [opus].**
 
 ---
+
+## 2026-12-09 · T12 · сервіс прольотів і API
+- Зроблено: `astro_core/track.py` (`sample_track` — Az, El, F11-яскравість, F8-видимість кожні 10 с; `min_visible_magnitude`), `ecef_to_teme` у `frames.py` (F4 навпаки, для фазового кута); `services/passes.py` (кеш у `pass_predictions` за `grid_cell`, `compute_cell`, `refresh_cell`, `recompute_location_cells`, `list_passes`, `pass_track`); `GET /passes?location_id=&days=&max_mag=` (лише власні локації), `GET /passes/point?lat=&lon=` (гість), `GET /passes/{id}/track`; `import_all` після успішного імпорту перераховує клітинки з локаціями. Тести `tests/api/test_passes.py`, `tests/astro/test_track.py`.
+- Рішення: проліт рахується для центру клітинки на рівні моря (похибка ≤ ~0.05° координат); у кеші всі прольоти, API віддає лише видимі (`vis_start_at` не null); `min_magnitude` — по видимій частині, `null` для об'єктів без `std_magnitude` (фільтр `max_mag` їх не відкидає); свіжість кешу: гість/локація — не старіше 6 год, після імпорту — новіше за `max(fetched_at)` елементів (тому два задачі груп поспіль не рахують двічі); один глобальний lock на розрахунок (бекенд — один процес); елементи старші 14 діб не прогнозуються; траса повертає mag = `null` у тіні Землі.
+- Відомі проблеми / борг: порожній результат клітинки не кешується (немає рядків-маркера) — перераховується при кожному запиті; id прольоту змінюється після перерахунку (старий id → 404 `pass_not_found`); перший запит гостя в новій клітинці блокується на ~4–5 с; обмеження частоти для `/passes/point` не робилось (не в SPEC).
+- Наступна: T13 [opus]
 
 ## 2026-12-09 · T11 · яскравість F11 і сід std_magnitude
 - Зроблено: `app/astro_core/magnitude.py` (F11 `phase_angle` — β при супутнику, `apparent_magnitude` → `None` без m_std, +∞ при β = 180°); `app/ingest/std_magnitude.py` — 27 об'єктів з `quicksat.mag` МакКанца (2026-09-14), `apply_std_magnitudes` заповнює лише порожні `std_magnitude` + `std_mag_source`, викликається в кожному імпорті CelesTrak і вручну `python -m app.ingest.std_magnitude`. Тести `tests/astro/test_magnitude.py` (граничні випадки, β проти Skyfield max 0.0074°), `tests/ingest/test_std_magnitude.py`.

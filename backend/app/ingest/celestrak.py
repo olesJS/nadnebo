@@ -1,5 +1,6 @@
 """CelesTrak GP importer (SPEC §4): OMM JSON per group into the catalog tables."""
 
+import logging
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
@@ -20,6 +21,9 @@ from app.models import (
     SatelliteGroupMember,
 )
 from app.models.enums import ImportStatus
+from app.services.passes import recompute_location_cells
+
+log = logging.getLogger(__name__)
 
 MIN_INTERVAL = timedelta(hours=2)  # CelesTrak: at most one request per group per 2 h
 MAX_ATTEMPTS = 3
@@ -194,4 +198,16 @@ def import_all(db: Session, *, group_codes: list[str] | None = None) -> list[Imp
     if group_codes:
         query = query.where(SatelliteGroup.code.in_(group_codes))
     with make_client() as client:
-        return [import_group(db, g, client) for g in db.scalars(query).all()]
+        runs = [import_group(db, g, client) for g in db.scalars(query).all()]
+    if any(r.status == ImportStatus.ok for r in runs):
+        _refresh_pass_cache(db)
+    return runs
+
+
+def _refresh_pass_cache(db: Session) -> None:
+    """Recompute cached passes of cells that hold a location; never fails the import."""
+    try:
+        recompute_location_cells(db)
+    except Exception:
+        db.rollback()
+        log.exception("pass cache refresh after import failed")
