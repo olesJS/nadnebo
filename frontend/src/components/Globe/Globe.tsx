@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import ReactGlobe, { type GlobeMethods } from "react-globe.gl";
+import type { TrackedSatellite } from "../../lib/orbit";
 import styles from "./Globe.module.css";
 import { createDayNightMaterial, disposeDayNightMaterial, setSunDirection } from "./dayNightMaterial";
+import { createSatelliteLayer, type SatelliteLayer } from "./satelliteLayer";
 
 export type GlobeLocation = { name: string; lat: number; lon: number };
 
@@ -10,11 +12,18 @@ type Props = {
   sun?: { lat: number; lon: number } | null;
   /** Observer's location, shown as a marker; the camera starts above it. */
   location?: GlobeLocation | null;
+  /** Satellites drawn at their current positions; the ISS also gets its track. */
+  satellites?: TrackedSatellite[];
+  selectedId?: number | null;
+  /** Click on a satellite, or `null` for a click on empty space. */
+  onSelect?: (noradId: number | null) => void;
 };
 
 const START_ALTITUDE = 2.2; // camera distance in globe radii
 const MAX_PIXEL_RATIO = 2;
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
+const TICK_MS = 100; // satellite positions, ~10 times per second
+const CLICK_SLOP_PX = 4; // a longer pointer travel is a drag that rotates the globe
 
 function cssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -35,8 +44,11 @@ function setMarkerVisibility(el: HTMLElement, isVisible: boolean) {
   el.style.visibility = isVisible ? "visible" : "hidden"; // hidden behind the globe
 }
 
-/** Realistic Earth (SPEC §3 М1): NASA day/night textures blended at the terminator, atmosphere, location marker. */
-export function Globe({ sun, location }: Props) {
+/**
+ * Realistic Earth (SPEC §3 М1): NASA day/night textures blended at the terminator, atmosphere,
+ * location marker, satellites and the ISS track.
+ */
+export function Globe({ sun, location, satellites, selectedId = null, onSelect }: Props) {
   const globeRef = useRef<GlobeMethods>(undefined);
   const boxRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -83,10 +95,74 @@ export function Globe({ sun, location }: Props) {
     globe.pointOfView({ lat: startLat, lng: startLon, altitude: START_ALTITUDE });
   }, [ready, startLat, startLon]);
 
+  const layerRef = useRef<SatelliteLayer>(null);
+  const selectedRef = useRef(selectedId);
+
+  useEffect(() => {
+    const globe = globeRef.current;
+    if (!ready || !globe || !satellites?.length) return;
+    const layer = createSatelliteLayer({
+      scene: globe.scene(),
+      globeRadius: globe.getGlobeRadius(),
+      getCoords: (lat, lng, altitude) => globe.getCoords(lat, lng, altitude),
+      colors: { point: cssVar("--ink"), accent: cssVar("--accent") },
+      satellites,
+    });
+    layerRef.current = layer;
+    const tick = () => layer.update(new Date(), selectedRef.current);
+    tick();
+    const timer = window.setInterval(tick, TICK_MS);
+    return () => {
+      window.clearInterval(timer);
+      layer.dispose();
+      layerRef.current = null;
+    };
+  }, [ready, satellites]);
+
+  useEffect(() => {
+    selectedRef.current = selectedId;
+    layerRef.current?.update(new Date(), selectedId);
+  }, [selectedId]);
+
+  const pointerDown = useRef<{ x: number; y: number } | null>(null);
+
+  /** Pointer position over the canvas, in CSS pixels. */
+  const canvasPoint = (event: PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  };
+
+  const pickAt = (x: number, y: number) =>
+    size && globeRef.current && layerRef.current
+      ? layerRef.current.pick(x, y, globeRef.current.camera(), size.width, size.height)
+      : null;
+
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const start = pointerDown.current;
+    pointerDown.current = null;
+    const { x, y } = canvasPoint(event);
+    if (!start || Math.hypot(x - start.x, y - start.y) > CLICK_SLOP_PX) return;
+    onSelect?.(pickAt(x, y));
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.buttons) return; // dragging
+    const { x, y } = canvasPoint(event);
+    event.currentTarget.style.cursor = pickAt(x, y) === null ? "" : "pointer";
+  };
+
   const markers = useMemo(() => (location ? [location] : []), [location]);
 
   return (
-    <div ref={boxRef} className={styles.box}>
+    <div
+      ref={boxRef}
+      className={styles.box}
+      onPointerDown={(event) => {
+        pointerDown.current = canvasPoint(event);
+      }}
+      onPointerUp={onPointerUp}
+      onPointerMove={onPointerMove}
+    >
       {size && (
         <ReactGlobe
           ref={globeRef}
