@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 3 · `feat/astro-core`. T08 виконано. Наступна: T09 [opus].**
+Поточний стан: **модуль 3 · `feat/astro-core`. T09 виконано. Наступна: T10 [opus].**
 
 ---
+
+## 2026-12-09 · T09 · Сонце, сутінки, тінь
+- Зроблено: `app/astro_core/sun.py` (F7 `sun_position_teme` — вектор Сонця в км, екваторіальна система дати; `sun_look_angles` через F4+F6, з паралаксом), `visibility.py` (F9 `is_sunlit` — циліндрична тінь, R_E = 6378.137 км; F8 `is_visible` з порогами El ≥ 10°, El☉ ≤ −6°); константи `EARTH_RADIUS_KM`, `AU_KM`. Тести `tests/astro/test_sun.py`, `test_visibility.py`: Сонце проти Skyfield + DE421 (геоцентрично і Az/El, по 1000 моментів 2020–2030), освітленість проти `is_sunlit` Skyfield на 1000 вибірках, геометрія циліндра, таблиця істинності F8.
+- Рішення: вектор F7 вважаємо TEME (різниця середнього й істинного рівнодення ≤ 1.1″), тож він напряму поєднується з виходом SGP4; DE421 для еталону завантажується один раз у `backend/data/ephemeris/` (у `.gitignore`), фікстура `eph` у `tests/astro/conftest.py`.
+- Відомі проблеми / борг: перший запуск тестів на новій машині потребує мережі (~17 МБ DE421); поріг астрономічної темряви (−18°) додасться у F13.
+- Наступна: T10 [opus]
 
 ## 2026-12-09 · T08 · час і системи координат
 - Зроблено: `app/astro_core/` — `constants.py` (WGS-84), `timescale.py` (F3: `ensure_utc`, `julian_date` → (jd, fr), `gmst82`), `frames.py` (F4 `teme_to_ecef`, F5 `geodetic_to_ecef`, F6 `ecef_to_enu`, `look_angles` → Az, El, range); усе векторизовано numpy. Залежності: `numpy`, `sgp4` (runtime), `skyfield` (dev). Фікстура `tests/fixtures/omm_sample.json` — 6 реальних OMM (ISS, HST, CSS, TERRA, SL-16 R/B, ISIS 1 з e = 0.17). Тести `tests/astro/`: JD проти `sgp4.api.jday`, GMST проти `skyfield.sgp4lib.theta_GMST1982` і прикладу Вальядо 3-5, F5 проти `wgs84`, Az/El проти Skyfield на 1000 випадкових моментах/локаціях.

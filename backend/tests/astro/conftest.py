@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
-from skyfield.api import load
+from skyfield.api import Loader, load
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 
@@ -20,3 +20,13 @@ def ts():
 @pytest.fixture(scope="session")
 def omm_records() -> list[dict]:
     return json.loads((FIXTURES / "omm_sample.json").read_text())
+
+
+# JPL DE421, the reference for the Sun and the Earth shadow. Downloaded once into the gitignored
+# backend/data/ephemeris/ (SPEC §4: one-time download, cached locally).
+EPHEMERIS_DIR = Path(__file__).resolve().parents[2] / "data" / "ephemeris"
+
+
+@pytest.fixture(scope="session")
+def eph():
+    return Loader(str(EPHEMERIS_DIR), verbose=False)("de421.bsp")
