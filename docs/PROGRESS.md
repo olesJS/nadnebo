@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 1 · `feat/foundation`. Наступна задача: T03 [opus].**
+Поточний стан: **модуль 1 · `feat/foundation`. Наступна задача: T04 [sonnet].**
 
 ---
+
+## 2026-12-09 · T03 · моделі БД і перша міграція
+- Зроблено: SQLAlchemy 2.1 + psycopg 3 + Alembic; `app/db.py` (engine, `SessionLocal`, `get_db`); моделі 19 таблиць у `app/models/` (9 PG-enum, CHECK, UNIQUE, індекси, `grid_cell` як STORED generated, EXCLUDE на `gear_bookings`); міграція `9b355d5b077d` з `citext`, `btree_gist`, сідами `satellite_groups` (stations, visual) і `model_settings` (k_h, k_m, k_l, t_ref_hours); тести схеми на окремій БД `nadnebo_test`.
+- Рішення: naming convention для обмежень; `citext` для email; CHECK «період обмежений і непорожній» на бронюваннях; `alembic` позначено як third-party для ruff (тека `alembic/` плутала isort); у `env.py` URL береться з налаштувань, тести передають свій через `config.attributes`.
+- Відомі проблеми / борг: ключ `grid_cell` для гостя (T12) у Python має давати той самий рядок, що й SQL (`numeric` округлює половину від нуля, а `round()` у Python — до парного): використовувати `Decimal.quantize(ROUND_HALF_UP)`. Після зміни залежностей потрібен `make up` (перезбирає образ).
+- Наступна: T04 [sonnet]
 
 ## 2026-12-09 · T02 · каркас фронтенду
 - Зроблено: `frontend/` (Vite 8 + React 19 + TS, React Router 8, TanStack Query, ESLint flat config), `tokens.css` (Графіт + нічні токени) і `base.css`, шрифти IBM Plex через `@fontsource`, оболонка `AppShell` (шапка з навігацією і годинником EET/UTC через `Intl`, футер з атрибуціями), маршрути-заглушки, проксі `/api` → `localhost:8000`.
