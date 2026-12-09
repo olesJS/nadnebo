@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 
-from app.api.v1 import admin, auth, catalog, health
+from app.api.v1 import admin, auth, catalog, health, passes, sky
 from app.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.rate_limit import RateLimiter
@@ -48,6 +48,8 @@ def create_app() -> FastAPI:
     api.include_router(health.router)
     api.include_router(auth.router)
     api.include_router(catalog.router)
+    api.include_router(passes.router)
+    api.include_router(sky.router)
     api.include_router(admin.router)
     app.include_router(api)
     return app

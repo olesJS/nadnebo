@@ -10,9 +10,45 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 2 · `feat/orbital-data`. T07 виконано. Наступна: PR 2, далі T08 [opus].**
+Поточний стан: **модуль 3 · `feat/astro-core`. T13 виконано, модуль завершено. Наступна: PR 3, далі T14 [opus].**
 
 ---
+
+## 2026-12-09 · T13 · зорі й Сонце для фронтенду
+- Зроблено: `astro_core/stars.py` (F12 `hour_angle_to_horizontal`, `star_look_angles`; прецесія `precess_from_j2000`), `sun.py` `subsolar_point`; `GET /api/v1/sky/sun?at=` (за замовчуванням — зараз, наївний час → 422); `scripts/build_sky_data.py` + `make sky-data` → `frontend/public/data/stars.json` (523 зорі, mag ≤ 4.0, 250 з назвами) і `constellations.json` (89 фігур); атрибуція у README. Тести `tests/astro/test_stars.py` (проти Skyfield max 0.0084°), `tests/api/test_sky.py`.
+- Рішення: додано прецесію J2000 → дата (IAU 1976) як крок F12 — без неї похибка 0.43°, вимога 0.05° недосяжна; координати в JSON — J2000 у градусах (ra 0–360), фронтенд має робити ту саму прецесію або миритися з ~0.4°; джерела закріплені на SHA комітів; скрипт запускається в контейнері бекенду (httpx, той самий User-Agent).
+- Відомі проблеми / борг: назви зір — англійські з HYG; підписи сузір'їв (назви, позиції) не входять у `constellations.json` — додати під час купола неба, якщо знадобиться; `scripts/` не покривається `make lint` (перевірено ruff вручну).
+- Наступна: PR 3, потім T14 [opus]
+
+## 2026-12-09 · T12 · сервіс прольотів і API
+- Зроблено: `astro_core/track.py` (`sample_track` — Az, El, F11-яскравість, F8-видимість кожні 10 с; `min_visible_magnitude`), `ecef_to_teme` у `frames.py` (F4 навпаки, для фазового кута); `services/passes.py` (кеш у `pass_predictions` за `grid_cell`, `compute_cell`, `refresh_cell`, `recompute_location_cells`, `list_passes`, `pass_track`); `GET /passes?location_id=&days=&max_mag=` (лише власні локації), `GET /passes/point?lat=&lon=` (гість), `GET /passes/{id}/track`; `import_all` після успішного імпорту перераховує клітинки з локаціями. Тести `tests/api/test_passes.py`, `tests/astro/test_track.py`.
+- Рішення: проліт рахується для центру клітинки на рівні моря (похибка ≤ ~0.05° координат); у кеші всі прольоти, API віддає лише видимі (`vis_start_at` не null); `min_magnitude` — по видимій частині, `null` для об'єктів без `std_magnitude` (фільтр `max_mag` їх не відкидає); свіжість кешу: гість/локація — не старіше 6 год, після імпорту — новіше за `max(fetched_at)` елементів (тому два задачі груп поспіль не рахують двічі); один глобальний lock на розрахунок (бекенд — один процес); елементи старші 14 діб не прогнозуються; траса повертає mag = `null` у тіні Землі.
+- Відомі проблеми / борг: порожній результат клітинки не кешується (немає рядків-маркера) — перераховується при кожному запиті; id прольоту змінюється після перерахунку (старий id → 404 `pass_not_found`); перший запит гостя в новій клітинці блокується на ~4–5 с; обмеження частоти для `/passes/point` не робилось (не в SPEC).
+- Наступна: T13 [opus]
+
+## 2026-12-09 · T11 · яскравість F11 і сід std_magnitude
+- Зроблено: `app/astro_core/magnitude.py` (F11 `phase_angle` — β при супутнику, `apparent_magnitude` → `None` без m_std, +∞ при β = 180°); `app/ingest/std_magnitude.py` — 27 об'єктів з `quicksat.mag` МакКанца (2026-09-14), `apply_std_magnitudes` заповнює лише порожні `std_magnitude` + `std_mag_source`, викликається в кожному імпорті CelesTrak і вручну `python -m app.ingest.std_magnitude`. Тести `tests/astro/test_magnitude.py` (граничні випадки, β проти Skyfield max 0.0074°), `tests/ingest/test_std_magnitude.py`.
+- Рішення: сід скриптом, а не міграцією — на момент міграції таблиця `satellites` порожня (рядки з'являються з імпортом); не перезаписуємо наявні значення, щоб не губити майбутні правки адміна; конвенція МакКанца (1000 км, фаза 50 %) збігається з нормуванням F11 (−0.753).
+- Відомі проблеми / борг: для CSS (48274) і модулів станцій у `quicksat.mag` величини немає → `null`; спалахи й обертання ступенів не моделюються.
+- Наступна: T12 [sonnet]
+
+## 2026-12-09 · T10 · пошук прольотів
+- Зроблено: `app/astro_core/propagation.py` (F1 `satrec_from_omm`, `propagate_many` через `SatrecArray`, `propagate`, NaN при помилці SGP4, `is_stale` > 14 діб, `MAX_HORIZON` 7 діб; F2 `orbit_parameters`), `passes.py` (F10 `find_passes` → список `Pass`: схід/кульмінація/захід, Az сходу/заходу, max El у радіанах, межі видимої частини за F8 з кроком 10 с); константа μ. Тести `tests/astro/test_propagation.py`, `test_passes.py`: 703 прольоти проти Skyfield `find_events` у 4 точках, max |Δt| 0.53 с; бенчмарк 150 × 7 діб — 3.8 с.
+- Рішення: схід/захід — перетин El = 10° (поріг F8), як у Skyfield з `altitude_degrees=10`; уточнюються всі максимуми сітки вище 8°, щоб не пропускати дотичні прольоти; незавершені на межах вікна прольоти відкидаються; уточнення векторизоване по всіх прольотах одного супутника, сітка — блоками по 32 супутники (пам'ять).
+- Відомі проблеми / борг: `vis_*` — перший і останній видимий відлік, розрив усередині (вхід у тінь і вихід) не розрізняється; для нецентрованих на сітці дуже коротких (< 1 хв) прольотів з піком нижче 8° на сітці можливий пропуск — на практиці не трапився.
+- Наступна: T11 [opus]
+
+## 2026-12-09 · T09 · Сонце, сутінки, тінь
+- Зроблено: `app/astro_core/sun.py` (F7 `sun_position_teme` — вектор Сонця в км, екваторіальна система дати; `sun_look_angles` через F4+F6, з паралаксом), `visibility.py` (F9 `is_sunlit` — циліндрична тінь, R_E = 6378.137 км; F8 `is_visible` з порогами El ≥ 10°, El☉ ≤ −6°); константи `EARTH_RADIUS_KM`, `AU_KM`. Тести `tests/astro/test_sun.py`, `test_visibility.py`: Сонце проти Skyfield + DE421 (геоцентрично і Az/El, по 1000 моментів 2020–2030), освітленість проти `is_sunlit` Skyfield на 1000 вибірках, геометрія циліндра, таблиця істинності F8.
+- Рішення: вектор F7 вважаємо TEME (різниця середнього й істинного рівнодення ≤ 1.1″), тож він напряму поєднується з виходом SGP4; DE421 для еталону завантажується один раз у `backend/data/ephemeris/` (у `.gitignore`), фікстура `eph` у `tests/astro/conftest.py`.
+- Відомі проблеми / борг: перший запуск тестів на новій машині потребує мережі (~17 МБ DE421); поріг астрономічної темряви (−18°) додасться у F13.
+- Наступна: T10 [opus]
+
+## 2026-12-09 · T08 · час і системи координат
+- Зроблено: `app/astro_core/` — `constants.py` (WGS-84), `timescale.py` (F3: `ensure_utc`, `julian_date` → (jd, fr), `gmst82`), `frames.py` (F4 `teme_to_ecef`, F5 `geodetic_to_ecef`, F6 `ecef_to_enu`, `look_angles` → Az, El, range); усе векторизовано numpy. Залежності: `numpy`, `sgp4` (runtime), `skyfield` (dev). Фікстура `tests/fixtures/omm_sample.json` — 6 реальних OMM (ISS, HST, CSS, TERRA, SL-16 R/B, ISIS 1 з e = 0.17). Тести `tests/astro/`: JD проти `sgp4.api.jday`, GMST проти `skyfield.sgp4lib.theta_GMST1982` і прикладу Вальядо 3-5, F5 проти `wgs84`, Az/El проти Skyfield на 1000 випадкових моментах/локаціях.
+- Рішення: UT1 ≈ UTC (|UT1−UTC| < 0.9 с, зараз ≈ 0.1 с); у тестах Skyfield створено з ΔT = 69.184 с (UT1 = UTC), щоб перевіряти саму математику, а не таблиці IERS. Az порівнюється лише при |El| < 85° (біля зеніту не визначений).
+- Відомі проблеми / борг: швидкість у ECEF (ω×r) не рахується — поки не потрібна.
+- Наступна: T09 [opus]
 
 ## 2026-12-09 · T07 · планувальник і API каталогу
 - Зроблено: `app/scheduler.py` (APScheduler `BackgroundScheduler`, по одному interval-завданню на активну групу з `refresh_hours`, id `celestrak:<code>`), запуск у lifespan (`SCHEDULER_ENABLED`); `GET /satellites?group=&q=&page=` (по 50, пошук за назвою або NORAD), `GET /satellites/{norad}` (+ останні елементи), `GET /elements/current?group=` (останній OMM на супутник); `GET /admin/imports`, `POST /admin/imports/{source}/run` (`celestrak` або `celestrak:<code>`), лише admin. Тести: `tests/api/test_catalog.py`.

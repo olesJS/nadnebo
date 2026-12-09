@@ -35,19 +35,19 @@
 
 ## Модуль 3 · `feat/astro-core` — математика (серце курсової)
 
-- [ ] **T08** [opus] Час і системи координат: F3, F4, F5, F6 у `backend/app/astro_core/` (`timescale.py`, `frames.py`).
+- [x] **T08** [opus] Час і системи координат: F3, F4, F5, F6 у `backend/app/astro_core/` (`timescale.py`, `frames.py`).
   Готово, коли: тести проти Skyfield на 1000 випадкових моментах і локаціях: Az/El < 0.05°; формули підписані коментарями `# F6` тощо.
-- [ ] **T09** [opus] Сонце, сутінки, тінь: F7, F8, F9 (`sun.py`, `visibility.py`).
+- [x] **T09** [opus] Сонце, сутінки, тінь: F7, F8, F9 (`sun.py`, `visibility.py`).
   Готово, коли: положення Сонця < 0.02° проти Skyfield; освітленість збігається ≥ 99 % на 1000 моментах.
-- [ ] **T10** [opus] Пошук прольотів F1, F2, F10 (`propagation.py`, `passes.py`), векторизація `SatrecArray`.
+- [x] **T10** [opus] Пошук прольотів F1, F2, F10 (`propagation.py`, `passes.py`), векторизація `SatrecArray`.
   Готово, коли: схід/кульмінація/захід < 2 с проти Skyfield `find_events` для МКС і 5 інших об'єктів; розрахунок 150 об'єктів × 7 діб < 30 с на ноутбуці (тест-бенчмарк з виводом часу).
-- [ ] **T11** [opus] Яскравість F11 (`magnitude.py`) + сід `std_magnitude` для 20–30 відомих об'єктів з полем `std_mag_source`.
+- [x] **T11** [opus] Яскравість F11 (`magnitude.py`) + сід `std_magnitude` для 20–30 відомих об'єктів з полем `std_mag_source`.
   Готово, коли: тест F11 на граничних випадках (β = 90° дає m_std при ρ = 1000 км); сід застосовується міграцією або скриптом; об'єкти без значення повертають `null`.
-- [ ] **T12** [sonnet] Сервіс прольотів і API. Кеш у `pass_predictions` за `grid_cell`, перерахунок після імпорту для клітинок з локаціями, на льоту для гостя (кеш 6 год); `GET /passes`, `/passes/point`, `/passes/{id}/track` (точки через 10 с: Az, El, mag).
+- [x] **T12** [sonnet] Сервіс прольотів і API. Кеш у `pass_predictions` за `grid_cell`, перерахунок після імпорту для клітинок з локаціями, на льоту для гостя (кеш 6 год); `GET /passes`, `/passes/point`, `/passes/{id}/track` (точки через 10 с: Az, El, mag).
   Готово, коли: тести API; повторний запит бере кеш (перевірка кількості розрахунків).
-- [ ] **T13** [opus] Зорі й Сонце для фронтенду. F12 у `astro_core/stars.py` + тест; скрипт `scripts/build_sky_data.py`: HYG → `frontend/public/data/stars.json` (mag ≤ 4.0: ra, dec, mag, назва), d3-celestial → `constellations.json` (лінії); `GET /sky/sun?at=` (підсонячна точка).
+- [x] **T13** [opus] Зорі й Сонце для фронтенду. F12 у `astro_core/stars.py` + тест; скрипт `scripts/build_sky_data.py`: HYG → `frontend/public/data/stars.json` (mag ≤ 4.0: ra, dec, mag, назва), d3-celestial → `constellations.json` (лінії); `GET /sky/sun?at=` (підсонячна точка).
   Готово, коли: файли згенеровані й закомічені (з атрибуцією у README); F12 < 0.05° проти Skyfield.
-- [ ] **PR 3** `feat/astro-core` → main.
+- [x] **PR 3** `feat/astro-core` → main.
 
 ## Модуль 4 · `feat/globe` — глобус і головна
 

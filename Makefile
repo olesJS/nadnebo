@@ -1,4 +1,4 @@
-.PHONY: up down logs migrate revision test lint import seed fe-install fe-dev fe-check check deploy
+.PHONY: up down logs migrate revision test lint import seed fe-install fe-dev fe-check check sky-data deploy
 
 DC := docker compose
 BE := $(DC) run --rm backend
@@ -32,6 +32,10 @@ import:
 
 seed:
 	$(BE) python -m app.seed
+
+# One-time: HYG stars and d3-celestial lines -> frontend/public/data/ (SPEC §4)
+sky-data:
+	$(DC) run --rm -v $(CURDIR)/scripts:/scripts:ro -v $(CURDIR)/frontend/public/data:/out backend python /scripts/build_sky_data.py /out
 
 fe-install:
 	cd frontend && npm install
