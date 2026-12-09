@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 1 · `feat/foundation`. Наступна задача: T04 [sonnet].**
+Поточний стан: **модуль 1 · `feat/foundation`. Наступна задача: T05 [sonnet].**
 
 ---
+
+## 2026-12-09 · T04 · авторизація бекенду
+- Зроблено: `POST /auth/register|login|logout`, `GET /me`; argon2id, JWT HS256 у httpOnly-cookie `access_token` (SameSite=Lax, Secure з `COOKIE_SECURE`, 7 діб); залежності `optional_user`, `current_user`, `require_admin`, `require_club_organizer` (за path-параметром `club_id`, лише approved organizer); заблокований → 403 `user_blocked`; rate limit входу 5/хв на IP → 429; помилки `{"detail","code"}` через `ApiError(HTTPException)`. Нові модулі в `app/core/`, `app/schemas/`, `app/services/`; фікстури БД перенесено в `tests/conftest.py` (+ `db`, `api` з rollback).
+- Рішення: реєстрація одразу входить (ставить cookie); статус блокування перевіряється після пароля; адмін не має автоматичних прав організатора клубу (SPEC §2 їх не дає).
+- Відомі проблеми / борг: роутери лежать у `app/api/`, а не `app/api/v1/`, як радить `.claude/rules/backend.md`, і `config.py`/`db.py` не в `app/core/` — переносити окремо, якщо треба. Rate limit у пам'яті скидається при перезапуску. Вхід за IP: за реверс-проксі (деплой, T37) треба брати IP з `X-Forwarded-For`.
+- Наступна: T05 [sonnet]
 
 ## 2026-12-09 · T03 · моделі БД і перша міграція
 - Зроблено: SQLAlchemy 2.1 + psycopg 3 + Alembic; `app/db.py` (engine, `SessionLocal`, `get_db`); моделі 19 таблиць у `app/models/` (9 PG-enum, CHECK, UNIQUE, індекси, `grid_cell` як STORED generated, EXCLUDE на `gear_bookings`); міграція `9b355d5b077d` з `citext`, `btree_gist`, сідами `satellite_groups` (stations, visual) і `model_settings` (k_h, k_m, k_l, t_ref_hours); тести схеми на окремій БД `nadnebo_test`.
