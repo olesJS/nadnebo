@@ -29,7 +29,7 @@
 
 - [x] **T06** [sonnet] Імпортер CelesTrak (§4). Завантаження груп з `satellite_groups`, парсинг OMM, upsert `satellites` і нового рядка `orbital_elements` (історія), членство в групах, запис `import_runs`; правило «≥ 2 год з останнього успішного запиту групи»; не-200 → до 3 спроб, далі `error`.
   Готово, коли: тести з фікстурами JSON (успіх, повтор того самого epoch, 403, 404); ручний запуск `make import` заповнює ~150–180 супутників.
-- [ ] **T07** [sonnet] Планувальник і API каталогу. APScheduler у lifespan FastAPI (лише один процес), задачі за `refresh_hours`; `GET /satellites`, `/satellites/{norad}`, `/elements/current?group=`; `POST /admin/imports/{source}/run`, `GET /admin/imports`.
+- [x] **T07** [sonnet] Планувальник і API каталогу. APScheduler у lifespan FastAPI (лише один процес), задачі за `refresh_hours`; `GET /satellites`, `/satellites/{norad}`, `/elements/current?group=`; `POST /admin/imports/{source}/run`, `GET /admin/imports`.
   Готово, коли: тести API; після рестарту задача не дублюється; `/elements/current` повертає останні елементи для групи.
 - [ ] **PR 2** `feat/orbital-data` → main.
 

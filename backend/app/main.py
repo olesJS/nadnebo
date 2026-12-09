@@ -1,16 +1,45 @@
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, FastAPI
 
-from app.api.v1 import auth, health
+from app.api.v1 import admin, auth, catalog, health
 from app.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.rate_limit import RateLimiter
+from app.db import SessionLocal
+from app.scheduler import create_scheduler, sync_jobs
 
 API_PREFIX = "/api/v1"
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Start the in-process scheduler (the backend runs as exactly one process)."""
+    if not get_settings().scheduler_enabled:
+        yield
+        return
+    scheduler = create_scheduler()
+    # Start first: only a running scheduler enforces unique job ids (replace_existing).
+    scheduler.start()
+    app.state.scheduler = scheduler
+    try:
+        with SessionLocal() as db:
+            sync_jobs(scheduler, db)
+    except Exception:
+        logging.getLogger(__name__).exception("could not schedule imports")
+    try:
+        yield
+    finally:
+        scheduler.shutdown(wait=False)
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title=settings.app_name, openapi_url=f"{API_PREFIX}/openapi.json")
+    app = FastAPI(
+        title=settings.app_name, openapi_url=f"{API_PREFIX}/openapi.json", lifespan=lifespan
+    )
     register_error_handlers(app)
     # SPEC §8: at most 5 login attempts per minute per IP.
     app.state.login_limiter = RateLimiter(limit=5, window_seconds=60)
@@ -18,6 +47,8 @@ def create_app() -> FastAPI:
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(health.router)
     api.include_router(auth.router)
+    api.include_router(catalog.router)
+    api.include_router(admin.router)
     app.include_router(api)
     return app
 

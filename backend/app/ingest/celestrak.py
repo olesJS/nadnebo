@@ -181,11 +181,15 @@ def _store(db: Session, group: SatelliteGroup, payload: list[dict[str, Any]]) ->
     return len(inserted)
 
 
+def make_client() -> httpx.Client:
+    headers = {"User-Agent": get_settings().http_user_agent}
+    return httpx.Client(timeout=TIMEOUT_SECONDS, headers=headers)
+
+
 def import_all(db: Session, *, group_codes: list[str] | None = None) -> list[ImportRun]:
     """Import every active group (or the given codes) with one shared HTTP client."""
     query = select(SatelliteGroup).where(SatelliteGroup.is_active).order_by(SatelliteGroup.id)
     if group_codes:
         query = query.where(SatelliteGroup.code.in_(group_codes))
-    headers = {"User-Agent": get_settings().http_user_agent}
-    with httpx.Client(timeout=TIMEOUT_SECONDS, headers=headers) as client:
+    with make_client() as client:
         return [import_group(db, g, client) for g in db.scalars(query).all()]
