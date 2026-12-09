@@ -31,7 +31,7 @@
   Готово, коли: тести з фікстурами JSON (успіх, повтор того самого epoch, 403, 404); ручний запуск `make import` заповнює ~150–180 супутників.
 - [x] **T07** [sonnet] Планувальник і API каталогу. APScheduler у lifespan FastAPI (лише один процес), задачі за `refresh_hours`; `GET /satellites`, `/satellites/{norad}`, `/elements/current?group=`; `POST /admin/imports/{source}/run`, `GET /admin/imports`.
   Готово, коли: тести API; після рестарту задача не дублюється; `/elements/current` повертає останні елементи для групи.
-- [ ] **PR 2** `feat/orbital-data` → main.
+- [x] **PR 2** `feat/orbital-data` → main.
 
 ## Модуль 3 · `feat/astro-core` — математика (серце курсової)
 
