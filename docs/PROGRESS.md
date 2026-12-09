@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 1 · `feat/foundation`, гілка ще не створена. Наступна задача: T01 [sonnet].**
+Поточний стан: **модуль 1 · `feat/foundation`. Наступна задача: T02 [sonnet].**
 
 ---
+
+## 2026-12-09 · T01 · каркас бекенду
+- Зроблено: `backend/` (FastAPI, `GET /api/v1/health`, pydantic-settings з `.env`, ruff, pytest, uv.lock), `Dockerfile` (python:3.12-slim + uv), `docker-compose.yml` (db postgres:16 з томом і healthcheck, backend `--workers 1` з монтуванням `./backend`).
+- Рішення: venv у `/opt/venv`, щоб монтування коду не перекривало залежності; порт БД назовні не публікується (5432 на Mac зайнятий, бекенду не потрібен).
+- Відомі проблеми / борг: `make check` поки падає на `fe-check` — фронтенду ще немає (T02). Попередження Starlette про `httpx` у TestClient — нешкідливе.
+- Наступна: T02 [sonnet]
 
 ## 2026-12-09 · T00 · стартові документи
 - Зроблено: SPEC, DESIGN, PLAN, CLAUDE.md, правила, скіл `/next-task`, Makefile, Stop-хук — закомічено в `main` автором.
