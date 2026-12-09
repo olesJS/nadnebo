@@ -1,0 +1,9 @@
+"""Physical constants (SPEC §5)."""
+
+# WGS-84 ellipsoid
+WGS84_A_KM = 6378.137
+WGS84_F = 1.0 / 298.257223563
+WGS84_E2 = WGS84_F * (2.0 - WGS84_F)
+
+JD_J2000 = 2451545.0
+SECONDS_PER_DAY = 86400.0

@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 2 · `feat/orbital-data`. T07 виконано. Наступна: PR 2, далі T08 [opus].**
+Поточний стан: **модуль 3 · `feat/astro-core`. T08 виконано. Наступна: T09 [opus].**
 
 ---
+
+## 2026-12-09 · T08 · час і системи координат
+- Зроблено: `app/astro_core/` — `constants.py` (WGS-84), `timescale.py` (F3: `ensure_utc`, `julian_date` → (jd, fr), `gmst82`), `frames.py` (F4 `teme_to_ecef`, F5 `geodetic_to_ecef`, F6 `ecef_to_enu`, `look_angles` → Az, El, range); усе векторизовано numpy. Залежності: `numpy`, `sgp4` (runtime), `skyfield` (dev). Фікстура `tests/fixtures/omm_sample.json` — 6 реальних OMM (ISS, HST, CSS, TERRA, SL-16 R/B, ISIS 1 з e = 0.17). Тести `tests/astro/`: JD проти `sgp4.api.jday`, GMST проти `skyfield.sgp4lib.theta_GMST1982` і прикладу Вальядо 3-5, F5 проти `wgs84`, Az/El проти Skyfield на 1000 випадкових моментах/локаціях.
+- Рішення: UT1 ≈ UTC (|UT1−UTC| < 0.9 с, зараз ≈ 0.1 с); у тестах Skyfield створено з ΔT = 69.184 с (UT1 = UTC), щоб перевіряти саму математику, а не таблиці IERS. Az порівнюється лише при |El| < 85° (біля зеніту не визначений).
+- Відомі проблеми / борг: швидкість у ECEF (ω×r) не рахується — поки не потрібна.
+- Наступна: T09 [opus]
 
 ## 2026-12-09 · T07 · планувальник і API каталогу
 - Зроблено: `app/scheduler.py` (APScheduler `BackgroundScheduler`, по одному interval-завданню на активну групу з `refresh_hours`, id `celestrak:<code>`), запуск у lifespan (`SCHEDULER_ENABLED`); `GET /satellites?group=&q=&page=` (по 50, пошук за назвою або NORAD), `GET /satellites/{norad}` (+ останні елементи), `GET /elements/current?group=` (останній OMM на супутник); `GET /admin/imports`, `POST /admin/imports/{source}/run` (`celestrak` або `celestrak:<code>`), лише admin. Тести: `tests/api/test_catalog.py`.
