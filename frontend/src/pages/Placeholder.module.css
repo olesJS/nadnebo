@@ -1,0 +1,10 @@
+.title {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-24);
+}
+
+.note {
+  margin-top: var(--sp-3);
+  color: var(--muted);
+  font-size: var(--fs-14);
+}

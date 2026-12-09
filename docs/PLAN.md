@@ -15,7 +15,7 @@
 
 - [x] **T01** [sonnet] Каркас бекенду. `backend/`: FastAPI-застосунок, `pyproject.toml` (uv, Python 3.12), ruff, pytest, `Dockerfile` (python:3.12-slim), `docker-compose.yml` (сервіси `db` postgres:16 з томом, `backend` з `--workers 1`), `GET /api/v1/health`, налаштування через pydantic-settings з `.env`.
   Готово, коли: `make up` піднімає db+backend; `curl localhost:8000/api/v1/health` → `{"status":"ok"}`; `make test` проходить (тест health).
-- [ ] **T02** [sonnet] Каркас фронтенду. `frontend/`: Vite + React + TypeScript, React Router, TanStack Query, ESLint, `tokens.css` і базові стилі з `docs/DESIGN.md`, шрифти IBM Plex, оболонка з верхньою панеллю і маршрутами-заглушками (`/`, `/passes`, `/night`, `/clubs`, `/journal`, `/admin`), проксі `/api` → `localhost:8000`, футер з атрибуціями.
+- [x] **T02** [sonnet] Каркас фронтенду. `frontend/`: Vite + React + TypeScript, React Router, TanStack Query, ESLint, `tokens.css` і базові стилі з `docs/DESIGN.md`, шрифти IBM Plex, оболонка з верхньою панеллю і маршрутами-заглушками (`/`, `/passes`, `/night`, `/clubs`, `/journal`, `/admin`), проксі `/api` → `localhost:8000`, футер з атрибуціями.
   Готово, коли: `make fe-dev` відкриває оболонку в стилі «Графіт»; `make fe-check` (tsc + eslint) зелений.
 - [ ] **T03** [opus] Моделі БД і перша міграція. SQLAlchemy 2 (синхронно, psycopg 3) для всіх 19 таблиць §6, enum-и, CHECK, UNIQUE, індекси, `btree_gist` і EXCLUDE на `gear_bookings`, згенерована `locations.grid_cell`; Alembic; сід `satellite_groups` (`stations`, `visual`) і `model_settings` (§5 F13).
   Готово, коли: `make migrate` на порожній БД створює схему; тест вставляє два бронювання, що перетинаються, і отримує помилку від БД; тест CHECK на `bortle`.

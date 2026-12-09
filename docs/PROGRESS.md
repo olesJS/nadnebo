@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 1 · `feat/foundation`. Наступна задача: T02 [sonnet].**
+Поточний стан: **модуль 1 · `feat/foundation`. Наступна задача: T03 [opus].**
 
 ---
+
+## 2026-12-09 · T02 · каркас фронтенду
+- Зроблено: `frontend/` (Vite 8 + React 19 + TS, React Router 8, TanStack Query, ESLint flat config), `tokens.css` (Графіт + нічні токени) і `base.css`, шрифти IBM Plex через `@fontsource`, оболонка `AppShell` (шапка з навігацією і годинником EET/UTC через `Intl`, футер з атрибуціями), маршрути-заглушки, проксі `/api` → `localhost:8000`.
+- Рішення: шрифти локально з `@fontsource`, а не з Google Fonts (працює офлайн, без зовнішніх запитів); один `tsconfig.json` замість project references (простіше `tsc --noEmit`).
+- Відомі проблеми / борг: перемикач нічного режиму в шапці — у T34; у шапці поки текст «Локацію не вибрано» — підключиться після T05/T18.
+- Наступна: T03 [opus]
 
 ## 2026-12-09 · T01 · каркас бекенду
 - Зроблено: `backend/` (FastAPI, `GET /api/v1/health`, pydantic-settings з `.env`, ruff, pytest, uv.lock), `Dockerfile` (python:3.12-slim + uv), `docker-compose.yml` (db postgres:16 з томом і healthcheck, backend `--workers 1` з монтуванням `./backend`).
