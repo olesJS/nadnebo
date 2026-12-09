@@ -45,7 +45,7 @@
   Готово, коли: тест F11 на граничних випадках (β = 90° дає m_std при ρ = 1000 км); сід застосовується міграцією або скриптом; об'єкти без значення повертають `null`.
 - [x] **T12** [sonnet] Сервіс прольотів і API. Кеш у `pass_predictions` за `grid_cell`, перерахунок після імпорту для клітинок з локаціями, на льоту для гостя (кеш 6 год); `GET /passes`, `/passes/point`, `/passes/{id}/track` (точки через 10 с: Az, El, mag).
   Готово, коли: тести API; повторний запит бере кеш (перевірка кількості розрахунків).
-- [ ] **T13** [opus] Зорі й Сонце для фронтенду. F12 у `astro_core/stars.py` + тест; скрипт `scripts/build_sky_data.py`: HYG → `frontend/public/data/stars.json` (mag ≤ 4.0: ra, dec, mag, назва), d3-celestial → `constellations.json` (лінії); `GET /sky/sun?at=` (підсонячна точка).
+- [x] **T13** [opus] Зорі й Сонце для фронтенду. F12 у `astro_core/stars.py` + тест; скрипт `scripts/build_sky_data.py`: HYG → `frontend/public/data/stars.json` (mag ≤ 4.0: ra, dec, mag, назва), d3-celestial → `constellations.json` (лінії); `GET /sky/sun?at=` (підсонячна точка).
   Готово, коли: файли згенеровані й закомічені (з атрибуцією у README); F12 < 0.05° проти Skyfield.
 - [ ] **PR 3** `feat/astro-core` → main.
 

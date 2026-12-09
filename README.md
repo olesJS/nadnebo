@@ -17,3 +17,7 @@ make fe-install && make fe-dev
 
 ## Атрибуції
 Orbital data: CelesTrak · Weather: Open-Meteo.com (CC BY 4.0) · Earth imagery: NASA · Star data: HYG Database (CC BY-SA 4.0) · Constellations: d3-celestial (BSD-3-Clause).
+
+Каталог неба у `frontend/public/data/` згенеровано командою `make sky-data` (джерела закріплені на конкретних комітах):
+- `stars.json` — похідний від [HYG Database v4.1](https://github.com/astronexus/HYG-Database) © David Nash, поширюється за ліцензією CC BY-SA 4.0;
+- `constellations.json` — лінії сузір'їв з [d3-celestial](https://github.com/ofrohn/d3-celestial) © Olaf Frohn, BSD-3-Clause.

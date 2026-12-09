@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 3 · `feat/astro-core`. T12 виконано. Наступна: T13 [opus].**
+Поточний стан: **модуль 3 · `feat/astro-core`. T13 виконано, модуль завершено. Наступна: PR 3, далі T14 [opus].**
 
 ---
+
+## 2026-12-09 · T13 · зорі й Сонце для фронтенду
+- Зроблено: `astro_core/stars.py` (F12 `hour_angle_to_horizontal`, `star_look_angles`; прецесія `precess_from_j2000`), `sun.py` `subsolar_point`; `GET /api/v1/sky/sun?at=` (за замовчуванням — зараз, наївний час → 422); `scripts/build_sky_data.py` + `make sky-data` → `frontend/public/data/stars.json` (523 зорі, mag ≤ 4.0, 250 з назвами) і `constellations.json` (89 фігур); атрибуція у README. Тести `tests/astro/test_stars.py` (проти Skyfield max 0.0084°), `tests/api/test_sky.py`.
+- Рішення: додано прецесію J2000 → дата (IAU 1976) як крок F12 — без неї похибка 0.43°, вимога 0.05° недосяжна; координати в JSON — J2000 у градусах (ra 0–360), фронтенд має робити ту саму прецесію або миритися з ~0.4°; джерела закріплені на SHA комітів; скрипт запускається в контейнері бекенду (httpx, той самий User-Agent).
+- Відомі проблеми / борг: назви зір — англійські з HYG; підписи сузір'їв (назви, позиції) не входять у `constellations.json` — додати під час купола неба, якщо знадобиться; `scripts/` не покривається `make lint` (перевірено ruff вручну).
+- Наступна: PR 3, потім T14 [opus]
 
 ## 2026-12-09 · T12 · сервіс прольотів і API
 - Зроблено: `astro_core/track.py` (`sample_track` — Az, El, F11-яскравість, F8-видимість кожні 10 с; `min_visible_magnitude`), `ecef_to_teme` у `frames.py` (F4 навпаки, для фазового кута); `services/passes.py` (кеш у `pass_predictions` за `grid_cell`, `compute_cell`, `refresh_cell`, `recompute_location_cells`, `list_passes`, `pass_track`); `GET /passes?location_id=&days=&max_mag=` (лише власні локації), `GET /passes/point?lat=&lon=` (гість), `GET /passes/{id}/track`; `import_all` після успішного імпорту перераховує клітинки з локаціями. Тести `tests/api/test_passes.py`, `tests/astro/test_track.py`.

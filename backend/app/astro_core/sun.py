@@ -51,3 +51,15 @@ def sun_look_angles(
     r_ecef = teme_to_ecef(sun_position_teme(jd, fr), gmst82(jd, fr))
     az, el, _ = look_angles(r_ecef, lat, lon, h)
     return az, el
+
+
+# F7 + F3 + F4
+def subsolar_point(jd: ArrayLike, fr: ArrayLike = 0.0) -> tuple[Array, Array]:
+    """Point on the Earth where the Sun is at the zenith (for the day/night globe).
+
+    Input: Julian date ``jd + fr`` (UTC); scalars or arrays (broadcast).
+    Output: (φ, λ) in radians; φ — geodetic latitude, equal to the Sun's declination (the
+    ellipsoid normal points at the Sun), λ in (−π, π], positive east.
+    """
+    x, y, z = np.moveaxis(teme_to_ecef(sun_position_teme(jd, fr), gmst82(jd, fr)), -1, 0)
+    return np.arctan2(z, np.hypot(x, y)), np.arctan2(y, x)
