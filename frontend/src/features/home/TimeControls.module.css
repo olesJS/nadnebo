@@ -1,0 +1,48 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-18);
+  padding: var(--sp-3) var(--sp-18);
+  border-top: 1px solid var(--line);
+}
+
+.play {
+  min-width: 108px;
+  min-height: var(--control-h);
+  padding: 0 var(--sp-14);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-13);
+  cursor: pointer;
+}
+
+.scrub {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+}
+
+.range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.edge {
+  color: var(--muted);
+}
+
+.time {
+  min-width: 220px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-12);
+}

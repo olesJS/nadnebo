@@ -2,6 +2,7 @@
 // Pass predictions are computed by the backend (astro_core).
 import { eciToGeodetic, gstime, json2satrec, propagate, type SatRec } from "satellite.js";
 import type { CurrentElement } from "../api/catalog";
+import { lookAngles, type Observer } from "./lookAngles";
 
 export const ISS_NORAD_ID = 25544;
 
@@ -59,6 +60,23 @@ export function stateAt(satellite: TrackedSatellite, at: Date): SatelliteState |
     speedKmS: Math.hypot(x, y, z),
   };
   return Number.isFinite(result.altKm) ? result : null;
+}
+
+export type SkyObject = { noradId: number; name: string; altKm: number; azDeg: number; elDeg: number };
+
+/** Satellites above the observer's horizon at `at`, highest first. */
+export function aboveHorizon(satellites: TrackedSatellite[], observer: Observer, at: Date): SkyObject[] {
+  const gmst = gstime(at); // F3
+  const result: SkyObject[] = [];
+  for (const satellite of satellites) {
+    const state = propagate(satellite.satrec, at); // F1
+    if (!state) continue;
+    const { azDeg, elDeg } = lookAngles(state.position, gmst, observer);
+    if (!(elDeg > 0)) continue;
+    const altKm = eciToGeodetic(state.position, gmst).height;
+    result.push({ noradId: satellite.noradId, name: satellite.name, altKm, azDeg, elDeg });
+  }
+  return result.sort((a, b) => b.elDeg - a.elDeg);
 }
 
 /** Path over the rotating Earth from `at − halfSpanMin` to `at + halfSpanMin`. */

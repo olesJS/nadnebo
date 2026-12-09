@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { elementsAgeDays, isStale, stateAt, type TrackedSatellite } from "../../lib/orbit";
 import styles from "./SatelliteCard.module.css";
 
-type Props = { satellite: TrackedSatellite; onClose: () => void };
-
-const REFRESH_MS = 1000;
+type Props = {
+  satellite: TrackedSatellite;
+  /** Moment shown on the globe (the time slider can move it away from now). */
+  at: Date;
+  onClose: () => void;
+};
 
 const number = (digits: number) =>
   new Intl.NumberFormat("uk-UA", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -18,22 +21,15 @@ function formatAge(days: number): string {
 }
 
 /** Card of the satellite clicked on the globe (SPEC §3 М1). */
-export function SatelliteCard({ satellite, onClose }: Props) {
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), REFRESH_MS);
-    return () => window.clearInterval(timer);
-  }, []);
-
+export function SatelliteCard({ satellite, at, onClose }: Props) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const state = stateAt(satellite, now);
-  const stale = isStale(satellite.epoch, now);
+  const state = stateAt(satellite, at);
+  const stale = isStale(satellite.epoch, at);
 
   return (
     <aside className={styles.card} aria-label={`Супутник ${satellite.name}`}>
@@ -49,7 +45,7 @@ export function SatelliteCard({ satellite, onClose }: Props) {
         <Item label="Швидкість" value={state ? `${twoDigits.format(state.speedKmS)} км/с` : "—"} />
         <Item label="Нахил" value={`${twoDigits.format(satellite.inclinationDeg)}°`} />
         <Item label="Період" value={`${oneDigit.format(satellite.periodMin)} хв`} />
-        <Item label="Вік даних" value={formatAge(elementsAgeDays(satellite.epoch, now))} />
+        <Item label="Вік даних" value={formatAge(elementsAgeDays(satellite.epoch, at))} />
       </dl>
       {stale && <p className={styles.stale}>Орбітальні дані застарілі (понад 14 діб): положення неточне.</p>}
     </aside>

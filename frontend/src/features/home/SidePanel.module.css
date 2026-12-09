@@ -1,0 +1,149 @@
+/* Right column of the home page: sections divided by 1 px lines (docs/DESIGN.md). */
+.section {
+  padding: var(--sp-18) var(--sp-22);
+}
+
+.section + .section {
+  border-top: 1px solid var(--line);
+}
+
+.section h2 {
+  font-weight: 400;
+}
+
+.countdown {
+  margin: var(--sp-2) 0 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-40);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.summary {
+  margin: 0 0 var(--sp-14);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-13);
+}
+
+.fact {
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.fact:nth-child(even) {
+  padding-left: var(--sp-14);
+  border-left: 1px solid var(--line-soft);
+}
+
+.factLabel {
+  color: var(--muted);
+}
+
+.fact dd {
+  margin: 0;
+}
+
+.link {
+  display: inline-block;
+  margin-top: var(--sp-14);
+  color: var(--accent);
+  font-size: var(--fs-14);
+  text-decoration: none;
+}
+
+.note {
+  margin: var(--sp-2) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+.error {
+  margin: var(--sp-2) 0 0;
+  color: var(--danger);
+  font-size: var(--fs-13);
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+.skeleton span {
+  height: var(--sp-3);
+  background: var(--line-soft);
+}
+
+.skeleton span:last-child {
+  width: 60%;
+}
+
+.tableBox {
+  max-height: 320px;
+  margin-top: var(--sp-2);
+  overflow-y: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  padding: var(--sp-1) 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-12);
+  font-weight: 400;
+  text-align: right;
+}
+
+.table td {
+  padding: var(--sp-1) 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-right: var(--sp-2);
+  text-align: left;
+  white-space: normal;
+}
+
+.table td:first-child {
+  font-family: var(--font-sans);
+}
+
+.selected {
+  background: var(--surface-selected);
+}
+
+.pick {
+  padding: var(--sp-1) 0;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.selected .pick {
+  color: var(--accent);
+}

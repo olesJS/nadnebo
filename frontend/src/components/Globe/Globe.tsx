@@ -15,6 +15,8 @@ type Props = {
   /** Satellites drawn at their current positions; the ISS also gets its track. */
   satellites?: TrackedSatellite[];
   selectedId?: number | null;
+  /** Clock the satellites are drawn at; a new function means the time has jumped. */
+  getTime?: () => Date;
   /** Click on a satellite, or `null` for a click on empty space. */
   onSelect?: (noradId: number | null) => void;
 };
@@ -24,6 +26,8 @@ const MAX_PIXEL_RATIO = 2;
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
 const TICK_MS = 100; // satellite positions, ~10 times per second
 const CLICK_SLOP_PX = 4; // a longer pointer travel is a drag that rotates the globe
+
+const systemTime = () => new Date();
 
 function cssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -48,7 +52,7 @@ function setMarkerVisibility(el: HTMLElement, isVisible: boolean) {
  * Realistic Earth (SPEC §3 М1): NASA day/night textures blended at the terminator, atmosphere,
  * location marker, satellites and the ISS track.
  */
-export function Globe({ sun, location, satellites, selectedId = null, onSelect }: Props) {
+export function Globe({ sun, location, satellites, selectedId = null, getTime = systemTime, onSelect }: Props) {
   const globeRef = useRef<GlobeMethods>(undefined);
   const boxRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -97,6 +101,7 @@ export function Globe({ sun, location, satellites, selectedId = null, onSelect }
 
   const layerRef = useRef<SatelliteLayer>(null);
   const selectedRef = useRef(selectedId);
+  const getTimeRef = useRef(getTime);
 
   useEffect(() => {
     const globe = globeRef.current;
@@ -109,7 +114,7 @@ export function Globe({ sun, location, satellites, selectedId = null, onSelect }
       satellites,
     });
     layerRef.current = layer;
-    const tick = () => layer.update(new Date(), selectedRef.current);
+    const tick = () => layer.update(getTimeRef.current(), selectedRef.current);
     tick();
     const timer = window.setInterval(tick, TICK_MS);
     return () => {
@@ -121,8 +126,9 @@ export function Globe({ sun, location, satellites, selectedId = null, onSelect }
 
   useEffect(() => {
     selectedRef.current = selectedId;
-    layerRef.current?.update(new Date(), selectedId);
-  }, [selectedId]);
+    getTimeRef.current = getTime;
+    layerRef.current?.update(getTime(), selectedId);
+  }, [selectedId, getTime]);
 
   const pointerDown = useRef<{ x: number; y: number } | null>(null);
 
