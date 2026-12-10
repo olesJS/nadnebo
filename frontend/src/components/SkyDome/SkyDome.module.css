@@ -1,0 +1,165 @@
+/* Sky dome (docs/DESIGN.md, mockup "Прольоти"): colours from tokens only. */
+.dome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-14);
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: stretch;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.caption {
+  color: var(--muted);
+  font-size: var(--fs-12);
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.button {
+  min-height: var(--control-h);
+  padding: var(--sp-2) var(--sp-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-13);
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--muted);
+}
+
+.svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+}
+
+.horizon {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.ring {
+  fill: none;
+  stroke: var(--line-soft);
+}
+
+.cross {
+  stroke: var(--sky-grid);
+}
+
+.lines {
+  fill: none;
+  stroke: var(--constellation);
+  stroke-width: 0.8;
+}
+
+.faint {
+  fill: var(--star-faint);
+}
+
+.mid {
+  fill: var(--star-mid);
+}
+
+.bright {
+  fill: var(--star-bright);
+}
+
+.label {
+  fill: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+
+.cardinal {
+  fill: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.track,
+.trackDark {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.trackDark {
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.start {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.sat {
+  fill: var(--accent);
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-self: stretch;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-13);
+}
+
+.readout > div {
+  padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
+}
+
+.readout > div:first-child {
+  padding-left: 0;
+}
+
+.readout > div + div {
+  border-left: 1px solid var(--line-soft);
+}
+
+.readout dt {
+  color: var(--muted);
+  font-size: var(--fs-12);
+  text-transform: uppercase;
+}
+
+.readout dd {
+  margin: 0;
+}
+
+.note {
+  align-self: stretch;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-12);
+}
+
+.error {
+  align-self: stretch;
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-13);
+}

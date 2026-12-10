@@ -9,6 +9,7 @@ cell compute once.
 
 import logging
 import threading
+from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -16,8 +17,10 @@ import numpy as np
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.astro_core.frames import look_angles, teme_to_ecef
 from app.astro_core.passes import find_passes
-from app.astro_core.propagation import MAX_HORIZON, is_stale, satrec_from_omm
+from app.astro_core.propagation import MAX_HORIZON, is_stale, propagate, satrec_from_omm
+from app.astro_core.timescale import gmst82, julian_date
 from app.astro_core.track import Track, min_visible_magnitude, sample_track
 from app.core.errors import ApiError
 from app.models import Location, OrbitalElements, PassPrediction, Satellite
@@ -185,6 +188,33 @@ def list_passes(
             or_(PassPrediction.min_magnitude.is_(None), PassPrediction.min_magnitude <= max_mag)
         )
     return [(p, name) for p, name in db.execute(query).all()], _cached_at(db, cell)
+
+
+def visible_azimuths(db: Session, preds: list[PassPrediction]) -> dict[int, tuple[float, float]]:
+    """Azimuth in degrees where each visible pass of one cell appears and disappears, by pass id.
+
+    These differ from `rise_az`/`set_az` (the horizon crossings) when the satellite is below 10°,
+    in Earth's shadow or in a bright sky at either end (F8). All moments of one element set are
+    propagated in one vectorised call: a list holds over a thousand passes.
+    """
+    if not preds:
+        return {}
+    lat, lon = np.radians(cell_center(preds[0].grid_cell))
+    by_elements: dict[int, list[PassPrediction]] = defaultdict(list)
+    for p in preds:
+        by_elements[p.elements_id].append(p)
+    elements = db.scalars(select(OrbitalElements).where(OrbitalElements.id.in_(by_elements)))
+
+    result = {}
+    for el in elements:
+        group = by_elements[el.id]
+        moments = [julian_date(t) for p in group for t in (p.vis_start_at, p.vis_end_at)]
+        jd, fr = np.array(moments).T
+        r_teme = propagate(satrec_from_omm(el.raw_omm), jd, fr)  # F1
+        az, _, _ = look_angles(teme_to_ecef(r_teme, gmst82(jd, fr)), lat, lon, 0.0)  # F3–F6
+        for p, (a_start, a_end) in zip(group, np.degrees(az).reshape(-1, 2), strict=True):
+            result[p.id] = (float(a_start), float(a_end))
+    return result
 
 
 def pass_track(db: Session, pass_id: int) -> tuple[PassPrediction, str, Track]:

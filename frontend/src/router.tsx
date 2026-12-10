@@ -3,6 +3,7 @@ import { AppShell } from "./components/AppShell/AppShell";
 import { RequireAuth } from "./features/auth/RequireAuth";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
+import { PassesPage } from "./pages/PassesPage";
 import { Placeholder } from "./pages/Placeholder";
 import { RegisterPage } from "./pages/RegisterPage";
 
@@ -13,7 +14,7 @@ export const router = createBrowserRouter([
     element: <AppShell />,
     children: [
       { path: "/", element: <HomePage /> },
-      { path: "/passes", element: <Placeholder title="Прольоти" note={SOON} /> },
+      { path: "/passes", element: <PassesPage /> },
       { path: "/night", element: <Placeholder title="Якість ночі" note={SOON} /> },
       { path: "/clubs", element: <Placeholder title="Клуби" note={SOON} /> },
       { path: "/journal", element: <Placeholder title="Журнал спостережень" note={SOON} /> },

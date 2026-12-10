@@ -48,7 +48,7 @@ fe-dev:
 	cd frontend && npm run dev
 
 fe-check:
-	cd frontend && npm run typecheck && npm run lint
+	cd frontend && npm run typecheck && npm run lint && npm test
 
 check: lint test fe-check
 

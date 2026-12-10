@@ -18,8 +18,10 @@ class PassOut(BaseModel):
     rise_az: float
     set_az: float
     max_el: float
-    vis_start_at: datetime | None
-    vis_end_at: datetime | None
+    vis_start_at: datetime  # only visible passes are returned (F8)
+    vis_end_at: datetime
+    vis_start_az: float  # where to look when it appears / disappears
+    vis_end_az: float
     min_magnitude: float | None
 
 

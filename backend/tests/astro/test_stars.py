@@ -1,4 +1,6 @@
+import json
 from datetime import UTC, datetime
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -10,6 +12,8 @@ from app.astro_core.timescale import gmst82, julian_date
 N_MOMENTS = 200
 STARS_PER_MOMENT = 5  # 200 × 5 = 1000 random (moment, place, star) cases
 TOLERANCE_DEG = 0.05  # SPEC §5 "Accuracy": F12 < 0.05°
+# Shared with frontend/src/lib/sky.test.ts: the TypeScript port must give the same answers.
+REFERENCE = Path(__file__).resolve().parents[1] / "fixtures" / "sky_reference_lviv.json"
 
 
 def altaz_to_vec(az, el):
@@ -88,3 +92,26 @@ def test_star_altaz_matches_skyfield(ts, eph):
         f"mean {errors.mean():.4f}°; without precession max {raw.max():.3f}°"
     )
     assert errors.max() < TOLERANCE_DEG
+
+
+def test_reference_case_lviv(ts, eph):
+    """Fixed date, Lviv: Big Dipper and Orion. The fixture itself is checked against Skyfield."""
+    case = json.loads(REFERENCE.read_text())
+    at = datetime.fromisoformat(case["at"])
+    jd, fr = julian_date(at)
+    observer = eph["earth"] + wgs84.latlon(case["lat"], case["lon"])
+    for s in case["stars"]:
+        star = Star(ra_hours=s["ra"] / 15.0, dec_degrees=s["dec"])
+        alt, az, _ = observer.at(ts.from_datetime(at)).observe(star).apparent().altaz()
+        fixture = altaz_to_vec(np.radians(s["az"]), np.radians(s["el"]))
+        assert separation_deg(fixture, altaz_to_vec(az.radians, alt.radians)) < 0.002, s["name"]
+
+        ours_az, ours_el = star_look_angles(
+            np.radians(s["ra"]),
+            np.radians(s["dec"]),
+            jd,
+            fr,
+            np.radians(case["lat"]),
+            np.radians(case["lon"]),
+        )
+        assert separation_deg(altaz_to_vec(ours_az, ours_el), fixture) < case["tolerance_deg"]

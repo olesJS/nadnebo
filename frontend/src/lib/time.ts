@@ -30,7 +30,13 @@ const localHms = new Intl.DateTimeFormat("uk-UA", {
 });
 const localDayKey = new Intl.DateTimeFormat("en-CA", { timeZone: LOCAL_TZ }); // YYYY-MM-DD
 const localDayMonth = new Intl.DateTimeFormat("uk-UA", { timeZone: LOCAL_TZ, day: "numeric", month: "long" });
+const localShortDate = new Intl.DateTimeFormat("uk-UA", { timeZone: LOCAL_TZ, day: "2-digit", month: "2-digit" });
 const utcShortDate = new Intl.DateTimeFormat("uk-UA", { timeZone: "UTC", day: "2-digit", month: "2-digit" });
+
+/** "16.01", the calendar date in Kyiv. */
+export function formatLocalDate(d: Date): string {
+  return localShortDate.format(d);
+}
 
 export function formatLocalTimeSeconds(d: Date): string {
   return localHms.format(d);
@@ -48,4 +54,9 @@ export function formatLocalDay(d: Date, now: Date): string {
 /** "08.12 21:09 UTC". */
 export function formatUtcStamp(d: Date): string {
   return `${utcShortDate.format(d)} ${formatUtcTime(d)} UTC`;
+}
+
+/** "16.01 18:28", local time in Kyiv. */
+export function formatLocalStamp(d: Date): string {
+  return `${localShortDate.format(d)} ${formatLocalTime(d)}`;
 }

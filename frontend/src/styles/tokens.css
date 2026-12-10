@@ -14,6 +14,11 @@
   --danger: #e0412e;
   --constellation: #3a4049;
   --globe-atmosphere: #6f8fb8;
+  /* Sky dome: stars by magnitude (bright/mid/faint), zenith cross */
+  --star-bright: #f1f3f5;
+  --star-mid: #aeb4bd;
+  --star-faint: #6b7280;
+  --sky-grid: #16191e;
 
   /* Typography */
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
@@ -57,4 +62,8 @@
   --on-accent: #0a0000;
   --constellation: #4a140c;
   --globe-atmosphere: #4a140c;
+  --star-bright: #ff5a3c;
+  --star-mid: #e0412e;
+  --star-faint: #a0331f;
+  --sky-grid: #2a0a06;
 }

@@ -40,3 +40,9 @@ export function formatDuration(ms: number): string {
     .join(":");
   return days > 0 ? `${days} д ${hms}` : hms;
 }
+
+/** "49.840°N 024.030°E". */
+export function formatCoordinates(lat: number, lon: number): string {
+  const part = (value: number, width: number) => Math.abs(value).toFixed(3).padStart(width, "0");
+  return `${part(lat, 6)}°${lat < 0 ? "S" : "N"} ${part(lon, 7)}°${lon < 0 ? "W" : "E"}`;
+}
