@@ -17,13 +17,14 @@ dependencies = [
     "httpx>=0.28",
     "numpy>=2.1",
     "sgp4>=2.23",
+    # F13: the Moon via JPL DE421, the one runtime exception (SPEC §5)
+    "skyfield>=1.49",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8.3",
     "ruff>=0.8",
-    "skyfield>=1.49",
 ]
 
 [tool.uv]

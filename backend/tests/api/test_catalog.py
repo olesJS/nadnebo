@@ -137,7 +137,9 @@ def test_admin_run_and_list_imports(
     assert [r["status"] for r in listed] == ["skipped", "ok"]
     assert api.get("/api/v1/admin/imports?source=celestrak:visual").json() == []
     assert api.post("/api/v1/admin/imports/celestrak:nope/run").status_code == 404
-    assert api.post("/api/v1/admin/imports/open-meteo/run").status_code == 404
+    assert api.post("/api/v1/admin/imports/nope/run").status_code == 404
+    # no locations in this test, so the weather import has nothing to request
+    assert api.post("/api/v1/admin/imports/open-meteo/run").json() == []
     assert db.scalar(select(ImportRun.id).where(ImportRun.status == ImportStatus.ok)) is not None
 
 
@@ -148,15 +150,19 @@ def test_sync_jobs_is_idempotent(db: Session) -> None:
     sync_jobs(scheduler, db)
     sync_jobs(scheduler, db)
     jobs = scheduler.get_jobs()
-    assert sorted(j.id for j in jobs) == [job_id("stations"), job_id("visual")]
-    assert all(j.trigger.interval == timedelta(hours=6) for j in jobs)
+    assert {j.id: j.trigger.interval for j in jobs} == {
+        job_id("stations"): timedelta(hours=6),
+        job_id("visual"): timedelta(hours=6),
+        "open-meteo": timedelta(hours=3),
+    }
+    assert len(jobs) == 3
 
     visual = db.scalar(select(SatelliteGroup).where(SatelliteGroup.code == "visual"))
     assert visual
     visual.refresh_hours, visual.is_active = 12, False
     db.commit()
     sync_jobs(scheduler, db)
-    assert [j.id for j in scheduler.get_jobs()] == [job_id("stations")]
+    assert sorted(j.id for j in scheduler.get_jobs()) == [job_id("stations"), "open-meteo"]
     scheduler.shutdown(wait=False)
 
 
@@ -170,4 +176,5 @@ def test_app_lifespan_starts_one_job_per_group(
     for _ in range(2):  # two "restarts" of the app
         with TestClient(main.create_app()) as client:
             jobs = client.app.state.scheduler.get_jobs()  # type: ignore[attr-defined]
-            assert sorted(j.id for j in jobs) == [job_id("stations"), job_id("visual")]
+            expected = [job_id("stations"), job_id("visual"), "open-meteo"]
+            assert sorted(j.id for j in jobs) == sorted(expected)

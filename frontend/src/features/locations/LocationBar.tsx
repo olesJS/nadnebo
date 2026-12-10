@@ -14,7 +14,7 @@ type Active = ReturnType<typeof useActiveLocation>;
 type Mode = "view" | "create" | "edit" | "confirm-delete";
 
 /** Guest: type in a point. Signed-in user: pick, add, edit and delete saved locations. */
-export function LocationBar({ active }: { active: Active }) {
+export function LocationBar({ active, submitLabel = "Показати прольоти" }: { active: Active; submitLabel?: string }) {
   const [mode, setMode] = useState<Mode>("view");
   const remove = useDeleteLocation();
   const { location, saved, signedIn, selectSaved } = active;
@@ -43,7 +43,7 @@ export function LocationBar({ active }: { active: Active }) {
             </select>
           </label>
         ) : (
-          <PointForm key={`${location.lat}:${location.lon}`} active={active} />
+          <PointForm key={`${location.lat}:${location.lon}`} active={active} submitLabel={submitLabel} />
         )}
 
         {signedIn && mode === "view" && (
@@ -108,7 +108,7 @@ export function LocationBar({ active }: { active: Active }) {
   );
 }
 
-function PointForm({ active }: { active: Active }) {
+function PointForm({ active, submitLabel }: { active: Active; submitLabel: string }) {
   const { register, handleSubmit, formState } = useForm<z.input<typeof pointSchema>, unknown, z.output<typeof pointSchema>>({
     resolver: zodResolver(pointSchema),
     defaultValues: { lat: String(active.location.lat), lon: String(active.location.lon) },
@@ -119,7 +119,7 @@ function PointForm({ active }: { active: Active }) {
       <Field label="Широта, °" inputMode="decimal" error={formState.errors.lat?.message} {...register("lat")} />
       <Field label="Довгота, °" inputMode="decimal" error={formState.errors.lon?.message} {...register("lon")} />
       <button type="submit" className={styles.primary}>
-        Показати прольоти
+        {submitLabel}
       </button>
     </form>
   );

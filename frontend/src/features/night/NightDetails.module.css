@@ -1,0 +1,90 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-14) var(--sp-18) 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-18);
+  font-weight: 500;
+}
+
+.dark,
+.partial {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+}
+
+.partial {
+  padding: var(--sp-14) var(--sp-18) 0;
+}
+
+.num,
+.formula strong,
+.value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.formula {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-18) var(--sp-14);
+  color: var(--muted);
+  font-size: var(--fs-14);
+}
+
+.formula strong {
+  color: var(--ink);
+  font-size: var(--fs-24);
+  font-weight: 500;
+}
+
+.factors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.factors > div {
+  padding: var(--sp-14) var(--sp-18);
+  border-right: 1px solid var(--line-soft);
+}
+
+.factors dt {
+  color: var(--muted);
+  font-size: var(--fs-12);
+}
+
+.factors dd {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+}
+
+.value {
+  font-size: var(--fs-24);
+}
+
+.bar {
+  display: block;
+  height: var(--sp-1);
+  background: var(--line-soft);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.note {
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+}

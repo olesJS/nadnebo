@@ -8,12 +8,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
+from app.ingest import open_meteo
 from app.ingest.celestrak import import_all
 from app.models import SatelliteGroup
 
 log = logging.getLogger(__name__)
 
-FIRST_RUN_DELAY = timedelta(seconds=30)  # after start; the 2 h rule in the importer guards repeats
+FIRST_RUN_DELAY = timedelta(seconds=30)  # after start; the importers' interval rules guard repeats
+WEATHER_REFRESH_HOURS = 3
 
 
 def job_id(group_code: str) -> str:
@@ -29,10 +31,19 @@ def run_group_job(group_code: str) -> None:
         log.exception("scheduled import of %s failed", group_code)
 
 
+def run_weather_job() -> None:
+    """Scheduler entry point: import forecasts for all location cells; never raises."""
+    try:
+        with SessionLocal() as db:
+            open_meteo.import_forecasts(db)
+    except Exception:
+        log.exception("scheduled weather import failed")
+
+
 def sync_jobs(scheduler: BackgroundScheduler, db: Session) -> None:
-    """Make the scheduled jobs match the active groups: one job per group, keyed by id."""
+    """Make the scheduled jobs match: one per active group plus the weather job, keyed by id."""
     groups = db.scalars(select(SatelliteGroup).where(SatelliteGroup.is_active)).all()
-    wanted = {job_id(g.code) for g in groups}
+    wanted = {job_id(g.code) for g in groups} | {open_meteo.SOURCE}
     for job in scheduler.get_jobs():
         if job.id not in wanted:
             job.remove()
@@ -49,6 +60,16 @@ def sync_jobs(scheduler: BackgroundScheduler, db: Session) -> None:
             coalesce=True,
             next_run_time=first_run,
         )
+    scheduler.add_job(
+        run_weather_job,
+        "interval",
+        hours=WEATHER_REFRESH_HOURS,
+        id=open_meteo.SOURCE,
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+        next_run_time=first_run,
+    )
 
 
 def create_scheduler() -> BackgroundScheduler:

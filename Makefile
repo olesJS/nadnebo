@@ -29,6 +29,7 @@ lint:
 
 import:
 	$(BE) python -m app.ingest.run celestrak
+	$(BE) python -m app.ingest.run open-meteo
 
 seed:
 	$(BE) python -m app.seed
