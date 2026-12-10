@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     celestrak_base_url: str = "https://celestrak.org/NORAD/elements/gp.php"
     open_meteo_base_url: str = "https://api.open-meteo.com/v1/forecast"
 
+    # JPL DE421 for the Moon (F13); downloaded here on first use if missing (SPEC §4).
+    ephemeris_dir: str = "data/ephemeris"
+
     scheduler_enabled: bool = True
 
 
