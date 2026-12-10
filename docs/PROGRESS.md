@@ -10,9 +10,15 @@ Claude Code дописує сюди запис після кожної зада�
 - Наступна: T## [model]
 ```
 
-Поточний стан: **модуль 4 · `feat/globe` завершено (T14–T16), далі PR 4. Наступна: T17 [opus].**
+Поточний стан: **модуль 5 · `feat/passes-ui`, зроблено T17. Наступна: T18 [sonnet].**
 
 ---
+
+## 2026-12-10 · T17 · компонент SkyDome
+- Зроблено: `lib/sky.ts` (F3 `gmst82`, прецесія J2000 → дата, F12 — порт Python); `lib/sky.test.ts` (`node --test`, додано в `npm test` і `make fe-check`); спільна фікстура `backend/tests/fixtures/sky_reference_lviv.json` (еталон Skyfield) і `test_reference_case_lviv`; `api/skyData.ts` (stars.json, constellations.json); `components/SkyDome` (SVG за макетом: проєкція, кола 0/30/60°, сторони світу, зорі за mag, сузір'я з підписами UMa/Ori/Cas, траєкторія, маркер появи, анімація 12 с, «Пауза/Відтворити», панель час/Az/El/mag); тимчасова `/passes` — купол для найближчого видимого прольоту над демо-Львовом, `?at=` — небо на заданий момент; `DEMO_LOCATION` винесено в `lib/demoLocation.ts`; токени `--star-bright/mid/faint`, `--sky-grid`.
+- Рішення: тест TS — вбудований `node --test` Node 24 (типи відкидаються), без нового тест-фреймворку; для цього `allowImportingTsExtensions` у tsconfig і `sky.ts` без імпортів. Траєкторія суцільна лише у видимій частині (vis_start–vis_end), решта — пунктир, mag там «не видно». Анімація — rAF з записом у DOM, без setState на кадр. Підписи сузір'їв — `--muted`, а не `#5D646E` з макета (контраст). Похибка TS проти Skyfield ≤ 0.0071°.
+- Відомі проблеми / борг: `/passes` — заглушка до T18 (таблиця, локації, вибір рядка); `?at=` прибрати або залишити в T18 за рішенням автора; сервер розробки Vite, запущений до зміни tsconfig, віддає 504 «Outdated Optimize Dep» — перезапустити `make fe-dev`; назви зір у даних англійські (не показуються).
+- Наступна: T18 [sonnet]
 
 ## 2026-12-10 · T16 · головна «Небо зараз»
 - Зроблено: `features/home/` (`useSimClock` — зсув ±12 год і пауза; `TimeControls`; `NextPass` — відлік, поява/кульмінація/зникнення/яскравість; `AboveHorizon`); `lib/lookAngles.ts` (F4–F6 у TS), `lib/format.ts` (румби, mag, відлік), `api/passes.ts`; двоколонковий макет; `Globe` і `SatelliteCard` беруть симульований час.

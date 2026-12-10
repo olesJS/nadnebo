@@ -1,0 +1,15 @@
+{
+  "note": "F12 reference case shared by backend/tests/astro/test_stars.py and frontend/src/lib/sky.test.ts. Az/El — Skyfield apparent, no refraction, UT1 = UTC; star coordinates — J2000 from frontend/public/data/stars.json.",
+  "at": "2026-12-15T20:00:00Z",
+  "lat": 49.84,
+  "lon": 24.03,
+  "tolerance_deg": 0.05,
+  "stars": [
+    { "name": "Dubhe", "ra": 165.9323, "dec": 61.751, "az": 29.713, "el": 31.941 },
+    { "name": "Alkaid", "ra": 206.8853, "dec": 49.3133, "az": 14.03, "el": 10.7 },
+    { "name": "Polaris", "ra": 37.9462, "dec": 89.2641, "az": 359.978, "el": 50.459 },
+    { "name": "Betelgeuse", "ra": 88.7929, "dec": 7.4071, "az": 127.286, "el": 35.721 },
+    { "name": "Rigel", "ra": 78.6345, "dec": -8.2016, "az": 146.006, "el": 26.215 },
+    { "name": "Alnilam", "ra": 84.0534, "dec": -1.2019, "az": 137.18, "el": 30.438 }
+  ]
+}
