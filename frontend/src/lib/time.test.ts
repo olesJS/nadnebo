@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { fromKyivInput, toKyivInput } from "./time.ts";
+
+test("fromKyivInput applies the winter and the summer offset", () => {
+  assert.equal(fromKyivInput("2027-01-16T18:00")?.toISOString(), "2027-01-16T16:00:00.000Z");
+  assert.equal(fromKyivInput("2027-07-16T18:00")?.toISOString(), "2027-07-16T15:00:00.000Z");
+});
+
+test("fromKyivInput is right next to a DST change", () => {
+  // Summer time starts on 2027-03-28 at 03:00 and ends on 2027-10-31 at 04:00 (Kyiv).
+  assert.equal(fromKyivInput("2027-03-28T02:30")?.toISOString(), "2027-03-28T00:30:00.000Z");
+  assert.equal(fromKyivInput("2027-03-28T04:30")?.toISOString(), "2027-03-28T01:30:00.000Z");
+  assert.equal(fromKyivInput("2027-10-31T05:00")?.toISOString(), "2027-10-31T03:00:00.000Z");
+});
+
+test("toKyivInput is the inverse of fromKyivInput", () => {
+  for (const wall of ["2027-01-16T00:00", "2027-06-30T23:59"]) {
+    assert.equal(toKyivInput(fromKyivInput(wall)!), wall);
+  }
+});
+
+test("fromKyivInput rejects an empty or broken value", () => {
+  assert.equal(fromKyivInput(""), null);
+  assert.equal(fromKyivInput("16.01.2027"), null);
+});

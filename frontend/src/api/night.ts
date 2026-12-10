@@ -40,6 +40,19 @@ export type NightScores = {
 
 const REFRESH_MS = 15 * 60 * 1000;
 
+/** `GET /night-scores/point`: one night at any point, with the Moon's rise and set. */
+export type PointNight = Night & { moonrise: string | null; moonset: string | null };
+
+/** Signed-in users only; `userId` is in the key because Bortle comes from their locations. */
+export function usePointNight(userId: number | undefined, lat: number, lon: number, date: string) {
+  return useQuery({
+    queryKey: ["night-point", userId, lat, lon, date],
+    queryFn: () => apiFetch<PointNight>(`/night-scores/point?lat=${lat}&lon=${lon}&date=${date}`),
+    enabled: userId !== undefined,
+    staleTime: REFRESH_MS,
+  });
+}
+
 export function useNightScores(location: Location | undefined) {
   return useQuery({
     // Everything F13 depends on, so that editing the location recomputes the scores.

@@ -60,3 +60,39 @@ export function formatUtcStamp(d: Date): string {
 export function formatLocalStamp(d: Date): string {
   return `${localShortDate.format(d)} ${formatLocalTime(d)}`;
 }
+
+const localFullDate = new Intl.DateTimeFormat("uk-UA", {
+  timeZone: LOCAL_TZ,
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+const localWall = new Intl.DateTimeFormat("en-CA", {
+  timeZone: LOCAL_TZ,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** "16.01.2027", the calendar date in Kyiv. */
+export function formatLocalFullDate(d: Date): string {
+  return localFullDate.format(d);
+}
+
+/** The Kyiv wall clock of `d` as the value of `<input type="datetime-local">`. */
+export function toKyivInput(d: Date): string {
+  const p = Object.fromEntries(localWall.formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+/** The instant of a Kyiv wall-clock time "YYYY-MM-DDTHH:mm", whatever zone the browser is in. */
+export function fromKyivInput(value: string): Date | null {
+  const wall = Date.parse(`${value}Z`); // the wall clock read as if it were UTC
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) || Number.isNaN(wall)) return null;
+  const offset = (t: number) => Date.parse(`${toKyivInput(new Date(t))}Z`) - t;
+  // The second pass corrects a first guess that fell on the other side of a DST change.
+  return new Date(wall - offset(wall - offset(wall)));
+}

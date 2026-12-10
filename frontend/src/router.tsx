@@ -1,6 +1,9 @@
 import { createBrowserRouter } from "react-router";
 import { AppShell } from "./components/AppShell/AppShell";
 import { RequireAuth } from "./features/auth/RequireAuth";
+import { ClubPage } from "./pages/ClubPage";
+import { ClubsPage } from "./pages/ClubsPage";
+import { EventPage } from "./pages/EventPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { NightPage } from "./pages/NightPage";
@@ -17,7 +20,9 @@ export const router = createBrowserRouter([
       { path: "/", element: <HomePage /> },
       { path: "/passes", element: <PassesPage /> },
       { path: "/night", element: <NightPage /> },
-      { path: "/clubs", element: <Placeholder title="Клуби" note={SOON} /> },
+      { path: "/clubs", element: <ClubsPage /> },
+      { path: "/clubs/:id", element: <ClubPage /> },
+      { path: "/events/:id", element: <EventPage /> },
       { path: "/journal", element: <Placeholder title="Журнал спостережень" note={SOON} /> },
       {
         path: "/admin",

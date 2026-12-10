@@ -142,3 +142,45 @@ def test_missing_forecast_is_fetched_once_an_hour(
     assert fake_import.cells == [CELL]
     api.get(URL, params=params)  # the failed try was just now: no new request
     assert fake_import.cells == [CELL]
+
+
+POINT_URL = f"{URL}/point"
+POINT = {"lat": 49.84, "lon": 24.03, "date": "2024-01-10"}
+
+
+def test_point_night_matches_the_location_scores(
+    api: TestClient, db: Session, fake_import: FakeImport
+) -> None:
+    loc = add_location(db, signed_in(api, db), bortle=4)
+    add_weather(db, low=20)
+    db.execute(update(WeatherForecast).values(fetched_at=NOW))
+    expected = api.get(URL, params={"location_id": loc.id, "days": 1}).json()["nights"][0]
+
+    r = api.get(POINT_URL, params=POINT)
+
+    assert r.status_code == 200, r.text
+    night = r.json()
+    assert {k: night[k] for k in expected} == expected
+    assert night["mean_cloud_eff"] == 20.0
+    # a day before the new moon the thin crescent rises in the morning and sets in the afternoon
+    assert night["moonrise"].startswith("2024-01-11T0")
+    assert night["moonset"].startswith("2024-01-10T1")
+    assert fake_import.cells == []
+
+
+def test_point_night_without_own_location_and_beyond_the_forecast(
+    api: TestClient, db: Session, fake_import: FakeImport
+) -> None:
+    assert api.get(POINT_URL, params=POINT).status_code == 401
+    signed_in(api, db)
+
+    near = api.get(POINT_URL, params=POINT).json()
+    assert near["bortle"] == 4 and near["q"] is None and near["dark_hours"] > 0
+    assert fake_import.cells == [CELL]  # a night within the forecast is fetched on demand
+
+    far = api.get(POINT_URL, params=POINT | {"lat": 50.45, "date": "2024-03-01"})
+    assert far.status_code == 200 and far.json()["q"] is None
+    assert fake_import.cells == [CELL]  # nothing to fetch for a night no forecast reaches
+
+    r = api.get(POINT_URL, params=POINT | {"date": "2060-01-01"})
+    assert r.status_code == 422 and r.json()["code"] == "date_out_of_range"

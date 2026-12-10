@@ -131,6 +131,12 @@ def night_quality(
     return Quality(q=q, w_c=w_c, w_m=w_m, w_l=w_l, w_d=w_d)
 
 
+# F15
+def event_night_score(q: float, bright_passes: int) -> float:
+    """score = 0.7·Q + 0.3·min(100, 20·P); Q in [0, 100], P = bright visible passes."""
+    return 0.7 * q + 0.3 * min(100.0, 20.0 * bright_passes)
+
+
 def solar_offset(lon_deg: float) -> timedelta:
     """Local mean solar time minus UTC: 4 minutes per degree east."""
     return timedelta(hours=lon_deg / 15.0)
@@ -183,6 +189,37 @@ def moon_state(
     alt, _, _ = observer.at(t).observe(eph["moon"]).apparent().altaz()
     fraction = almanac.fraction_illuminated(eph, "moon", t)
     return np.atleast_1d(alt.degrees), np.atleast_1d(np.asarray(fraction, dtype=np.float64))
+
+
+# F13 (Moon through Skyfield)
+def moon_crossings(
+    evening: date,
+    lat_deg: float,
+    lon_deg: float,
+    elevation_m: float,
+    ts: Timescale,
+    eph: SpiceKernel,
+) -> tuple[datetime | None, datetime | None]:
+    """First moonrise and moonset of the night window, UTC; None if there is none.
+
+    The horizon is the same as for τ_☾ (altitude 0 of the apparent centre, no refraction),
+    found on a 5-minute grid with linear interpolation.
+    """
+    start, end = night_window(evening, lon_deg)
+    times = [start + i * SAMPLE_STEP for i in range(int((end - start) / SAMPLE_STEP) + 1)]
+    alt, _ = moon_state(times, lat_deg, lon_deg, elevation_m, ts, eph)
+    rise: datetime | None = None
+    sett: datetime | None = None
+    for i in range(len(times) - 1):
+        a, b = float(alt[i]), float(alt[i + 1])
+        if (a > 0.0) == (b > 0.0):
+            continue
+        at = times[i] + SAMPLE_STEP * (a / (a - b))
+        if b > 0.0:
+            rise = rise or at
+        else:
+            sett = sett or at
+    return rise, sett
 
 
 def _nearest_hour(t: datetime) -> datetime:

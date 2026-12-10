@@ -46,6 +46,13 @@ class NightScoreOut(BaseModel):
     hours: list[NightHour]
 
 
+class PointNight(NightScoreOut):
+    """One night at an arbitrary point; the first rise and set of the Moon, local noon to noon."""
+
+    moonrise: datetime | None
+    moonset: datetime | None
+
+
 class NightScores(BaseModel):
     location_id: int
     grid_cell: str
