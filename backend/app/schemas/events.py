@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, model_validator
@@ -29,6 +29,17 @@ class EventIn(BaseModel):
 
 class EventUpdate(EventIn):
     status: EventStatus = EventStatus.planned
+
+
+class SuggestedNight(BaseModel):
+    """One candidate night for an event (F15)."""
+
+    date: date  # evening
+    starts_at: datetime  # event window of that night, UTC
+    ends_at: datetime
+    q: float  # night quality F13
+    bright_passes: int  # P: visible passes brighter than 3.0 mag within the window
+    score: float
 
 
 class MyRegistration(BaseModel):

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { registrationState, seatCells, type RegistrationInput } from "./events.ts";
+import { registrationState, seatCells, suggestQuery, type RegistrationInput } from "./events.ts";
 
 test("seatCells shows one cell per seat for a small event", () => {
   assert.deepEqual(seatCells(9, 12), { cells: 12, filled: 9 });
@@ -39,4 +39,18 @@ test("registrationState closes a cancelled, finished or started event", () => {
   assert.equal(state({ status: "cancelled", mine: "registered" }), "cancelled");
   assert.equal(state({ status: "finished" }), "closed");
   assert.equal(state({ startsAt: now }), "closed");
+});
+
+test("suggestQuery asks for 7 nights and takes the event hours from the form", () => {
+  const form = { startsAt: "", endsAt: "", lat: "49.84", lon: "24,03" };
+  assert.equal(suggestQuery(form, "2026-12-28"), "from=2026-12-28&to=2027-01-03&lat=49.84&lon=24.03");
+  const timed = { ...form, startsAt: "2026-12-30T19:30", endsAt: "2026-12-30T22:00" };
+  assert.match(suggestQuery(timed, "2026-12-28") ?? "", /&start=19%3A30&end=22%3A00$/);
+});
+
+test("suggestQuery waits for valid coordinates", () => {
+  const form = { startsAt: "", endsAt: "", lat: "", lon: "24" };
+  assert.equal(suggestQuery(form, "2026-12-28"), null);
+  assert.equal(suggestQuery({ ...form, lat: "91" }, "2026-12-28"), null);
+  assert.equal(suggestQuery({ ...form, lat: "abc" }, "2026-12-28"), null);
 });

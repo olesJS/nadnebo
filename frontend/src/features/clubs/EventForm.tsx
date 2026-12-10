@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { useSaveEvent, type ClubEvent } from "../../api/clubs";
 import { toKyivInput } from "../../lib/time";
 import { Field } from "../auth/Field";
 import { useActiveLocation } from "../locations/useActiveLocation";
+import { BestNights } from "./BestNights";
 import styles from "./clubs.module.css";
 import { eventSchema } from "./schema";
 import { ErrorText } from "./states";
@@ -20,7 +21,7 @@ type Props = {
 export function EventForm({ clubId, event, onSaved, onCancel }: Props) {
   const save = useSaveEvent(clubId, event?.id);
   const { location } = useActiveLocation();
-  const { register, handleSubmit, formState } = useForm<z.input<typeof eventSchema>, unknown, z.output<typeof eventSchema>>({
+  const { register, handleSubmit, formState, control, setValue } = useForm<z.input<typeof eventSchema>, unknown, z.output<typeof eventSchema>>({
     resolver: zodResolver(eventSchema),
     defaultValues: {
       title: event?.title ?? "",
@@ -35,6 +36,7 @@ export function EventForm({ clubId, event, onSaved, onCancel }: Props) {
     },
   });
   const { errors } = formState;
+  const [startsAt, endsAt, lat, lon] = useWatch({ control, name: ["starts_at", "ends_at", "lat", "lon"] });
   const onSubmit = handleSubmit(({ status, ...input }) =>
     save.mutate(event ? { ...input, status } : input, { onSuccess: onSaved }),
   );
@@ -48,6 +50,16 @@ export function EventForm({ clubId, event, onSaved, onCancel }: Props) {
       <Field label="Місце" error={errors.place_name?.message} {...register("place_name")} />
       <Field label="Широта, °" inputMode="decimal" error={errors.lat?.message} {...register("lat")} />
       <Field label="Довгота, °" inputMode="decimal" error={errors.lon?.message} {...register("lon")} />
+      {!event && (
+        <BestNights
+          clubId={clubId}
+          form={{ startsAt, endsAt, lat, lon }}
+          onPick={(night) => {
+            setValue("starts_at", toKyivInput(new Date(night.starts_at)), { shouldValidate: formState.isSubmitted });
+            setValue("ends_at", toKyivInput(new Date(night.ends_at)), { shouldValidate: formState.isSubmitted });
+          }}
+        />
+      )}
       {event && (
         <label className={styles.field}>
           <span>Стан події</span>

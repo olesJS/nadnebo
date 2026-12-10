@@ -40,6 +40,17 @@ export type ClubEvent = Omit<EventInput, "status"> & {
 };
 export type Registration = { user_id: number; display_name: string; status: RegistrationStatus; created_at: string };
 
+/** A candidate night of `GET /clubs/{id}/suggest-dates` (F15). */
+export type SuggestedNight = {
+  /** Date of the evening, "YYYY-MM-DD". */
+  date: string;
+  starts_at: string;
+  ends_at: string;
+  q: number;
+  bright_passes: number;
+  score: number;
+};
+
 export const isOrganizer = (m: Membership | null | undefined) => m?.status === "approved" && m.club_role === "organizer";
 
 /**
@@ -64,6 +75,13 @@ export const useJoinRequests = (clubId: number, enabled: boolean) =>
   useViewerQuery<Member[]>(["requests", clubId], `/clubs/${clubId}/members?status=pending`, enabled);
 export const useRegistrations = (eventId: number, enabled: boolean) =>
   useViewerQuery<Registration[]>(["registrations", eventId], `/events/${eventId}/registrations`, enabled);
+
+export const useSuggestedNights = (clubId: number, query: string | undefined) =>
+  useViewerQuery<SuggestedNight[]>(
+    ["suggest", clubId, query],
+    `/clubs/${clubId}/suggest-dates?${query}`,
+    query !== undefined,
+  );
 
 /** A change touches counters on several pages, so all club data is refetched, also after an error. */
 function useClubMutation<V, R = void>(mutationFn: (variables: V) => Promise<R>) {

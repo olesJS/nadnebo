@@ -131,6 +131,12 @@ def night_quality(
     return Quality(q=q, w_c=w_c, w_m=w_m, w_l=w_l, w_d=w_d)
 
 
+# F15
+def event_night_score(q: float, bright_passes: int) -> float:
+    """score = 0.7·Q + 0.3·min(100, 20·P); Q in [0, 100], P = bright visible passes."""
+    return 0.7 * q + 0.3 * min(100.0, 20.0 * bright_passes)
+
+
 def solar_offset(lon_deg: float) -> timedelta:
     """Local mean solar time minus UTC: 4 minutes per degree east."""
     return timedelta(hours=lon_deg / 15.0)

@@ -46,3 +46,29 @@ export function registrationState(e: RegistrationInput, now: Date): Registration
   if (!e.approvedMember) return "not_member";
   return e.taken >= e.capacity ? "full" : "open";
 }
+
+export type SuggestForm = { startsAt: string; endsAt: string; lat: string; lon: string };
+
+/**
+ * Query of `/clubs/{id}/suggest-dates` for the next 7 nights from the form values; `null` until
+ * the coordinates are valid. Event hours come from the "YYYY-MM-DDTHH:mm" inputs (Kyiv wall
+ * clock); while they are empty the backend default applies.
+ */
+export function suggestQuery(form: SuggestForm, today: string): string | null {
+  const coordinate = (text: string, limit: number) => {
+    const value = Number(text.trim().replace(",", "."));
+    return text.trim() !== "" && Math.abs(value) <= limit ? value : null;
+  };
+  const lat = coordinate(form.lat, 90);
+  const lon = coordinate(form.lon, 180);
+  if (lat === null || lon === null) return null;
+  const to = new Date(Date.parse(`${today}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
+  const query = new URLSearchParams({ from: today, to, lat: String(lat), lon: String(lon) });
+  const start = form.startsAt.slice(11, 16);
+  const end = form.endsAt.slice(11, 16);
+  if (start && end) {
+    query.set("start", start);
+    query.set("end", end);
+  }
+  return query.toString();
+}

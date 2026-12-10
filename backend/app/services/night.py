@@ -6,7 +6,7 @@ once on demand, at most once an hour per cell whatever the outcome.
 """
 
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 
 from skyfield.api import Loader
@@ -66,9 +66,21 @@ def load_clouds(db: Session, cell: str, start: datetime, end: datetime) -> dict[
     }
 
 
-def ensure_forecast(db: Session, cell: str, start: datetime, end: datetime, now: datetime) -> None:
-    """Fetch the cell's forecast if it has none in [start, end] and was not tried within 1 h."""
-    has_rows = db.scalar(
+def ensure_forecast(
+    db: Session,
+    cell: str,
+    start: datetime,
+    end: datetime,
+    now: datetime,
+    *,
+    max_age: timedelta | None = None,
+) -> None:
+    """Fetch the cell's forecast if it has none in [start, end] and was not tried within 1 h.
+
+    `max_age` also treats older rows as missing: the scheduled import covers only the cells of
+    saved locations, so other points would keep their first forecast forever.
+    """
+    query = (
         select(func.count())
         .select_from(WeatherForecast)
         .where(
@@ -77,7 +89,9 @@ def ensure_forecast(db: Session, cell: str, start: datetime, end: datetime, now:
             WeatherForecast.forecast_at <= end,
         )
     )
-    if has_rows:
+    if max_age is not None:
+        query = query.where(WeatherForecast.fetched_at >= now - max_age)
+    if db.scalar(query):
         return
     last_try = db.scalar(
         select(func.max(ImportRun.started_at)).where(
@@ -91,6 +105,33 @@ def ensure_forecast(db: Session, cell: str, start: datetime, end: datetime, now:
     log.info("on-demand forecast for %s: %s", cell, run.status)
 
 
+def score_point(
+    db: Session,
+    lat: float,
+    lon: float,
+    elevation_m: float,
+    bortle: int,
+    cell: str,
+    evenings: list[date],
+    now: datetime,
+    *,
+    max_age: timedelta | None = None,
+) -> tuple[Coefficients, list[NightScore]]:
+    """F13 for the consecutive `evenings` at any point whose forecast cell is `cell`."""
+    start = night_window(evenings[0], lon)[0]
+    end = night_window(evenings[-1], lon)[1]
+
+    ensure_forecast(db, cell, start, end, now, max_age=max_age)
+    coef = coefficients(db)
+    clouds = load_clouds(db, cell, start, end)
+    ts, eph = ephemeris()
+    scores = [
+        score_night(evening, lat, lon, elevation_m, bortle, clouds, coef, ts, eph)
+        for evening in evenings
+    ]
+    return coef, scores
+
+
 def night_scores(
     db: Session, location: Location, now: datetime, *, days: int
 ) -> tuple[Coefficients, list[NightScore]]:
@@ -98,15 +139,6 @@ def night_scores(
     lat, lon = float(location.lat), float(location.lon)
     first = current_evening(now, lon)
     evenings = [first + timedelta(days=i) for i in range(days)]
-    start = night_window(evenings[0], lon)[0]
-    end = night_window(evenings[-1], lon)[1]
-
-    ensure_forecast(db, location.grid_cell, start, end, now)
-    coef = coefficients(db)
-    clouds = load_clouds(db, location.grid_cell, start, end)
-    ts, eph = ephemeris()
-    scores = [
-        score_night(evening, lat, lon, location.elevation_m, location.bortle, clouds, coef, ts, eph)
-        for evening in evenings
-    ]
-    return coef, scores
+    return score_point(
+        db, lat, lon, location.elevation_m, location.bortle, location.grid_cell, evenings, now
+    )
