@@ -88,7 +88,7 @@ def my_registration(db: Session, reg: EventRegistration) -> MyRegistration:
 
 
 def describe(db: Session, events: list[Event], user: User | None) -> list[EventOut]:
-    """Add the club name, seat and waitlist counts and the caller's own registration."""
+    """Add club and organizer names, seat and waitlist counts and the caller's registration."""
     ids = [event.id for event in events]
     counts: dict[tuple[int, RegistrationStatus], int] = {
         (event_id, status): n
@@ -104,6 +104,12 @@ def describe(db: Session, events: list[Event], user: User | None) -> list[EventO
             select(Club.id, Club.name).where(Club.id.in_({e.club_id for e in events}))
         )
     }
+    creator_names: dict[int, str] = {
+        user_id: name
+        for user_id, name in db.execute(
+            select(User.id, User.display_name).where(User.id.in_({e.created_by for e in events}))
+        )
+    }
     mine: dict[int, EventRegistration] = {}
     if user is not None:
         rows = db.scalars(
@@ -117,6 +123,7 @@ def describe(db: Session, events: list[Event], user: User | None) -> list[EventO
             id=event.id,
             club_id=event.club_id,
             club_name=club_names[event.club_id],
+            organizer_name=creator_names[event.created_by],
             title=event.title,
             description=event.description,
             starts_at=event.starts_at,

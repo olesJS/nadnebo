@@ -40,6 +40,7 @@ class EventOut(BaseModel):
     id: int
     club_id: int
     club_name: str
+    organizer_name: str  # the organizer who created the event
     title: str
     description: str | None
     starts_at: datetime

@@ -80,6 +80,7 @@ def test_overflow_goes_to_the_waitlist(api: TestClient, db: Session) -> None:
 
     body = api.get(f"{EVENTS}/{event_id}").json()
     assert (body["capacity"], body["taken"], body["waitlisted"]) == (2, 2, 2)
+    assert body["organizer_name"] == "org"
     assert body["my_registration"] == {"status": "waitlisted", "waitlist_position": 2}
 
 

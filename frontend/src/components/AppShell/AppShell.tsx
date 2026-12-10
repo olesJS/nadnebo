@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useMatch } from "react-router";
 import { useMe } from "../../api/auth";
 import { UserMenu } from "../../features/auth/UserMenu";
 import { useActiveLocation } from "../../features/locations/useActiveLocation";
@@ -19,6 +19,8 @@ export function AppShell() {
   const me = useMe();
   const isAdmin = me.data?.role === "admin";
   const { location, ready } = useActiveLocation();
+  // Event pages live outside /clubs but belong to that section.
+  const onEvent = useMatch("/events/:id") !== null;
   const nav = NAV.filter((item) => !item.adminOnly || isAdmin);
 
   return (
@@ -34,7 +36,9 @@ export function AppShell() {
                 key={item.to}
                 to={item.to}
                 end={item.end}
-                className={({ isActive }) => (isActive ? `${styles.link} ${styles.active}` : styles.link)}
+                className={({ isActive }) =>
+                  isActive || (onEvent && item.to === "/clubs") ? `${styles.link} ${styles.active}` : styles.link
+                }
               >
                 {item.label}
               </NavLink>
