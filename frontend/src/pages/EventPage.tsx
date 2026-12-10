@@ -5,6 +5,7 @@ import { isOrganizer, useClub, useDeleteEvent, useEvent, type ClubEvent } from "
 import styles from "../features/clubs/clubs.module.css";
 import { ConfirmDelete } from "../features/clubs/ConfirmDelete";
 import { EventForm } from "../features/clubs/EventForm";
+import { NightConditions } from "../features/clubs/NightConditions";
 import { Participants } from "../features/clubs/Participants";
 import { RegistrationPanel } from "../features/clubs/RegistrationPanel";
 import { ErrorText, Skeleton } from "../features/clubs/states";
@@ -17,6 +18,7 @@ function EventView({ event }: { event: ClubEvent }) {
   const remove = useDeleteEvent(event.club_id, event.id);
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
+  const [openedAt] = useState(() => new Date());
 
   const organizer = isOrganizer(club.data?.my_membership);
   const start = new Date(event.starts_at);
@@ -75,6 +77,7 @@ function EventView({ event }: { event: ClubEvent }) {
           {organizer && <Participants event={event} />}
         </div>
         <div className={styles.side}>
+          {end > openedAt && <NightConditions event={event} />}
           <div className="label">Опис і план</div>
           <p className={styles.text}>{event.description ?? "Організатор ще не додав опис."}</p>
           <div className="label" style={{ marginTop: "var(--sp-18)" }}>

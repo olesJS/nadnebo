@@ -1,4 +1,5 @@
 from dataclasses import asdict
+from datetime import date, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Query
@@ -8,10 +9,19 @@ from app.api.deps import CurrentUser, DbSession
 from app.astro_core.night import NightScore
 from app.core.errors import ApiError
 from app.models import Location
-from app.schemas.night import NightCoefficients, NightHour, NightScoreOut, NightScores
+from app.schemas.night import (
+    NightCoefficients,
+    NightHour,
+    NightScoreOut,
+    NightScores,
+    PointNight,
+)
 from app.services import night as service
 
 router = APIRouter(tags=["sky"])
+
+MAX_PAST = timedelta(days=366)
+MAX_AHEAD = timedelta(days=2 * 366)
 
 
 def _r(x: float | None, digits: int) -> float | None:
@@ -69,3 +79,23 @@ def night_scores(
         coefficients=NightCoefficients(**asdict(coef)),
         nights=[_night(s) for s in scores],
     )
+
+
+@router.get("/night-scores/point")
+def point_night(
+    db: DbSession,
+    user: CurrentUser,
+    lat: Annotated[float, Query(ge=-90, le=90)],
+    lon: Annotated[float, Query(ge=-180, le=180)],
+    evening: Annotated[date, Query(alias="date")],
+) -> PointNight:
+    """Night quality F13 for any point and the night that starts on `date`.
+
+    `q` is null when no forecast covers the night. Signed-in users only: a new point makes the
+    server request Open-Meteo.
+    """
+    now = service.utcnow()
+    if not -MAX_PAST <= evening - now.date() <= MAX_AHEAD:  # DE421 and the use case are bounded
+        raise ApiError(422, "date_out_of_range", "Дата поза допустимим діапазоном")
+    score, rise, sett = service.point_night(db, user.id, lat, lon, evening, now)
+    return PointNight(**_night(score).model_dump(), moonrise=rise, moonset=sett)

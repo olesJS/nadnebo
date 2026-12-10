@@ -54,6 +54,35 @@
   padding: var(--sp-18) 0 var(--sp-22) var(--sp-22);
 }
 
+.conditions {
+  margin-bottom: var(--sp-18);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-13);
+}
+
+.facts div {
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.facts div:nth-child(even) {
+  padding-left: var(--sp-14);
+  border-left: 1px solid var(--line-soft);
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
 .heading {
   margin: 0;
   font-weight: 400;

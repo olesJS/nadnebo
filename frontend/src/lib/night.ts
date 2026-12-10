@@ -43,3 +43,39 @@ export function nightTitle(date: string): string {
 export function formatShare(share: number): string {
   return `${Math.round(share * 100)} %`;
 }
+
+/**
+ * Evening of the night an event belongs to, from its Kyiv wall-clock start
+ * "YYYY-MM-DDTHH:mm": a start before noon is the night of the previous date.
+ */
+export function eveningOf(kyivStart: string): string {
+  const day = Date.parse(`${kyivStart.slice(0, 10)}T00:00:00Z`);
+  const shift = Number(kyivStart.slice(11, 13)) < 12 ? 86_400_000 : 0;
+  return new Date(day - shift).toISOString().slice(0, 10);
+}
+
+export type MoonNote = { text: "зайде" | "зійде"; at: string } | { text: "зайшов" | "над горизонтом"; at: null };
+
+/** What the Moon does from the event start on; `null` if it neither rises nor sets that night. */
+export function moonNote(rise: string | null, set: string | null, start: string): MoonNote | null {
+  const events = [
+    ...(rise ? [{ at: rise, next: "зійде" as const, past: "над горизонтом" as const }] : []),
+    ...(set ? [{ at: set, next: "зайде" as const, past: "зайшов" as const }] : []),
+  ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const next = events.find((e) => Date.parse(e.at) >= Date.parse(start));
+  if (next) return { text: next.next, at: next.at };
+  const last = events.at(-1);
+  return last ? { text: last.past, at: null } : null;
+}
+
+/** First pass of the satellite that is visible at some moment of [start, end). */
+export function passDuring<T extends { norad_id: number; vis_start_at: string; vis_end_at: string }>(
+  passes: T[],
+  noradId: number,
+  start: string,
+  end: string,
+): T | undefined {
+  return passes.find(
+    (p) => p.norad_id === noradId && Date.parse(p.vis_start_at) < Date.parse(end) && Date.parse(p.vis_end_at) > Date.parse(start),
+  );
+}

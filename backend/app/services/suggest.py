@@ -12,15 +12,13 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.astro_core.night import event_night_score
-from app.models import Location, PassPrediction
+from app.models import PassPrediction
 from app.schemas.events import SuggestedNight
 from app.services import night, passes
 
 LOCAL_TZ = ZoneInfo("Europe/Kyiv")
 BRIGHT_MAG = 3.0
-FORECAST_MAX_AGE = timedelta(hours=3)  # the period of the scheduled weather import
 HORIZON = timedelta(days=7)  # F1
-DEFAULT_BORTLE = 4  # for a place the organizer has no saved location at
 
 
 def utcnow() -> datetime:
@@ -39,19 +37,6 @@ def event_window(evening: date, start: time, end: time) -> tuple[datetime, datet
         datetime.combine(day, start, LOCAL_TZ).astimezone(UTC),
         datetime.combine(end_day, end, LOCAL_TZ).astimezone(UTC),
     )
-
-
-def _site(db: Session, user_id: int, cell: str) -> tuple[int, int]:
-    """Bortle class and elevation from the user's own location in the cell, if there is one."""
-    location = db.scalar(
-        select(Location)
-        .where(Location.user_id == user_id, Location.grid_cell == cell)
-        .order_by(Location.id)
-        .limit(1)
-    )
-    if location is None:
-        return DEFAULT_BORTLE, 0
-    return location.bortle, location.elevation_m
 
 
 def _bright_passes(db: Session, cell: str, start: datetime, end: datetime) -> int:
@@ -94,7 +79,7 @@ def suggest_dates(
         return []
 
     cell = passes.grid_cell(lat, lon)
-    bortle, elevation_m = _site(db, user_id, cell)
+    bortle, elevation_m = night.site(db, user_id, cell)
     _, scores = night.score_point(
         db,
         lat,
@@ -104,7 +89,7 @@ def suggest_dates(
         cell,
         list(candidates),
         now,
-        max_age=FORECAST_MAX_AGE,
+        max_age=night.FORECAST_MAX_AGE,
     )
     passes.ensure_cell(db, cell, now)
 
