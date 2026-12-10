@@ -19,6 +19,12 @@
   --star-mid: #aeb4bd;
   --star-faint: #6b7280;
   --sky-grid: #16191e;
+  /* Night heat calendar: steps of the accent over the background */
+  --heat-0: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  --heat-1: color-mix(in srgb, var(--accent) 20%, var(--bg));
+  --heat-2: color-mix(in srgb, var(--accent) 34%, var(--bg));
+  --heat-3: color-mix(in srgb, var(--accent) 68%, var(--bg));
+  --heat-4: var(--accent);
 
   /* Typography */
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;

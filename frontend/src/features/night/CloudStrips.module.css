@@ -1,0 +1,43 @@
+.figure {
+  margin: 0;
+  padding: var(--sp-14) var(--sp-18) var(--sp-18);
+}
+
+.caption {
+  margin-bottom: var(--sp-3);
+  color: var(--muted);
+  font-size: var(--fs-12);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.axis,
+.value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+}
+
+.axis {
+  fill: var(--muted);
+}
+
+.value {
+  fill: var(--ink-2);
+}
+
+.label {
+  fill: var(--ink-2);
+  font-size: var(--fs-13);
+}
+
+.track {
+  fill: var(--line-soft);
+}
+
+.fill {
+  fill: var(--muted);
+}
