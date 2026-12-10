@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from app.api.deps import DbSession, require_admin
 from app.core.errors import ApiError
+from app.ingest import open_meteo
 from app.ingest.celestrak import import_all
 from app.models import ImportRun, SatelliteGroup
 from app.schemas.catalog import ImportRunOut
@@ -27,10 +28,13 @@ def list_imports(
 
 @router.post("/imports/{source}/run")
 def run_import(source: str, db: DbSession) -> list[ImportRunOut]:
-    """Run an import now. `celestrak` = all active groups, `celestrak:<code>` = one group.
+    """Run an import now. `celestrak` = all active groups, `celestrak:<code>` = one group,
+    `open-meteo` = every cell that holds a location.
 
-    The importer's own rules still apply (2 h per group, 3 attempts), so this may be `skipped`.
+    The importers' own rules still apply (minimum interval, 3 attempts): may be `skipped`.
     """
+    if source == open_meteo.SOURCE:
+        return [ImportRunOut.model_validate(r) for r in open_meteo.import_forecasts(db)]
     name, _, code = source.partition(":")
     if name != "celestrak":
         raise ApiError(404, "source_not_found", "Невідоме джерело імпорту")
