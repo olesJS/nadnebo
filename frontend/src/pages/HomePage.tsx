@@ -7,13 +7,14 @@ import { AboveHorizon } from "../features/home/AboveHorizon";
 import { NextPass } from "../features/home/NextPass";
 import { TimeControls } from "../features/home/TimeControls";
 import { useSimClock } from "../features/home/useSimClock";
-import { DEMO_LOCATION } from "../lib/demoLocation";
+import { useActiveLocation } from "../features/locations/useActiveLocation";
 import { trackedSatellites } from "../lib/orbit";
 import { formatUtcStamp } from "../lib/time";
 import styles from "./HomePage.module.css";
 
 export function HomePage() {
   const clock = useSimClock();
+  const { location, ready } = useActiveLocation();
   // While the clock runs at real time the server's "now" is used; otherwise the minute shown.
   const sunAt = clock.isLive ? undefined : new Date(Math.floor(clock.now.getTime() / 60_000) * 60_000);
   const sun = useSubsolarPoint(sunAt);
@@ -45,7 +46,7 @@ export function HomePage() {
         <div className={styles.globe}>
           <Globe
             sun={sun.data}
-            location={DEMO_LOCATION}
+            location={ready ? location : null}
             satellites={satellites}
             selectedId={selectedId}
             getTime={clock.getTime}
@@ -68,16 +69,11 @@ export function HomePage() {
       </section>
 
       <div className={styles.side}>
-        <NextPass
-          lat={DEMO_LOCATION.lat}
-          lon={DEMO_LOCATION.lon}
-          locationName={DEMO_LOCATION.name}
-          now={clock.realNow}
-        />
+        {ready && <NextPass lat={location.lat} lon={location.lon} locationName={location.name} now={clock.realNow} />}
         <AboveHorizon
           satellites={satellites}
-          observer={DEMO_LOCATION}
-          locationName={DEMO_LOCATION.name}
+          observer={location}
+          locationName={location.name}
           at={clock.now}
           isLive={clock.isLive}
           selectedId={selectedId}

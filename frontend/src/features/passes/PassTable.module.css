@@ -1,0 +1,87 @@
+.scroll {
+  max-height: 600px;
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  padding: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
+  font-weight: 400;
+  text-align: left;
+}
+
+.table td {
+  height: var(--control-h-main);
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--sp-18);
+  white-space: nowrap;
+}
+
+.table td:first-child {
+  border-left: 2px solid transparent;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--sp-18);
+}
+
+.table tbody tr {
+  cursor: pointer;
+}
+
+.table tbody tr:hover,
+.table tbody tr.selected {
+  background: var(--surface-selected);
+}
+
+.table tr.selected td:first-child {
+  border-left-color: var(--accent);
+}
+
+.table th.right,
+.table td.right {
+  text-align: right;
+}
+
+.pick {
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.time {
+  color: var(--ink);
+}
+
+.name {
+  font-family: var(--font-sans);
+}
+
+.muted {
+  color: var(--muted);
+}

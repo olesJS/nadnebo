@@ -33,6 +33,11 @@ const localDayMonth = new Intl.DateTimeFormat("uk-UA", { timeZone: LOCAL_TZ, day
 const localShortDate = new Intl.DateTimeFormat("uk-UA", { timeZone: LOCAL_TZ, day: "2-digit", month: "2-digit" });
 const utcShortDate = new Intl.DateTimeFormat("uk-UA", { timeZone: "UTC", day: "2-digit", month: "2-digit" });
 
+/** "16.01", the calendar date in Kyiv. */
+export function formatLocalDate(d: Date): string {
+  return localShortDate.format(d);
+}
+
 export function formatLocalTimeSeconds(d: Date): string {
   return localHms.format(d);
 }

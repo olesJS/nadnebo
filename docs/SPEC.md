@@ -182,7 +182,7 @@ XLSX «Звіт клубу за місяць»: події, записано / �
 | Каталог | `GET /satellites?group=&q=&page=`, `GET /satellites/{norad}`, `GET /elements/current?group=` |
 | Прольоти | `GET /passes?location_id=&days=7&max_mag=`, `GET /passes/point?lat=&lon=`, `GET /passes/{id}/track` |
 | Небо | `GET /sky/sun?at=` (підсонячна точка для глобуса), `GET /night-scores?location_id=&days=7` |
-| Локації | CRUD `/locations` |
+| Локації | CRUD `/me/locations` |
 | Журнал | CRUD `/observations`, `POST /observations/{id}/photos`, `GET /observations/public` |
 | Клуби | CRUD `/clubs`, `POST /clubs/{id}/join`, `PATCH /clubs/{id}/members/{user_id}` |
 | Події | CRUD `/clubs/{id}/events`, `POST /events/{id}/register`, `DELETE /events/{id}/register`, `PATCH /events/{id}/attendance`, `GET /clubs/{id}/suggest-dates?from=&to=` |

@@ -2,14 +2,31 @@
   border: 1px solid var(--line);
 }
 
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.list {
+  flex: 999 1 560px;
+  min-width: 0;
+  border-right: 1px solid var(--line);
+}
+
+.sky {
+  flex: 1 1 460px;
+  min-width: 0;
+  max-width: 504px;
+  padding: var(--sp-18) var(--sp-22) var(--sp-22);
+}
+
 .head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: var(--sp-2) var(--sp-3);
-  padding: var(--sp-14) var(--sp-18);
-  border-bottom: 1px solid var(--line);
+  padding: var(--sp-14) var(--sp-18) var(--sp-2);
 }
 
 .title {
@@ -19,20 +36,36 @@
   text-transform: uppercase;
 }
 
-.meta {
-  margin: 0;
+.filter {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
   color: var(--muted);
   font-size: var(--fs-13);
 }
 
-.body {
-  max-width: 504px;
-  padding: var(--sp-18) var(--sp-22) var(--sp-22);
+.filter select {
+  height: var(--control-h);
+  padding: 0 var(--sp-2);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.hint {
+  margin: 0;
+  padding: 0 var(--sp-18) var(--sp-3);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-12);
 }
 
 .skeleton {
   display: grid;
   gap: var(--sp-3);
+  padding: var(--sp-18);
 }
 
 .skeleton span {
@@ -45,11 +78,46 @@
 }
 
 .empty,
-.error {
+.error,
+.skyEmpty {
   margin: 0;
+  padding: var(--sp-14) var(--sp-18);
   font-size: var(--fs-14);
 }
 
 .error {
   color: var(--danger);
+}
+
+.skyEmpty {
+  padding: 0;
+  color: var(--muted);
+}
+
+.reset {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.model {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+  padding: var(--sp-14) var(--sp-18);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-13);
+}
+
+.model dt {
+  color: var(--muted);
+  font-size: var(--fs-12);
+}
+
+.model dd {
+  margin: 0;
 }

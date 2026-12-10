@@ -19,6 +19,7 @@ MaxMag = Annotated[float | None, Query(ge=-10, le=15)]
 
 def _list(db: DbSession, cell: str, days: int, max_mag: float | None) -> PassList:
     rows, computed_at = service.list_passes(db, cell, service.utcnow(), days=days, max_mag=max_mag)
+    azimuths = service.visible_azimuths(db, [p for p, _ in rows])
     return PassList(
         grid_cell=cell,
         computed_at=computed_at,
@@ -35,6 +36,8 @@ def _list(db: DbSession, cell: str, days: int, max_mag: float | None) -> PassLis
                 max_el=p.max_el,
                 vis_start_at=p.vis_start_at,
                 vis_end_at=p.vis_end_at,
+                vis_start_az=round(azimuths[p.id][0], 2),
+                vis_end_az=round(azimuths[p.id][1], 2),
                 min_magnitude=p.min_magnitude,
             )
             for p, name in rows

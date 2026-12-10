@@ -1,13 +1,24 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { usePassTrack, usePointPasses } from "../api/passes";
+import { usePasses, usePassTrack } from "../api/passes";
 import { SkyDome } from "../components/SkyDome/SkyDome";
-import { DEMO_LOCATION } from "../lib/demoLocation";
-import { formatLocalDay, formatLocalTime } from "../lib/time";
+import { LocationBar } from "../features/locations/LocationBar";
+import { useActiveLocation } from "../features/locations/useActiveLocation";
+import { PassTable } from "../features/passes/PassTable";
+import { matchesMagnitude } from "../lib/passFilter";
+import { formatUtcStamp } from "../lib/time";
 import styles from "./PassesPage.module.css";
 
-// Until the pass table (T18) the page shows the dome for the next visible pass over the demo
-// location. `?at=2026-12-15T20:00:00Z` shows the sky alone for a fixed UTC moment.
+const MAG_LIMITS = [
+  { value: "all", label: "усі" },
+  { value: "4.5", label: "яскравіше за 4,5 mag" },
+  { value: "3", label: "яскравіше за 3 mag" },
+  { value: "1.5", label: "яскравіше за 1,5 mag" },
+  { value: "0", label: "яскравіше за 0 mag" },
+];
+const NAKED_EYE = "4.5"; // fainter objects are hard to see without optics
+
+// `?at=2026-12-15T20:00:00Z` shows the sky alone for a fixed UTC moment (used to check F12).
 function parseAt(value: string | null): Date | null {
   if (!value) return null;
   const d = new Date(value);
@@ -17,58 +28,121 @@ function parseAt(value: string | null): Date | null {
 export function PassesPage() {
   const [params] = useSearchParams();
   const fixedAt = useMemo(() => parseAt(params.get("at")), [params]);
-  const [now] = useState(() => new Date());
-  const passes = usePointPasses(DEMO_LOCATION.lat, DEMO_LOCATION.lon);
-  const next = fixedAt ? undefined : passes.data?.find((p) => Date.parse(p.vis_end_at) > now.getTime());
-  const track = usePassTrack(next?.id);
+  const active = useActiveLocation();
+  const { location } = active;
+  const passes = usePasses(active.ready ? location : null);
 
-  const culm = useMemo(() => (next ? new Date(next.culm_at) : null), [next]);
-  const visible = useMemo(
-    () => (next ? { from: new Date(next.vis_start_at), to: new Date(next.vis_end_at) } : null),
-    [next],
+  const [limit, setLimit] = useState(NAKED_EYE);
+  const maxMag = limit === "all" ? null : Number(limit);
+  const all = passes.data?.items;
+  // Ordered by the time shown in the table: the appearance, not the horizon rise the API sorts by.
+  const shown = useMemo(
+    () =>
+      all
+        ?.filter((p) => matchesMagnitude(p.min_magnitude, maxMag))
+        .sort((a, b) => Date.parse(a.vis_start_at) - Date.parse(b.vis_start_at)),
+    [all, maxMag],
   );
 
+  // The first pass until a row is picked; also when the picked one is filtered out or gone.
+  const [pickedId, setPickedId] = useState<number>();
+  const selected = shown?.find((p) => p.id === pickedId) ?? shown?.[0];
+  const track = usePassTrack(selected?.id);
+
+  const culm = selected?.culm_at;
+  const from = selected?.vis_start_at;
+  const to = selected?.vis_end_at;
+  const at = useMemo(() => (culm ? new Date(culm) : null), [culm]);
+  const visible = useMemo(() => (from && to ? { from: new Date(from), to: new Date(to) } : null), [from, to]);
+
   return (
-    <section className={styles.page} aria-labelledby="passes-title">
-      <div className={styles.head}>
-        <h1 id="passes-title" className={styles.title}>
-          Купол неба
-        </h1>
-        <p className={styles.meta}>
-          {fixedAt
-            ? "Небо на заданий момент"
-            : next
-              ? `Найближчий видимий проліт: ${next.name}, ${formatLocalDay(new Date(next.vis_start_at), now)} о ${formatLocalTime(new Date(next.vis_start_at))}`
-              : ""}
-        </p>
-      </div>
-      <div className={styles.body}>
-        {fixedAt && <SkyDome lat={DEMO_LOCATION.lat} lon={DEMO_LOCATION.lon} locationName={DEMO_LOCATION.name} at={fixedAt} />}
-        {!fixedAt && passes.isPending && (
-          <div className={styles.skeleton} role="status" aria-label="Пошук прольотів">
-            <span />
-            <span />
+    <div className={styles.page}>
+      <LocationBar active={active} />
+      <div className={styles.columns}>
+        <section className={styles.list} aria-labelledby="passes-title">
+          <div className={styles.head}>
+            <h1 id="passes-title" className={styles.title}>
+              Видимі прольоти · 7 днів
+            </h1>
+            <label className={styles.filter}>
+              Показувати:
+              <select value={limit} onChange={(e) => setLimit(e.target.value)}>
+                {MAG_LIMITS.map((x) => (
+                  <option key={x.value} value={x.value}>
+                    {x.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-        )}
-        {!fixedAt && passes.isError && (
-          <p className={styles.error}>Не вдалося отримати прольоти. Перевірте, що бекенд запущено, і оновіть сторінку.</p>
-        )}
-        {!fixedAt && passes.isSuccess && !next && (
-          <p className={styles.empty}>Видимих прольотів над локацією {DEMO_LOCATION.name} у найближчі 7 днів немає.</p>
-        )}
-        {next && culm && visible && (
-          <SkyDome
-            lat={DEMO_LOCATION.lat}
-            lon={DEMO_LOCATION.lon}
-            locationName={DEMO_LOCATION.name}
-            at={culm}
-            track={track.data}
-            visibleFrom={visible.from}
-            visibleTo={visible.to}
-          />
-        )}
-        {track.isError && <p className={styles.error}>Не вдалося отримати траєкторію прольоту.</p>}
+          <p className={styles.hint}>
+            Лише видимі: супутник вище 10° і освітлений, Сонце нижче −6°. Час — київський. Об'єкти з невідомою яскравістю
+            показуються за будь-якого фільтра.
+          </p>
+
+          {passes.isPending && (
+            <div className={styles.skeleton} role="status" aria-label="Пошук прольотів">
+              <span />
+              <span />
+              <span />
+            </div>
+          )}
+          {passes.isError && !passes.data && (
+            <p className={styles.error}>Не вдалося отримати прольоти. Перевірте, що бекенд запущено, і оновіть сторінку.</p>
+          )}
+          {all && all.length === 0 && (
+            <p className={styles.empty}>
+              Видимих прольотів над локацією «{location.name}» у найближчі 7 днів немає. Спробуйте іншу точку.
+            </p>
+          )}
+          {all && all.length > 0 && shown?.length === 0 && (
+            <p className={styles.empty}>
+              Таких яскравих прольотів немає.{" "}
+              <button type="button" className={styles.reset} onClick={() => setLimit("all")}>
+                Показати всі
+              </button>
+            </p>
+          )}
+          {shown && shown.length > 0 && <PassTable passes={shown} selectedId={selected?.id} onSelect={setPickedId} />}
+
+          <dl className={styles.model}>
+            <div>
+              <dt>Модель</dt>
+              <dd>
+                SGP4{passes.data?.computed_at && ` · розраховано ${formatUtcStamp(new Date(passes.data.computed_at))}`}
+              </dd>
+            </div>
+            <div>
+              <dt>Пошук</dt>
+              <dd>крок 60 с · бісекція до 1 с</dd>
+            </div>
+            <div>
+              <dt>Яскравість</dt>
+              <dd>за стандартною величиною, відстанню і фазовим кутом</dd>
+            </div>
+          </dl>
+        </section>
+
+        <div className={styles.sky}>
+          {fixedAt ? (
+            <SkyDome lat={location.lat} lon={location.lon} locationName={location.name} at={fixedAt} />
+          ) : selected && at && visible ? (
+            <SkyDome
+              key={selected.id}
+              lat={location.lat}
+              lon={location.lon}
+              locationName={location.name}
+              at={at}
+              track={track.data}
+              visibleFrom={visible.from}
+              visibleTo={visible.to}
+            />
+          ) : (
+            <p className={styles.skyEmpty}>Тут з'явиться купол неба з траєкторією обраного прольоту.</p>
+          )}
+          {track.isError && <p className={styles.error}>Не вдалося отримати траєкторію прольоту.</p>}
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

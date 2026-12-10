@@ -198,6 +198,13 @@ def test_track(api: TestClient, sky: None) -> None:
     ]
     assert in_visible and min(in_visible) == pytest.approx(iss["min_magnitude"], abs=0.01)
 
+    # the listed azimuths belong to the visible part: compare with the nearest 10 s samples
+    for key in ("start", "end"):
+        at = datetime.fromisoformat(iss[f"vis_{key}_at"])
+        near = min(pts, key=lambda p: abs(datetime.fromisoformat(p["t"]) - at))
+        diff = (iss[f"vis_{key}_az"] - near["az"] + 180) % 360 - 180
+        assert abs(diff) < 10, (key, diff)
+
     unknown = next(i for i in items if i["norad_id"] not in STD_MAG)
     pts = api.get(f"/api/v1/passes/{unknown['id']}/track").json()["points"]
     assert all(p["mag"] is None for p in pts)

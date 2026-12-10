@@ -1,6 +1,8 @@
 import { NavLink, Outlet } from "react-router";
 import { useMe } from "../../api/auth";
 import { UserMenu } from "../../features/auth/UserMenu";
+import { useActiveLocation } from "../../features/locations/useActiveLocation";
+import { formatCoordinates } from "../../lib/format";
 import { Clock } from "./Clock";
 import styles from "./AppShell.module.css";
 
@@ -16,6 +18,7 @@ const NAV = [
 export function AppShell() {
   const me = useMe();
   const isAdmin = me.data?.role === "admin";
+  const { location, ready } = useActiveLocation();
   const nav = NAV.filter((item) => !item.adminOnly || isAdmin);
 
   return (
@@ -38,7 +41,11 @@ export function AppShell() {
             ))}
           </nav>
           <div className={styles.status}>
-            <span className={styles.location}>Локацію не вибрано</span>
+            {ready && (
+              <NavLink to="/passes" className={styles.location} title="Змінити локацію">
+                {location.name.toUpperCase()} {formatCoordinates(location.lat, location.lon)}
+              </NavLink>
+            )}
             <Clock />
             <UserMenu />
           </div>
