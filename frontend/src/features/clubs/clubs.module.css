@@ -181,6 +181,14 @@
   font-size: var(--fs-13);
 }
 
+/* A column of row buttons: shrinks to the button and keeps clear of the number before it. */
+.table .action {
+  width: 1%;
+  padding-right: 0;
+  padding-left: var(--sp-18);
+  white-space: nowrap;
+}
+
 .table .accent {
   color: var(--accent);
 }

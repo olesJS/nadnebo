@@ -43,7 +43,7 @@ export function BestNights({ clubId, form, onPick }: Props) {
               <th className={styles.num}>Індекс ночі</th>
               <th className={styles.num}>Яскраві прольоти</th>
               <th className={styles.num}>Бал</th>
-              <th />
+              <th className={styles.action} />
             </tr>
           </thead>
           <tbody>
@@ -61,7 +61,7 @@ export function BestNights({ clubId, form, onPick }: Props) {
                   <td className={styles.num}>{Math.round(night.q)}</td>
                   <td className={styles.num}>{night.bright_passes}</td>
                   <td className={styles.num}>{Math.round(night.score)}</td>
-                  <td>
+                  <td className={styles.action}>
                     <button type="button" className={styles.button} aria-pressed={chosen} onClick={() => onPick(night)}>
                       {chosen ? "Обрано" : "Обрати"}
                     </button>
