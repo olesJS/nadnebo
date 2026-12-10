@@ -20,3 +20,32 @@ export function formatUtcTime(d: Date): string {
 export function localZoneAbbr(d: Date): string {
   return localZoneName.formatToParts(d).find((p) => p.type === "timeZoneName")?.value ?? "";
 }
+
+const localHms = new Intl.DateTimeFormat("uk-UA", {
+  timeZone: LOCAL_TZ,
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+const localDayKey = new Intl.DateTimeFormat("en-CA", { timeZone: LOCAL_TZ }); // YYYY-MM-DD
+const localDayMonth = new Intl.DateTimeFormat("uk-UA", { timeZone: LOCAL_TZ, day: "numeric", month: "long" });
+const utcShortDate = new Intl.DateTimeFormat("uk-UA", { timeZone: "UTC", day: "2-digit", month: "2-digit" });
+
+export function formatLocalTimeSeconds(d: Date): string {
+  return localHms.format(d);
+}
+
+/** "сьогодні", "завтра" or "14 січня", by the calendar day in Kyiv. */
+export function formatLocalDay(d: Date, now: Date): string {
+  // Calendar dates, not 24 h steps: a day with a DST change is not 24 h long.
+  const days = (Date.parse(localDayKey.format(d)) - Date.parse(localDayKey.format(now))) / 86_400_000;
+  if (days === 0) return "сьогодні";
+  if (days === 1) return "завтра";
+  return localDayMonth.format(d);
+}
+
+/** "08.12 21:09 UTC". */
+export function formatUtcStamp(d: Date): string {
+  return `${utcShortDate.format(d)} ${formatUtcTime(d)} UTC`;
+}

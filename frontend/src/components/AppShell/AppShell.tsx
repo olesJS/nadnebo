@@ -51,7 +51,7 @@ export function AppShell() {
 
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
-          Orbital data: CelesTrak · Weather: Open-Meteo.com (CC BY 4.0) · Earth imagery: NASA · Star data: HYG
+          Orbital data: CelesTrak · Weather: Open-Meteo.com (CC BY 4.0) · Earth imagery: NASA Earth Observatory · Star data: HYG
           Database (CC BY-SA 4.0) · Constellations: d3-celestial
         </div>
       </footer>

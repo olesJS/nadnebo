@@ -1,4 +1,4 @@
-.PHONY: up down logs migrate revision test lint import seed fe-install fe-dev fe-check check sky-data deploy
+.PHONY: up down logs migrate revision test lint import seed fe-install fe-dev fe-check check sky-data textures deploy
 
 DC := docker compose
 BE := $(DC) run --rm backend
@@ -36,6 +36,10 @@ seed:
 # One-time: HYG stars and d3-celestial lines -> frontend/public/data/ (SPEC §4)
 sky-data:
 	$(DC) run --rm -v $(CURDIR)/scripts:/scripts:ro -v $(CURDIR)/frontend/public/data:/out backend python /scripts/build_sky_data.py /out
+
+# One-time: NASA Blue Marble / Black Marble -> frontend/public/textures/ (SPEC §4)
+textures:
+	$(DC) run --rm -v $(CURDIR)/scripts:/scripts:ro -v $(CURDIR)/frontend/public/textures:/out backend uv run --frozen --with pillow python /scripts/fetch_textures.py /out
 
 fe-install:
 	cd frontend && npm install
