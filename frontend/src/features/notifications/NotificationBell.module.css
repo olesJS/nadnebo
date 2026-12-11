@@ -1,0 +1,111 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-width: var(--control-h);
+  height: var(--control-h);
+  padding: 0 var(--sp-2);
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger[data-state="open"] {
+  border-color: var(--muted);
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.content {
+  width: min(360px, calc(100vw - 2 * var(--sp-14)));
+  max-height: min(440px, var(--radix-dropdown-menu-content-available-height));
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--fs-14);
+  z-index: 10;
+}
+
+.heading {
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.item {
+  padding: var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink);
+  cursor: pointer;
+  outline: none;
+}
+
+.item[data-highlighted] {
+  background: var(--surface-selected);
+}
+
+.item[data-highlighted] .title {
+  color: var(--accent);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+
+.title {
+  font-weight: 500;
+}
+
+.time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+
+.body {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.empty,
+.error {
+  padding: var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--fs-13);
+  color: var(--muted);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-top: 1px solid var(--line-soft);
+}
+
+.skeleton span {
+  height: 12px;
+  background: var(--line-soft);
+}
+
+.skeleton span:last-child {
+  width: 60%;
+}

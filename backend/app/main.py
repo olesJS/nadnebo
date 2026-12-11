@@ -15,6 +15,7 @@ from app.api.v1 import (
     locations,
     moderation,
     night,
+    notifications,
     observations,
     passes,
     sky,
@@ -73,6 +74,7 @@ def create_app() -> FastAPI:
     api.include_router(gear.router)
     api.include_router(observations.router)
     api.include_router(moderation.router)
+    api.include_router(notifications.router)
     api.include_router(admin.router)
     app.include_router(api)
     return app
