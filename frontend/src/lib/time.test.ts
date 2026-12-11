@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fromKyivInput, toKyivInput } from "./time.ts";
+import { fromKyivInput, kyivMonth, toKyivInput } from "./time.ts";
 
 test("fromKyivInput applies the winter and the summer offset", () => {
   assert.equal(fromKyivInput("2027-01-16T18:00")?.toISOString(), "2027-01-16T16:00:00.000Z");
@@ -23,4 +23,10 @@ test("toKyivInput is the inverse of fromKyivInput", () => {
 test("fromKyivInput rejects an empty or broken value", () => {
   assert.equal(fromKyivInput(""), null);
   assert.equal(fromKyivInput("16.01.2027"), null);
+});
+
+test("kyivMonth follows Kyiv midnight, not UTC", () => {
+  assert.equal(kyivMonth(new Date("2026-12-31T22:30:00Z")), "2027-01");
+  assert.equal(kyivMonth(new Date("2026-12-31T21:30:00Z")), "2026-12");
+  assert.equal(kyivMonth(new Date("2027-06-30T21:30:00Z")), "2027-07");
 });

@@ -44,3 +44,20 @@ export async function apiFetch<T>(path: string, method: Method = "GET", body?: u
   }
   return data as T;
 }
+
+/** Downloads a binary response (e.g. an XLSX report) and returns it with the server's file name. */
+export async function apiDownload(path: string): Promise<{ blob: Blob; filename: string }> {
+  let response: Response;
+  try {
+    response = await fetch(BASE + path, { credentials: "same-origin" });
+  } catch {
+    throw new ApiError(0, "network_error", "Сервер недоступний. Перевірте з'єднання і спробуйте ще раз");
+  }
+  if (!response.ok) {
+    const err = ((await response.json().catch(() => null)) ?? {}) as { code?: unknown; detail?: unknown };
+    const detail = typeof err.detail === "string" ? err.detail : "Сталася помилка. Спробуйте ще раз";
+    throw new ApiError(response.status, typeof err.code === "string" ? err.code : "http_error", detail);
+  }
+  const match = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "");
+  return { blob: await response.blob(), filename: match?.[1] ?? "report.xlsx" };
+}
