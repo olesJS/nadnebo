@@ -53,6 +53,12 @@ def delete_gear(club_id: int, gear_id: int, db: DbSession, _: ClubOrganizer) -> 
     gear.delete_gear(db, club_id, gear_id)
 
 
+@router.get("/clubs/{club_id}/bookings")
+def list_open_bookings(club_id: int, db: DbSession, _: ClubOrganizer) -> list[BookingOut]:
+    """The organizer's queue: bookings still requested or confirmed."""
+    return gear.list_open_bookings(db, club_id)
+
+
 @router.get("/gear/{gear_id}/bookings")
 def list_bookings(
     gear_id: int,

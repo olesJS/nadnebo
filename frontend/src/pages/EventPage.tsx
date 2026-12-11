@@ -5,6 +5,7 @@ import { isOrganizer, useClub, useDeleteEvent, useEvent, type ClubEvent } from "
 import styles from "../features/clubs/clubs.module.css";
 import { ConfirmDelete } from "../features/clubs/ConfirmDelete";
 import { EventForm } from "../features/clubs/EventForm";
+import { GearRental } from "../features/clubs/GearRental";
 import { NightConditions } from "../features/clubs/NightConditions";
 import { Participants } from "../features/clubs/Participants";
 import { RegistrationPanel } from "../features/clubs/RegistrationPanel";
@@ -86,6 +87,14 @@ function EventView({ event }: { event: ClubEvent }) {
           <p className={`${styles.text} mono`}>{formatCoordinates(event.lat, event.lon)}</p>
         </div>
       </div>
+
+      {end > openedAt && event.status !== "cancelled" && (
+        <GearRental
+          clubId={event.club_id}
+          member={club.data?.my_membership?.status === "approved"}
+          event={{ start, end }}
+        />
+      )}
     </>
   );
 }

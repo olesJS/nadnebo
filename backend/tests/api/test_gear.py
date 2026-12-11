@@ -8,7 +8,8 @@ from sqlalchemy import Engine, delete, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
-from app.models import Club, ClubGear, ClubMember, GearBooking, User
+from app.core.localtime import format_local
+from app.models import Club, ClubGear, ClubMember, GearBooking, Notification, User
 from app.models.enums import BookingStatus, ClubRole, MembershipStatus
 from app.schemas.gear import BookingIn
 from app.services import gear
@@ -135,6 +136,48 @@ def test_status_transitions_and_notifications(api: TestClient, db: Session) -> N
     rejected = book(api, db, gear_id, "a@example.com", 21, 22).json()
     assert set_status(api, db, rejected["id"], "org@example.com", "cancelled").status_code == 200
     assert notifications(db, booker)[-1][0] == "gear_booking_cancelled"
+
+
+def last_body(db: Session, user: User) -> str | None:
+    return db.scalars(
+        select(Notification.body)
+        .where(Notification.user_id == user.id)
+        .order_by(Notification.id.desc())
+        .limit(1)
+    ).one()
+
+
+def test_notifications_show_kyiv_time(api: TestClient, db: Session) -> None:
+    _, gear_id = setup_gear(api, db, "a@example.com")
+    organizer = sign_in(api, db, "org@example.com")
+    booker = sign_in(api, db, "a@example.com")
+
+    booking = book(api, db, gear_id, "a@example.com", 18, 20).json()
+    when = format_local(BASE)  # BASE is 18:00 UTC, so never 18:00 in Kyiv
+    assert "18:00" not in when
+    assert last_body(db, organizer) == f"a: «Добсон 200 мм», {when}"
+
+    set_status(api, db, booking["id"], "org@example.com", "confirmed")
+    assert last_body(db, booker) == f"«Добсон 200 мм», {when}"
+
+
+def test_organizer_queue_has_open_bookings_of_all_gear(api: TestClient, db: Session) -> None:
+    club_id, gear_id = setup_gear(api, db, "a@example.com")
+    url = f"{CLUBS}/{club_id}/bookings"
+    sign_in(api, db, "org@example.com")
+    second = api.post(f"{CLUBS}/{club_id}/gear", json={"name": "Бінокль"}).json()["id"]
+
+    late = book(api, db, gear_id, "a@example.com", 22, 23).json()["id"]
+    early = book(api, db, second, "a@example.com", 18, 19).json()["id"]
+    # Far beyond the 62 days that one gear listing can cover.
+    far = book(api, db, gear_id, "a@example.com", 18 + 90 * 24, 19 + 90 * 24).json()["id"]
+    cancelled = book(api, db, second, "a@example.com", 20, 21).json()["id"]
+    set_status(api, db, cancelled, "a@example.com", "cancelled")
+
+    sign_in(api, db, "a@example.com")
+    assert api.get(url).status_code == 403
+    sign_in(api, db, "org@example.com")
+    assert [b["id"] for b in api.get(url).json()] == [early, late, far]
 
 
 def test_booking_rules(api: TestClient, db: Session) -> None:

@@ -3,11 +3,14 @@ import { Link, useNavigate, useParams } from "react-router";
 import { useMe } from "../api/auth";
 import { isOrganizer, useClub, useClubEvents, useDeleteClub, useJoinClub, type Club } from "../api/clubs";
 import { loginPath } from "../features/auth/redirect";
+import { BookingRequests } from "../features/clubs/BookingRequests";
 import { ClubForm } from "../features/clubs/ClubForm";
 import styles from "../features/clubs/clubs.module.css";
 import { ConfirmDelete } from "../features/clubs/ConfirmDelete";
 import { EventForm } from "../features/clubs/EventForm";
 import { EventTable } from "../features/clubs/EventTable";
+import { GearAdmin } from "../features/clubs/GearAdmin";
+import { GearRental } from "../features/clubs/GearRental";
 import { JoinRequests } from "../features/clubs/JoinRequests";
 import { ErrorText, Skeleton } from "../features/clubs/states";
 
@@ -103,6 +106,10 @@ function ClubView({ club }: { club: Club }) {
         )}
         {events.data && events.data.length > 0 && <EventTable events={events.data} />}
       </section>
+
+      <GearRental clubId={club.id} member={club.my_membership?.status === "approved"} />
+      {organizer && <BookingRequests clubId={club.id} />}
+      {organizer && <GearAdmin clubId={club.id} />}
     </>
   );
 }

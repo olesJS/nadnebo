@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
+from app.core.localtime import format_local
 from app.models import ClubGear, ClubMember, GearBooking, Notification, User
 from app.models.enums import BookingStatus, ClubRole, MembershipStatus
 from app.schemas.gear import BookingIn, BookingOut, GearIn
@@ -130,6 +131,17 @@ def list_bookings(
     return _describe(db, list(rows))
 
 
+def list_open_bookings(db: Session, club_id: int) -> list[BookingOut]:
+    """Requested and confirmed bookings of all gear of the club, by start time."""
+    rows = db.scalars(
+        select(GearBooking)
+        .join(ClubGear, ClubGear.id == GearBooking.gear_id)
+        .where(ClubGear.club_id == club_id, GearBooking.status.in_(ACTIVE))
+        .order_by(GearBooking.period, GearBooking.id)
+    )
+    return _describe(db, list(rows))
+
+
 def _organizer_ids(db: Session, club_id: int) -> list[int]:
     return list(
         db.scalars(
@@ -182,7 +194,7 @@ def create_booking(db: Session, gear_id: int, data: BookingIn, user: User) -> Bo
             {"conflict": _conflict(db, gear_id, period)},
         ) from exc
 
-    when = f"{data.starts_at:%Y-%m-%d %H:%M} UTC"
+    when = format_local(data.starts_at)
     for organizer_id in _organizer_ids(db, gear.club_id):
         if organizer_id != user.id:
             db.add(
@@ -226,7 +238,7 @@ def change_status(db: Session, booking_id: int, status: BookingStatus, user: Use
                 user_id=booking.user_id,
                 type="gear_booking_confirmed" if confirmed else "gear_booking_cancelled",
                 title="Бронювання підтверджено" if confirmed else "Бронювання скасовано",
-                body=f"«{gear.name}», {booking.period.lower:%Y-%m-%d %H:%M} UTC",
+                body=f"«{gear.name}», {format_local(booking.period.lower)}",
                 link=f"/clubs/{gear.club_id}",
             )
         )
