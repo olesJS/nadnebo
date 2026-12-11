@@ -9,9 +9,17 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
-from app.models import Location, Observation, ObservationPhoto, Satellite, User
+from app.models import (
+    Location,
+    Notification,
+    Observation,
+    ObservationPhoto,
+    Satellite,
+    User,
+)
 from app.models.enums import ModerationStatus, ObservationVisibility, UserRole
 from app.schemas.observations import (
+    ModerationIn,
     ObservationIn,
     ObservationOut,
     PhotoOut,
@@ -129,6 +137,51 @@ def list_public(db: Session, page: int) -> tuple[list[PublicObservationOut], int
     )
     items = [PublicObservationOut.model_validate(o.model_dump()) for o in describe(db, list(rows))]
     return items, total
+
+
+def moderation_queue(db: Session) -> list[ObservationOut]:
+    """Public records waiting for a decision, oldest first."""
+    rows = db.scalars(
+        select(Observation)
+        .where(
+            Observation.visibility == ObservationVisibility.public,
+            Observation.moderation_status == ModerationStatus.pending,
+        )
+        .order_by(Observation.id)
+    )
+    return describe(db, list(rows))
+
+
+def moderate(
+    db: Session, observation_id: int, data: ModerationIn, moderator: User
+) -> ObservationOut:
+    """Approve or reject a pending record and notify its author."""
+    # The row lock keeps two moderators from deciding (and notifying) twice.
+    observation = db.get(Observation, observation_id, with_for_update=True, populate_existing=True)
+    if observation is None or observation.visibility != ObservationVisibility.public:
+        raise _not_found()  # private records are none of the moderator's business
+    if observation.moderation_status != ModerationStatus.pending:
+        raise ApiError(409, "already_moderated", "Запис уже розглянуто")
+
+    approved = data.decision == ModerationStatus.approved
+    observation.moderation_status = data.decision
+    observation.moderated_by = moderator.id
+    observation.moderated_at = func.now()
+    observation.reject_reason = None if approved else data.reason
+
+    result = describe(db, [observation])[0]
+    name = result.satellite_name or result.object_text
+    db.add(
+        Notification(
+            user_id=observation.user_id,
+            type="observation_approved" if approved else "observation_rejected",
+            title="Спостереження опубліковано" if approved else "Спостереження відхилено",
+            body=f"«{name}»" if approved else f"«{name}». Причина: {data.reason}",
+            link="/journal",
+        )
+    )
+    db.commit()
+    return result
 
 
 def _check_references(db: Session, data: ObservationIn, user: User) -> None:

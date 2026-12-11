@@ -1,5 +1,5 @@
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import (
     AwareDatetime,
@@ -14,6 +14,8 @@ from app.models.enums import ModerationStatus, ObservationVisibility
 
 ObjectText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 Notes = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)]
+
+RejectReason = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
 
 # Tolerated difference between the browser clock and the server clock.
 CLOCK_SKEW = timedelta(minutes=5)
@@ -78,6 +80,19 @@ class ObservationOut(PublicObservationOut):
     visibility: ObservationVisibility
     moderation_status: ModerationStatus
     reject_reason: str | None
+
+
+class ModerationIn(BaseModel):
+    """A moderator's decision; a rejection must say why."""
+
+    decision: Literal[ModerationStatus.approved, ModerationStatus.rejected]
+    reason: RejectReason | None = None
+
+    @model_validator(mode="after")
+    def _reason_for_rejection(self) -> Self:
+        if self.decision == ModerationStatus.rejected and not self.reason:
+            raise ValueError("reason is required to reject a record")
+        return self
 
 
 class PublicObservationPage(BaseModel):
