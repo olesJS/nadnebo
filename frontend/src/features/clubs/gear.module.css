@@ -1,0 +1,124 @@
+/* Booking timeline and gear lists (DESIGN.md «Таймлайн бронювань»). */
+.note {
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+.date {
+  max-width: 200px;
+  margin-top: var(--sp-14);
+}
+
+.scroll {
+  margin-top: var(--sp-3);
+  overflow-x: auto;
+}
+
+.grid {
+  display: grid;
+  /* 40 px per slot: the whole night fits the 1400 px layout without scrolling. */
+  grid-template-columns: 220px repeat(var(--slots), minmax(40px, 1fr));
+  min-width: min-content;
+}
+
+.corner,
+.hour {
+  border-bottom: 1px solid var(--line);
+}
+
+.hour {
+  padding: var(--sp-2) 0 var(--sp-2) var(--sp-1);
+  border-left: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+}
+
+.name {
+  padding: var(--sp-3) var(--sp-2) var(--sp-3) 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: var(--fs-14);
+  overflow-wrap: anywhere;
+}
+
+.spec {
+  color: var(--muted);
+  font-size: var(--fs-12);
+}
+
+.slot {
+  min-width: 0;
+  min-height: 52px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-left: 1px solid var(--line-soft);
+  cursor: pointer;
+}
+
+.slot:disabled {
+  cursor: default;
+}
+
+.busy {
+  background: var(--line-soft);
+}
+
+.block {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--sp-1);
+  /* The left edge keeps two adjacent bookings apart. */
+  border-left: 1px solid var(--muted);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  pointer-events: none;
+}
+
+.block span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selected,
+.conflict {
+  border-top: 1px solid var(--accent);
+  border-bottom-color: var(--accent);
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+}
+
+.conflict {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 25%, var(--bg));
+}
+
+.actions {
+  margin-top: var(--sp-14);
+}
+
+.conflictText {
+  color: var(--danger);
+  font-size: var(--fs-14);
+}
+
+.done {
+  color: var(--accent);
+  font-size: var(--fs-14);
+}
+
+.list {
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-14);
+}
+
+.list li {
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line-soft);
+}

@@ -6,17 +6,16 @@ can be ranked.
 """
 
 from datetime import UTC, date, datetime, time, timedelta
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.astro_core.night import event_night_score
+from app.core.localtime import LOCAL_TZ
 from app.models import PassPrediction
 from app.schemas.events import SuggestedNight
 from app.services import night, passes
 
-LOCAL_TZ = ZoneInfo("Europe/Kyiv")
 BRIGHT_MAG = 3.0
 HORIZON = timedelta(days=7)  # F1
 

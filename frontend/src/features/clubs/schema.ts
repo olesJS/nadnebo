@@ -15,6 +15,12 @@ export const clubSchema = z.object({
   description: optionalText(2000, "Опис задовгий: до 2000 символів"),
 });
 
+export const gearSchema = z.object({
+  name: z.string().trim().min(1, "Введіть назву").max(100, "Назва задовга"),
+  spec: optionalText(500, "Характеристики задовгі: до 500 символів"),
+  is_active: z.boolean(),
+});
+
 const kyivTime = z.string().transform((value, ctx) => {
   const date = fromKyivInput(value);
   if (!date) {

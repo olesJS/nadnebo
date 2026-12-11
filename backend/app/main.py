@@ -10,6 +10,7 @@ from app.api.v1 import (
     catalog,
     clubs,
     events,
+    gear,
     health,
     locations,
     night,
@@ -66,6 +67,8 @@ def create_app() -> FastAPI:
     api.include_router(clubs.router)
     api.include_router(events.club_events)
     api.include_router(events.router)
+    api.include_router(gear.club_gear)
+    api.include_router(gear.router)
     api.include_router(admin.router)
     app.include_router(api)
     return app

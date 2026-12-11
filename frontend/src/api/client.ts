@@ -1,12 +1,16 @@
-/** Error returned by the backend as `{"detail": ..., "code": ...}` (SPEC §7). */
+/** Error returned by the backend as `{"detail": ..., "code": ...}` (SPEC §7), plus any extra fields. */
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
 
-  constructor(status: number, code: string, detail: string) {
+  /** The whole response body, e.g. `conflict` of a 409 `booking_conflict`. */
+  readonly data: Record<string, unknown>;
+
+  constructor(status: number, code: string, detail: string, data: Record<string, unknown> = {}) {
     super(detail);
     this.status = status;
     this.code = code;
+    this.data = data;
   }
 }
 
@@ -34,7 +38,7 @@ export async function apiFetch<T>(path: string, method: Method = "GET", body?: u
     const err = (data ?? {}) as { code?: unknown; detail?: unknown };
     const detail = typeof err.detail === "string" ? err.detail : "Сталася помилка. Спробуйте ще раз";
     const code = typeof err.code === "string" ? err.code : "http_error";
-    throw new ApiError(response.status, code, detail);
+    throw new ApiError(response.status, code, detail, err as Record<string, unknown>);
   }
   return data as T;
 }

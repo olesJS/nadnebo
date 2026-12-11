@@ -57,7 +57,7 @@ export const isOrganizer = (m: Membership | null | undefined) => m?.status === "
  * Club data depends on who asks (own membership and registration), so the viewer is part of
  * every key. Seats change under other users' hands: refetch whenever a page is opened.
  */
-function useViewerQuery<T>(key: readonly unknown[], path: string, enabled = true) {
+export function useViewerQuery<T>(key: readonly unknown[], path: string, enabled = true) {
   const me = useMe();
   return useQuery({
     queryKey: ["club-data", me.data?.id ?? null, ...key],
@@ -84,7 +84,7 @@ export const useSuggestedNights = (clubId: number, query: string | undefined) =>
   );
 
 /** A change touches counters on several pages, so all club data is refetched, also after an error. */
-function useClubMutation<V, R = void>(mutationFn: (variables: V) => Promise<R>) {
+export function useClubMutation<V, R = void>(mutationFn: (variables: V) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({ mutationFn, onSettled: () => qc.invalidateQueries({ queryKey: ["club-data"] }) });
 }

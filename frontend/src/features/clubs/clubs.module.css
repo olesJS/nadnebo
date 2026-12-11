@@ -189,6 +189,11 @@
   white-space: nowrap;
 }
 
+/* Two buttons stay side by side; a narrow screen scrolls the table instead. */
+.action .row {
+  flex-wrap: nowrap;
+}
+
 .table .accent {
   color: var(--accent);
 }
