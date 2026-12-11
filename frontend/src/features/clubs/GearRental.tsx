@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useGear } from "../../api/gear";
-import { kyivDay, timelineSlots, type Interval } from "../../lib/bookings";
+import { kyivDay, nightOf, timelineSlots, type Interval } from "../../lib/bookings";
 import { formatLocalDate } from "../../lib/time";
 import styles from "./clubs.module.css";
 import gearStyles from "./gear.module.css";
@@ -17,8 +17,8 @@ type Props = {
 
 export function GearRental({ clubId, member, event }: Props) {
   const gear = useGear(clubId);
-  const [today] = useState(() => kyivDay(new Date()));
-  const [picked, setPicked] = useState(today);
+  const [tonight] = useState(() => nightOf(new Date()));
+  const [picked, setPicked] = useState(tonight);
   const day = event ? kyivDay(event.start) : picked;
   const slots = timelineSlots(day, event);
   // The organizer also gets deactivated gear, which takes no bookings.
@@ -45,7 +45,7 @@ export function GearRental({ clubId, member, event }: Props) {
               <input
                 type="date"
                 className={styles.control}
-                min={today}
+                min={tonight}
                 value={picked}
                 // A cleared field keeps the last date.
                 onChange={(e) => e.target.value && setPicked(e.target.value)}

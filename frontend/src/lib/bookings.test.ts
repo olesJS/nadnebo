@@ -1,17 +1,52 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findOverlap, formatPeriod, pickSlot, selectedSlots, timelineSlots } from "./bookings.ts";
+import { bookingBlocks, findOverlap, formatPeriod, nightOf, pickSlot, selectedSlots, timelineSlots } from "./bookings.ts";
 import { formatLocalTime } from "./time.ts";
 
 const labels = (slots: { start: Date }[]) => slots.map((s) => formatLocalTime(s.start));
 
-test("timelineSlots covers a Kyiv evening in half hours", () => {
+test("timelineSlots covers a Kyiv night in half hours, across midnight", () => {
   const slots = timelineSlots("2027-01-16");
-  assert.equal(slots.length, 14);
+  assert.equal(slots.length, 28);
   assert.equal(slots[0].start.toISOString(), "2027-01-16T15:00:00.000Z"); // 17:00 EET
-  assert.equal(slots[13].end.toISOString(), "2027-01-16T22:00:00.000Z"); // 24:00 EET
+  assert.equal(slots[27].end.toISOString(), "2027-01-17T05:00:00.000Z"); // 07:00 EET next day
+  assert.deepEqual(labels(slots).slice(13, 15), ["23:30", "00:00"]);
   // Summer time moves the instants, not the wall clock.
   assert.equal(timelineSlots("2027-07-16")[0].start.toISOString(), "2027-07-16T14:00:00.000Z");
+});
+
+test("timelineSlots keeps 07:00 as the end on the nights the clocks change", () => {
+  const spring = timelineSlots("2027-03-27"); // 03:00 jumps to 04:00
+  assert.equal(spring.length, 26);
+  assert.equal(formatLocalTime(spring.at(-1)!.end), "07:00");
+  const autumn = timelineSlots("2027-10-30"); // 04:00 falls back to 03:00
+  assert.equal(autumn.length, 30);
+  assert.equal(formatLocalTime(autumn.at(-1)!.end), "07:00");
+});
+
+test("nightOf stays on the previous evening until 07:00", () => {
+  assert.equal(nightOf(new Date("2027-01-16T22:30:00Z")), "2027-01-16"); // 00:30 on the 17th
+  assert.equal(nightOf(new Date("2027-01-17T04:59:00Z")), "2027-01-16"); // 06:59
+  assert.equal(nightOf(new Date("2027-01-17T05:00:00Z")), "2027-01-17"); // 07:00
+  assert.equal(nightOf(new Date("2026-12-31T23:00:00Z")), "2026-12-31"); // 01:00 on New Year
+});
+
+test("bookingBlocks draws a booking across midnight as one block", () => {
+  const slots = timelineSlots("2027-01-16");
+  const booking = (from: string, to: string, status = "confirmed") => ({
+    starts_at: `2027-01-${from}:00Z`,
+    ends_at: `2027-01-${to}:00Z`,
+    status,
+  });
+  const overMidnight = booking("16T21:00", "16T23:00"); // 23:00–01:00
+  const next = booking("16T23:00", "17T00:00"); // 01:00–02:00, adjacent
+  const fromBefore = booking("16T12:00", "16T16:00"); // 14:00–18:00, starts off screen
+  const freed = booking("17T01:00", "17T02:00", "cancelled");
+  assert.deepEqual(bookingBlocks([overMidnight, next, fromBefore, freed], slots), [
+    { booking: overMidnight, first: 12, count: 4 },
+    { booking: next, first: 16, count: 2 },
+    { booking: fromBefore, first: 0, count: 2 },
+  ]);
 });
 
 test("timelineSlots widens the window to an event past midnight or before 17:00", () => {

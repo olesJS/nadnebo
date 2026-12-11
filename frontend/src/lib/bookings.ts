@@ -8,13 +8,14 @@ const MAX_SLOTS = 48;
 export type Interval = { start: Date; end: Date };
 
 /**
- * Slots of one Kyiv evening, 17:00–24:00 of `day` ("YYYY-MM-DD"). With an event the window is
- * widened to cover it with an hour to spare on both sides (at most 24 h in all).
+ * Slots of the night that begins on `day` ("YYYY-MM-DD"), Kyiv time: 17:00 to 07:00 of the next
+ * day. With an event the window is instead 17:00–24:00, widened to cover the event with an hour
+ * to spare on both sides (at most 24 h in all).
  */
 export function timelineSlots(day: string, event?: Interval): Interval[] {
   const nextDay = new Date(Date.parse(`${day}T00:00:00Z`) + 24 * HOUR_MS).toISOString().slice(0, 10);
   let from = fromKyivInput(`${day}T17:00`)!.getTime();
-  let to = fromKyivInput(`${nextDay}T00:00`)!.getTime();
+  let to = fromKyivInput(`${nextDay}T${event ? "00:00" : "07:00"}`)!.getTime();
   if (event) {
     // Kyiv is a whole number of hours from UTC, so UTC half hours are local half hours too.
     from = Math.min(from, Math.floor((event.start.getTime() - HOUR_MS) / SLOT_MS) * SLOT_MS);
@@ -29,6 +30,13 @@ export function timelineSlots(day: string, event?: Interval): Interval[] {
 
 /** The Kyiv calendar date of `d` as "YYYY-MM-DD". */
 export const kyivDay = (d: Date): string => toKyivInput(d).slice(0, 10);
+
+/** The evening of the current night: until 07:00 it is still the night begun the day before. */
+export function nightOf(now: Date): string {
+  const [day, time] = toKyivInput(now).split("T");
+  if (time >= "07:00") return day;
+  return new Date(Date.parse(`${day}T00:00:00Z`) - 24 * HOUR_MS).toISOString().slice(0, 10);
+}
 
 /** Slot indexes of the first and, once made, the second click in one gear row. */
 export type Selection = { gearId: number; first: number; second: number | null };
@@ -59,6 +67,14 @@ export const isActive = (b: BookedPeriod) => b.status === "requested" || b.statu
 export function findOverlap<T extends BookedPeriod>(bookings: T[], { start, end }: Interval): T | undefined {
   // F14: [s1, e1) and [s2, e2) intersect iff s1 < e2 and s2 < e1.
   return bookings.find((b) => isActive(b) && Date.parse(b.starts_at) < end.getTime() && start.getTime() < Date.parse(b.ends_at));
+}
+
+/** The slots each active booking covers on screen: drawn as one block, midnight included. */
+export function bookingBlocks<T extends BookedPeriod>(bookings: T[], slots: Interval[]) {
+  return bookings.flatMap((booking) => {
+    const covered = slots.flatMap((slot, i) => (findOverlap([booking], slot) ? [i] : []));
+    return covered.length > 0 ? [{ booking, first: covered[0], count: covered.length }] : [];
+  });
 }
 
 /** "16.01 18:00–20:00", or with both dates when the period runs past midnight. */

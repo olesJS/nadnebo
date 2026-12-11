@@ -16,7 +16,8 @@
 
 .grid {
   display: grid;
-  grid-template-columns: 220px repeat(var(--slots), minmax(48px, 1fr));
+  /* 40 px per slot: the whole night fits the 1400 px layout without scrolling. */
+  grid-template-columns: 220px repeat(var(--slots), minmax(40px, 1fr));
   min-width: min-content;
 }
 
@@ -48,22 +49,15 @@
 .slot {
   min-width: 0;
   min-height: 52px;
-  padding: 0 var(--sp-1);
-  overflow: hidden;
+  padding: 0;
   background: transparent;
-  color: var(--ink-2);
   border: 0;
   border-bottom: 1px solid var(--line-soft);
   border-left: 1px solid var(--line-soft);
-  font-family: var(--font-mono);
-  font-size: var(--fs-12);
-  text-align: left;
-  white-space: nowrap;
   cursor: pointer;
 }
 
 .slot:disabled {
-  color: var(--muted);
   cursor: default;
 }
 
@@ -71,9 +65,27 @@
   background: var(--line-soft);
 }
 
+.block {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--sp-1);
+  /* The left edge keeps two adjacent bookings apart. */
+  border-left: 1px solid var(--muted);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  pointer-events: none;
+}
+
+.block span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .selected,
 .conflict {
-  color: var(--ink);
   border-top: 1px solid var(--accent);
   border-bottom-color: var(--accent);
   border-left-color: var(--accent);
