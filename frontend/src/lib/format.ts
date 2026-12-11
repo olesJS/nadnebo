@@ -46,3 +46,9 @@ export function formatCoordinates(lat: number, lon: number): string {
   const part = (value: number, width: number) => Math.abs(value).toFixed(3).padStart(width, "0");
   return `${part(lat, 6)}°${lat < 0 ? "S" : "N"} ${part(lon, 7)}°${lon < 0 ? "W" : "E"}`;
 }
+
+/** "640 КБ" or "1,2 МБ" (binary units, as in the upload limit). */
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} КБ`;
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} МБ`;
+}

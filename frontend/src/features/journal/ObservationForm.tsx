@@ -10,6 +10,7 @@ import {
   type Observation,
 } from "../../api/journal";
 import { useLocations } from "../../api/locations";
+import { FileInput } from "../../components/FileInput/FileInput";
 import { MAX_PHOTOS, observedAt, PHOTO_TYPES, photoProblem } from "../../lib/journal";
 import { toKyivInput } from "../../lib/time";
 import { Field } from "../auth/Field";
@@ -67,12 +68,10 @@ export function ObservationForm({ record, onDone }: Props) {
       setPicked(options.find((s) => String(s.norad_id) === e.target.value) ?? null),
   });
 
-  const chooseFiles = (e: ChangeEvent<HTMLInputElement>) => {
-    const next = Array.from(e.target.files ?? []);
+  const chooseFiles = (next: File[]) => {
     const problem = photoProblem(next, photos.length);
     setFileError(problem);
     setFiles(problem ? [] : next);
-    if (problem) e.target.value = "";
   };
 
   const onSubmit = handleSubmit(async (values) => {
@@ -206,9 +205,16 @@ export function ObservationForm({ record, onDone }: Props) {
           </div>
         )}
         {photos.length < MAX_PHOTOS && (
-          <input type="file" multiple accept={PHOTO_TYPES.join(",")} aria-label="Додати фото" onChange={chooseFiles} />
+          <FileInput
+            label="Обрати фото"
+            accept={PHOTO_TYPES.join(",")}
+            multiple
+            disabled={isSubmitting}
+            files={files}
+            onChange={chooseFiles}
+          />
         )}
-        {fileError && <span className={shared.error}>{fileError}</span>}
+        {fileError && <span className={shared.error} role="alert">{fileError}</span>}
       </div>
       {record && record.visibility === "public" && (
         <p className={`${shared.hint} ${shared.wide}`}>Змінений публічний запис знову піде на модерацію.</p>
