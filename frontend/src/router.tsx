@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { AppShell } from "./components/AppShell/AppShell";
 import { RequireAuth } from "./features/auth/RequireAuth";
+import { AdminPage } from "./pages/AdminPage";
 import { ClubPage } from "./pages/ClubPage";
 import { ClubsPage } from "./pages/ClubsPage";
 import { EventPage } from "./pages/EventPage";
@@ -12,8 +13,6 @@ import { NightPage } from "./pages/NightPage";
 import { PassesPage } from "./pages/PassesPage";
 import { Placeholder } from "./pages/Placeholder";
 import { RegisterPage } from "./pages/RegisterPage";
-
-const SOON = "Розділ ще в розробці.";
 
 export const router = createBrowserRouter([
   {
@@ -30,7 +29,7 @@ export const router = createBrowserRouter([
         path: "/admin",
         element: (
           <RequireAuth role="admin">
-            <Placeholder title="Адмін-панель" note={SOON} />
+            <AdminPage />
           </RequireAuth>
         ),
       },

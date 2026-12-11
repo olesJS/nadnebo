@@ -49,6 +49,10 @@ def sync_jobs(scheduler: BackgroundScheduler, db: Session) -> None:
             job.remove()
     first_run = datetime.now(UTC) + FIRST_RUN_DELAY
     for g in groups:
+        # An unchanged job keeps its next run time: editing one group must not run all of them.
+        job = scheduler.get_job(job_id(g.code))
+        if job is not None and job.trigger.interval == timedelta(hours=g.refresh_hours):
+            continue
         scheduler.add_job(
             run_group_job,
             "interval",
@@ -60,6 +64,8 @@ def sync_jobs(scheduler: BackgroundScheduler, db: Session) -> None:
             coalesce=True,
             next_run_time=first_run,
         )
+    if scheduler.get_job(open_meteo.SOURCE) is not None:
+        return
     scheduler.add_job(
         run_weather_job,
         "interval",
