@@ -19,6 +19,10 @@ dependencies = [
     "sgp4>=2.23",
     # F13: the Moon via JPL DE421, the one runtime exception (SPEC §5)
     "skyfield>=1.49",
+    # Observation photos: content check and re-encoding (SPEC §3 М7)
+    "pillow>=11.0",
+    # Multipart form parsing for file uploads
+    "python-multipart>=0.0.18",
 ]
 
 [dependency-groups]

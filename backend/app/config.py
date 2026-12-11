@@ -24,6 +24,9 @@ class Settings(BaseSettings):
 
     scheduler_enabled: bool = True
 
+    # Uploaded photos; a Docker volume in docker-compose.yml.
+    media_dir: str = "/data/media"
+
 
 @lru_cache
 def get_settings() -> Settings:

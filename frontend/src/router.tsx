@@ -5,7 +5,9 @@ import { ClubPage } from "./pages/ClubPage";
 import { ClubsPage } from "./pages/ClubsPage";
 import { EventPage } from "./pages/EventPage";
 import { HomePage } from "./pages/HomePage";
+import { JournalPage } from "./pages/JournalPage";
 import { LoginPage } from "./pages/LoginPage";
+import { ModerationPage } from "./pages/ModerationPage";
 import { NightPage } from "./pages/NightPage";
 import { PassesPage } from "./pages/PassesPage";
 import { Placeholder } from "./pages/Placeholder";
@@ -23,12 +25,20 @@ export const router = createBrowserRouter([
       { path: "/clubs", element: <ClubsPage /> },
       { path: "/clubs/:id", element: <ClubPage /> },
       { path: "/events/:id", element: <EventPage /> },
-      { path: "/journal", element: <Placeholder title="Журнал спостережень" note={SOON} /> },
+      { path: "/journal", element: <JournalPage /> },
       {
         path: "/admin",
         element: (
           <RequireAuth role="admin">
             <Placeholder title="Адмін-панель" note={SOON} />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "/admin/moderation",
+        element: (
+          <RequireAuth role="admin">
+            <ModerationPage />
           </RequireAuth>
         ),
       },

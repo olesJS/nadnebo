@@ -19,13 +19,15 @@ const BASE = "/api/v1";
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export async function apiFetch<T>(path: string, method: Method = "GET", body?: unknown): Promise<T> {
+  // A file upload goes as multipart: the browser sets the header with the boundary itself.
+  const form = body instanceof FormData;
   let response: Response;
   try {
     response = await fetch(BASE + path, {
       method,
       credentials: "same-origin",
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined || form ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : form ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, "network_error", "Сервер недоступний. Перевірте з'єднання і спробуйте ще раз");

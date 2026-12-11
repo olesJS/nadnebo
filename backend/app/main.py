@@ -13,7 +13,9 @@ from app.api.v1 import (
     gear,
     health,
     locations,
+    moderation,
     night,
+    observations,
     passes,
     sky,
 )
@@ -69,6 +71,8 @@ def create_app() -> FastAPI:
     api.include_router(events.router)
     api.include_router(gear.club_gear)
     api.include_router(gear.router)
+    api.include_router(observations.router)
+    api.include_router(moderation.router)
     api.include_router(admin.router)
     app.include_router(api)
     return app
