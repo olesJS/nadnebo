@@ -14,6 +14,8 @@ import { GearAdmin } from "../features/clubs/GearAdmin";
 import { GearRental } from "../features/clubs/GearRental";
 import { JoinRequests } from "../features/clubs/JoinRequests";
 import { ErrorText, Skeleton } from "../features/clubs/states";
+import { NotFound } from "../components/NotFound/NotFound";
+import { isNotFound, parseId } from "../lib/notFound";
 
 function JoinBlock({ club }: { club: Club }) {
   const me = useMe();
@@ -117,7 +119,9 @@ function ClubView({ club }: { club: Club }) {
 }
 
 export function ClubPage() {
-  const club = useClub(Number(useParams().id));
+  const id = parseId(useParams().id);
+  const club = useClub(id);
+  if (id === undefined || isNotFound(club.error)) return <NotFound kind="club" />;
   if (club.data) return <ClubView key={club.data.id} club={club.data} />;
   return club.isError ? <ErrorText error={club.error} /> : <Skeleton />;
 }

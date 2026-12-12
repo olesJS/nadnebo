@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router";
 import { AppShell } from "./components/AppShell/AppShell";
+import { NotFound } from "./components/NotFound/NotFound";
 import { RequireAuth } from "./features/auth/RequireAuth";
 import { AdminPage } from "./pages/AdminPage";
 import { ClubPage } from "./pages/ClubPage";
@@ -11,7 +12,6 @@ import { LoginPage } from "./pages/LoginPage";
 import { ModerationPage } from "./pages/ModerationPage";
 import { NightPage } from "./pages/NightPage";
 import { PassesPage } from "./pages/PassesPage";
-import { Placeholder } from "./pages/Placeholder";
 import { RegisterPage } from "./pages/RegisterPage";
 
 export const router = createBrowserRouter([
@@ -43,7 +43,7 @@ export const router = createBrowserRouter([
       },
       { path: "/login", element: <LoginPage /> },
       { path: "/register", element: <RegisterPage /> },
-      { path: "*", element: <Placeholder title="Сторінку не знайдено" note="Перевірте адресу або поверніться на головну." /> },
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);

@@ -1,0 +1,39 @@
+.screen {
+  padding: var(--sp-22) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-30);
+  font-weight: 500;
+}
+
+.note {
+  max-width: 60ch;
+  margin: var(--sp-3) 0 0;
+  color: var(--ink-2);
+  font-size: var(--fs-14);
+}
+
+.compact {
+  margin: var(--sp-3) 0;
+  padding: var(--sp-3) var(--sp-14);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.compact .note {
+  margin-top: 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-18);
+}
+
+.compact .links {
+  margin-top: var(--sp-3);
+}

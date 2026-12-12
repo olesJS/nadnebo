@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useDeleteObservation, useMyObservations, type Observation } from "../../api/journal";
+import { NotFound } from "../../components/NotFound/NotFound";
 import { statusText } from "../../lib/journal";
+import { isNotFound } from "../../lib/notFound";
 import shared from "../clubs/clubs.module.css";
 import { ConfirmDelete } from "../clubs/ConfirmDelete";
 import { ErrorText, Skeleton } from "../clubs/states";
@@ -32,7 +34,7 @@ export function OwnRecords() {
 
       {records.isPending && <Skeleton />}
       <ErrorText error={records.error} />
-      <ErrorText error={remove.error} />
+      {isNotFound(remove.error) ? <NotFound kind="observation" compact /> : <ErrorText error={remove.error} />}
       {records.data?.length === 0 && (
         <p className={shared.empty}>Записів ще немає. Додайте перше спостереження.</p>
       )}
