@@ -1,4 +1,4 @@
-.PHONY: up down logs migrate revision test lint import seed ephemeris fe-install fe-dev fe-check check sky-data textures deploy
+.PHONY: up down logs migrate revision test lint import seed ephemeris fe-install fe-dev fe-check e2e check sky-data textures deploy
 
 DC := docker compose
 BE := $(DC) run --rm backend
@@ -56,6 +56,15 @@ fe-check:
 	cd frontend && npm run typecheck && npm run lint && npm test
 
 check: lint test fe-check
+
+# End-to-end scenarios (frontend/e2e, Playwright + installed Google Chrome) against running
+# servers: `make up` and `make fe-dev` first. Not part of `make check`. Reads .env for the
+# database name: test accounts are promoted and deleted through psql in the db container.
+E2E_BASE_URL ?= http://localhost:5173
+e2e:
+	@curl -sf -o /dev/null http://localhost:8000/api/v1/health || { echo "Backend is not running: make up"; exit 1; }
+	@curl -sf -o /dev/null $(E2E_BASE_URL) || { echo "Frontend is not running at $(E2E_BASE_URL): make fe-dev"; exit 1; }
+	cd frontend && set -a && . ../.env && set +a && E2E_BASE_URL=$(E2E_BASE_URL) npm run e2e
 
 deploy:
 	@echo "Deploy is optional (PLAN.md, module 12). See README once T37 is done."
