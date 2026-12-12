@@ -328,9 +328,10 @@ def _seed_gear(
     db.flush()
 
     def booking(
-        gear: ClubGear, user: User, start_days: float, hours: int, status: BookingStatus
+        gear: ClubGear, user: User, days: int, start_h: int, hours: int, status: BookingStatus
     ) -> None:
-        start = now + timedelta(days=start_days)
+        # Kyiv wall time on the hour, so a booking fills whole 30-minute timeline slots.
+        start = _local(now + timedelta(days=days), start_h)
         db.add(
             GearBooking(
                 gear_id=gear.id,
@@ -340,12 +341,12 @@ def _seed_gear(
             )
         )
 
-    booking(dobson, members[0], 4.1, 8, BookingStatus.confirmed)  # the night of the first event
-    booking(dobson, members[2], 6, 8, BookingStatus.requested)
-    booking(dobson, members[1], 8, 8, BookingStatus.cancelled)  # may overlap: not active
-    booking(refractor, members[3], 3, 12, BookingStatus.confirmed)
-    booking(refractor, members[4], -20, 12, BookingStatus.returned)
-    booking(binoculars, members[5], 11, 6, BookingStatus.requested)
+    booking(dobson, members[0], 4, 20, 4, BookingStatus.confirmed)  # the night of the first event
+    booking(dobson, members[2], 6, 18, 6, BookingStatus.requested)
+    booking(dobson, members[1], 8, 19, 5, BookingStatus.cancelled)
+    booking(refractor, members[3], 3, 18, 10, BookingStatus.confirmed)  # through midnight
+    booking(refractor, members[4], -20, 18, 10, BookingStatus.returned)
+    booking(binoculars, members[5], 11, 19, 3, BookingStatus.requested)
     db.add(
         Notification(
             user_id=organizer.id,

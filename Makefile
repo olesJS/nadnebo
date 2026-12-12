@@ -1,4 +1,4 @@
-.PHONY: up down logs migrate revision test lint import seed fe-install fe-dev fe-check check sky-data textures deploy
+.PHONY: up down logs migrate revision test lint import seed ephemeris fe-install fe-dev fe-check check sky-data textures deploy
 
 DC := docker compose
 BE := $(DC) run --rm backend
@@ -33,6 +33,10 @@ import:
 
 seed:
 	$(BE) python -m app.seed
+
+# One-time: JPL DE421 (~17 MB) for the Moon in the night index -> backend/data/ephemeris/
+ephemeris:
+	$(BE) python -c "from app.services.night import ephemeris; ephemeris()"
 
 # One-time: HYG stars and d3-celestial lines -> frontend/public/data/ (SPEC §4)
 sky-data:

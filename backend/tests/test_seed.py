@@ -80,6 +80,18 @@ def test_seed_events_use_kyiv_wall_time(db: Session) -> None:
     assert {s.astimezone(seed.KYIV).hour for s in starts} == {19, 20, 21, 22}
 
 
+def test_seed_bookings_fill_whole_timeline_slots(db: Session) -> None:
+    seed.seed_demo(db, NOW, PASSWORD)
+    periods = db.scalars(select(GearBooking.period)).all()
+    for period in periods:
+        for bound in (period.lower, period.upper):
+            local = bound.astimezone(seed.KYIV)
+            assert (local.minute % 30, local.second, local.microsecond) == (0, 0, 0)
+    # The confirmed Dobson booking covers the evening of the first event.
+    first = db.scalar(select(Event).order_by(Event.starts_at).where(Event.starts_at > NOW))
+    assert any(p.lower == first.starts_at and p.upper == first.ends_at for p in periods)
+
+
 def test_ensure_admin_creates_then_promotes(db: Session, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ADMIN_EMAIL", "boss@example.com")
     monkeypatch.setenv("ADMIN_PASSWORD", "long-enough-pass")

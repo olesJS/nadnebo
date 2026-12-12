@@ -6,6 +6,12 @@ import styles from "./admin.module.css";
 import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 const STATUS: Record<ImportRun["status"], string> = { ok: "успішно", error: "помилка", skipped: "пропущено" };
+// The importers store reasons in English (logs); the two skip rules are shown in Ukrainian.
+// Other errors are technical details (HTTP, parsing) and stay as they are.
+const REASON: Record<string, string> = {
+  "last successful request was less than 2 hours ago": "останній успішний запит — менше ніж 2 год тому",
+  "last successful request was less than 1 hour ago": "останній успішний запит — менше ніж 1 год тому",
+};
 
 export function ImportsTab() {
   const runs = useImportRuns();
@@ -63,7 +69,7 @@ export function ImportsTab() {
                     <td className={shared.num}>{r.http_status ?? "—"}</td>
                     <td className={shared.num}>{r.records_in ?? "—"}</td>
                     <td className={shared.num}>{r.records_upserted ?? "—"}</td>
-                    <td className={`${shared.action} ${styles.muted}`}>{r.error}</td>
+                    <td className={`${shared.action} ${styles.muted}`}>{r.error && (REASON[r.error] ?? r.error)}</td>
                   </tr>
                 );
               })}
