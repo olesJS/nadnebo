@@ -1,0 +1,30 @@
+.tabs {
+  margin-top: var(--sp-3);
+}
+
+.toolbar {
+  margin-top: var(--sp-14);
+}
+
+.wideInput {
+  width: 100%;
+  min-width: 18em;
+}
+
+.magnitude {
+  width: 7em;
+}
+
+.hours {
+  width: 6em;
+}
+
+/* Keeps an input clear of the right-aligned number before it. */
+td.gap.gap,
+th.gap.gap {
+  padding-left: var(--sp-18);
+}
+
+.muted {
+  color: var(--muted);
+}

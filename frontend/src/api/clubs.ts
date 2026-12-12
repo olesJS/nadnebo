@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMe } from "./auth";
-import { apiFetch } from "./client";
+import { apiDownload, apiFetch } from "./client";
 
 export type MembershipStatus = "pending" | "approved" | "rejected";
 export type Membership = { club_role: "member" | "organizer"; status: MembershipStatus };
@@ -128,3 +128,17 @@ export const useMarkAttendance = (eventId: number) =>
   useClubMutation((mark: { user_id: number; status: "attended" | "no_show" }) =>
     apiFetch<Registration[]>(`/events/${eventId}/attendance`, "PATCH", [mark]),
   );
+
+/** Saves the monthly club report ("YYYY-MM") as a file through a temporary link. */
+export const useDownloadClubReport = (clubId: number) =>
+  useMutation({
+    mutationFn: async (month: string) => {
+      const { blob, filename } = await apiDownload(`/reports/club/${clubId}.xlsx?month=${month}`);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+  });

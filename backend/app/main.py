@@ -15,8 +15,10 @@ from app.api.v1 import (
     locations,
     moderation,
     night,
+    notifications,
     observations,
     passes,
+    reports,
     sky,
 )
 from app.config import get_settings
@@ -73,7 +75,9 @@ def create_app() -> FastAPI:
     api.include_router(gear.router)
     api.include_router(observations.router)
     api.include_router(moderation.router)
+    api.include_router(notifications.router)
     api.include_router(admin.router)
+    api.include_router(reports.router)
     app.include_router(api)
     return app
 

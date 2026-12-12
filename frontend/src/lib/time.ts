@@ -96,3 +96,11 @@ export function fromKyivInput(value: string): Date | null {
   // The second pass corrects a first guess that fell on the other side of a DST change.
   return new Date(wall - offset(wall - offset(wall)));
 }
+
+const kyivYearMonth = new Intl.DateTimeFormat("en-CA", { timeZone: LOCAL_TZ, year: "numeric", month: "2-digit" });
+
+/** The calendar month of the moment in Kyiv as "YYYY-MM" (the format of `<input type="month">`). */
+export function kyivMonth(d: Date): string {
+  const part = (type: string) => kyivYearMonth.formatToParts(d).find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}`;
+}

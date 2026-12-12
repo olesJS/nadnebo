@@ -54,7 +54,11 @@ def apply_std_magnitudes(db: Session) -> int:
     for norad_id, (mag, _name) in STD_MAGNITUDES.items():
         result = db.execute(
             update(Satellite)
-            .where(Satellite.norad_id == norad_id, Satellite.std_magnitude.is_(None))
+            .where(
+                Satellite.norad_id == norad_id,
+                Satellite.std_magnitude.is_(None),
+                Satellite.std_mag_source.is_(None),  # a source without a value: cleared by hand
+            )
             .values(std_magnitude=Decimal(mag), std_mag_source=SOURCE)
         )
         updated += result.rowcount

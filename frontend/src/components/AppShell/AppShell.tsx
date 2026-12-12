@@ -2,6 +2,7 @@ import { NavLink, Outlet, useMatch } from "react-router";
 import { useMe } from "../../api/auth";
 import { UserMenu } from "../../features/auth/UserMenu";
 import { useActiveLocation } from "../../features/locations/useActiveLocation";
+import { NotificationBell } from "../../features/notifications/NotificationBell";
 import { formatCoordinates } from "../../lib/format";
 import { Clock } from "./Clock";
 import styles from "./AppShell.module.css";
@@ -51,6 +52,7 @@ export function AppShell() {
               </NavLink>
             )}
             <Clock />
+            <NotificationBell />
             <UserMenu />
           </div>
         </div>
