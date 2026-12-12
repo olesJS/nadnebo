@@ -8,6 +8,7 @@ import styles from "./clubs.module.css";
 import { ConfirmDelete } from "./ConfirmDelete";
 import { gearSchema } from "./schema";
 import { ErrorText, Skeleton } from "./states";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 function GearForm({ clubId, gear, onClose }: { clubId: number; gear?: Gear; onClose: () => void }) {
   const save = useSaveGear(clubId, gear?.id);
@@ -66,7 +67,7 @@ export function GearAdmin({ clubId }: { clubId: number }) {
       <ErrorText error={gear.error ?? remove.error} />
       {gear.data?.length === 0 && <p className={styles.empty}>Обладнання ще немає. Додайте перше.</p>}
       {gear.data && gear.data.length > 0 && (
-        <div className={styles.scroll}>
+        <ScrollRegion className={styles.scroll} label="Обладнання клубу">
           <table className={styles.table}>
             <thead>
               <tr>
@@ -99,7 +100,7 @@ export function GearAdmin({ clubId }: { clubId: number }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
     </section>
   );

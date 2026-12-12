@@ -5,6 +5,7 @@ import { ErrorText, Skeleton } from "../clubs/states";
 import styles from "./admin.module.css";
 import { Pager } from "./Pager";
 import { SearchBox } from "./SearchBox";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 type Update = ReturnType<typeof useUpdateSatellite>;
 
@@ -88,7 +89,7 @@ export function SatellitesTab() {
       {satellites.isPending && <Skeleton />}
       {satellites.data?.total === 0 && <p className={shared.empty}>Нічого не знайдено. Змініть запит.</p>}
       {!!satellites.data?.items.length && (
-        <div className={shared.scroll}>
+        <ScrollRegion className={shared.scroll} label="Супутники">
           <table className={shared.table}>
             <thead>
               <tr>
@@ -107,7 +108,7 @@ export function SatellitesTab() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
       {satellites.data && (
         <Pager page={page} total={satellites.data.total} pageSize={satellites.data.page_size} onPage={setPage} />

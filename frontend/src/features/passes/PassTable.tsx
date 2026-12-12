@@ -2,13 +2,14 @@ import type { Pass } from "../../api/passes";
 import { formatAzimuth, formatMagnitude } from "../../lib/format";
 import { formatLocalDate, formatLocalTimeSeconds } from "../../lib/time";
 import styles from "./PassTable.module.css";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 type Props = { passes: Pass[]; selectedId: number | undefined; onSelect: (id: number) => void };
 
 /** Visible passes (SPEC §3 М2). Time and azimuths describe the visible part, in Kyiv time. */
 export function PassTable({ passes, selectedId, onSelect }: Props) {
   return (
-    <div className={styles.scroll}>
+    <ScrollRegion className={styles.scroll} label="Видимі прольоти">
       <table className={styles.table}>
         <thead>
           <tr>
@@ -52,6 +53,6 @@ export function PassTable({ passes, selectedId, onSelect }: Props) {
           })}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }

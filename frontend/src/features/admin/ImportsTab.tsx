@@ -3,6 +3,7 @@ import { formatLocalFullDate, formatLocalTime } from "../../lib/time";
 import shared from "../clubs/clubs.module.css";
 import { ErrorText, Skeleton } from "../clubs/states";
 import styles from "./admin.module.css";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 const STATUS: Record<ImportRun["status"], string> = { ok: "успішно", error: "помилка", skipped: "пропущено" };
 
@@ -36,7 +37,7 @@ export function ImportsTab() {
       {runs.isPending && <Skeleton />}
       {runs.data?.length === 0 && <p className={shared.empty}>Імпортів ще не було. Запустіть перший кнопкою вище.</p>}
       {!!runs.data?.length && (
-        <div className={shared.scroll}>
+        <ScrollRegion className={shared.scroll} label="Журнал імпорту">
           <table className={shared.table}>
             <thead>
               <tr>
@@ -68,7 +69,7 @@ export function ImportsTab() {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
     </>
   );

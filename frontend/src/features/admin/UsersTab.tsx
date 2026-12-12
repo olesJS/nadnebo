@@ -6,6 +6,7 @@ import shared from "../clubs/clubs.module.css";
 import { ErrorText, Skeleton } from "../clubs/states";
 import { Pager } from "./Pager";
 import { SearchBox } from "./SearchBox";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 export function UsersTab() {
   const me = useMe();
@@ -29,7 +30,7 @@ export function UsersTab() {
       {users.isPending && <Skeleton />}
       {users.data?.total === 0 && <p className={shared.empty}>Нікого не знайдено. Змініть запит.</p>}
       {!!users.data?.items.length && (
-        <div className={shared.scroll}>
+        <ScrollRegion className={shared.scroll} label="Користувачі">
           <table className={shared.table}>
             <thead>
               <tr>
@@ -83,7 +84,7 @@ export function UsersTab() {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
       {users.data && <Pager page={page} total={users.data.total} pageSize={users.data.page_size} onPage={setPage} />}
     </>

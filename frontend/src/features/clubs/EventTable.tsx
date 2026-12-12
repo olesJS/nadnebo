@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { ClubEvent } from "../../api/clubs";
 import { formatLocalFullDate, formatLocalTime } from "../../lib/time";
 import styles from "./clubs.module.css";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 function mineText(e: ClubEvent): string {
   switch (e.my_registration?.status) {
@@ -20,7 +21,7 @@ const STATUS = { planned: "", finished: "завершена", cancelled: "ска
 
 export function EventTable({ events }: { events: ClubEvent[] }) {
   return (
-    <div className={styles.scroll}>
+    <ScrollRegion className={styles.scroll} label="Події клубу">
       <table className={styles.table}>
         <thead>
           <tr>
@@ -49,6 +50,6 @@ export function EventTable({ events }: { events: ClubEvent[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }

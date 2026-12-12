@@ -6,6 +6,7 @@ import { loginPath } from "../features/auth/redirect";
 import { ClubForm } from "../features/clubs/ClubForm";
 import styles from "../features/clubs/clubs.module.css";
 import { ErrorText, Skeleton } from "../features/clubs/states";
+import { ScrollRegion } from "../components/ScrollRegion/ScrollRegion";
 
 function membershipText(m: Membership | null): string {
   if (!m) return "";
@@ -43,7 +44,7 @@ export function ClubsPage() {
       <ErrorText error={clubs.error} />
       {clubs.data?.length === 0 && <p className={styles.empty}>Клубів ще немає. Створіть перший.</p>}
       {clubs.data && clubs.data.length > 0 && (
-        <div className={styles.scroll}>
+        <ScrollRegion className={styles.scroll} label="Клуби">
           <table className={styles.table}>
             <thead>
               <tr>
@@ -66,7 +67,7 @@ export function ClubsPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
     </>
   );

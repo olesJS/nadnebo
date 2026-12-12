@@ -4,6 +4,7 @@ import { UserMenu } from "../../features/auth/UserMenu";
 import { useActiveLocation } from "../../features/locations/useActiveLocation";
 import { NotificationBell } from "../../features/notifications/NotificationBell";
 import { formatCoordinates } from "../../lib/format";
+import { setTheme, useTheme } from "../../lib/theme";
 import { Clock } from "./Clock";
 import styles from "./AppShell.module.css";
 
@@ -22,10 +23,14 @@ export function AppShell() {
   const { location, ready } = useActiveLocation();
   // Event pages live outside /clubs but belong to that section.
   const onEvent = useMatch("/events/:id") !== null;
+  const theme = useTheme();
   const nav = NAV.filter((item) => !item.adminOnly || isAdmin);
 
   return (
     <>
+      <a href="#main" className={styles.skip}>
+        Перейти до змісту
+      </a>
       <header className={styles.header}>
         <div className={styles.bar}>
           <NavLink to="/" className={styles.logo}>
@@ -46,19 +51,32 @@ export function AppShell() {
             ))}
           </nav>
           <div className={styles.status}>
-            {ready && (
-              <NavLink to="/passes" className={styles.location} title="Змінити локацію">
-                {location.name.toUpperCase()} {formatCoordinates(location.lat, location.lon)}
-              </NavLink>
-            )}
-            <Clock />
-            <NotificationBell />
-            <UserMenu />
+            <div className={styles.where}>
+              {ready && (
+                <NavLink to="/passes" className={styles.location} title="Змінити локацію">
+                  {location.name.toUpperCase()} {formatCoordinates(location.lat, location.lon)}
+                </NavLink>
+              )}
+              <Clock />
+            </div>
+            <div className={styles.tools}>
+              <button
+                type="button"
+                className={styles.theme}
+                aria-pressed={theme === "night"}
+                title="Червоний режим для спостережень"
+                onClick={() => setTheme(theme === "night" ? "graphite" : "night")}
+              >
+                Ніч
+              </button>
+              <NotificationBell />
+              <UserMenu />
+            </div>
           </div>
         </div>
       </header>
 
-      <main className={styles.main}>
+      <main id="main" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
 
