@@ -24,6 +24,11 @@ class Settings(BaseSettings):
 
     scheduler_enabled: bool = True
 
+    # Used by `make seed` only: the administrator account and the demo accounts' password.
+    admin_email: str | None = None
+    admin_password: str | None = None
+    demo_password: str | None = None
+
     # Uploaded photos; a Docker volume in docker-compose.yml.
     media_dir: str = "/data/media"
 
