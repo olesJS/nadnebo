@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { footprintRadiusKm } from "../../lib/footprint";
 import { elementsAgeDays, isStale, stateAt, type TrackedSatellite } from "../../lib/orbit";
 import styles from "./SatelliteCard.module.css";
 
@@ -43,6 +44,7 @@ export function SatelliteCard({ satellite, at, onClose }: Props) {
         <Item label="NORAD" value={String(satellite.noradId)} />
         <Item label="Висота" value={state ? `${whole.format(state.altKm)} км` : "—"} />
         <Item label="Швидкість" value={state ? `${twoDigits.format(state.speedKmS)} км/с` : "—"} />
+        <Item label="Зона видимості" value={state ? `${whole.format(footprintRadiusKm(state.altKm))} км` : "—"} />
         <Item label="Нахил" value={`${twoDigits.format(satellite.inclinationDeg)}°`} />
         <Item label="Період" value={`${oneDigit.format(satellite.periodMin)} хв`} />
         <Item label="Вік даних" value={formatAge(elementsAgeDays(satellite.epoch, at))} />

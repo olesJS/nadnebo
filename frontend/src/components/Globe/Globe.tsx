@@ -13,7 +13,7 @@ type Props = {
   sun?: { lat: number; lon: number } | null;
   /** Observer's location, shown as a marker; the camera starts above it. */
   location?: GlobeLocation | null;
-  /** Satellites drawn at their current positions; the ISS also gets its track. */
+  /** Satellites drawn at their current positions; the selected one (the ISS by default) gets its track and visibility zone. */
   satellites?: TrackedSatellite[];
   selectedId?: number | null;
   /** Clock the satellites are drawn at; a new function means the time has jumped. */
@@ -51,7 +51,7 @@ function setMarkerVisibility(el: HTMLElement, isVisible: boolean) {
 
 /**
  * Realistic Earth (SPEC §3 М1): NASA day/night textures blended at the terminator, atmosphere,
- * location marker, satellites and the ISS track.
+ * location marker, satellites, and the track and visibility zone of the selected one.
  */
 export function Globe({ sun, location, satellites, selectedId = null, getTime = systemTime, onSelect }: Props) {
   const globeRef = useRef<GlobeMethods>(undefined);
