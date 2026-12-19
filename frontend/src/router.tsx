@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 import { AppShell } from "./components/AppShell/AppShell";
 import { NotFound } from "./components/NotFound/NotFound";
 import { RequireAuth } from "./features/auth/RequireAuth";
+import { AccuracyPage } from "./pages/AccuracyPage";
 import { AdminPage } from "./pages/AdminPage";
 import { ClubPage } from "./pages/ClubPage";
 import { ClubsPage } from "./pages/ClubsPage";
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
       { path: "/clubs", element: <ClubsPage /> },
       { path: "/clubs/:id", element: <ClubPage /> },
       { path: "/events/:id", element: <EventPage /> },
+      { path: "/accuracy", element: <AccuracyPage /> },
       { path: "/journal", element: <JournalPage /> },
       {
         path: "/admin",

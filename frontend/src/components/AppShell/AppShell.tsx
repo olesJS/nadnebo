@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useMatch } from "react-router";
+import { Link, NavLink, Outlet, useMatch } from "react-router";
 import { useMe } from "../../api/auth";
 import { UserMenu } from "../../features/auth/UserMenu";
 import { useActiveLocation } from "../../features/locations/useActiveLocation";
@@ -83,7 +83,8 @@ export function AppShell() {
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           Orbital data: CelesTrak · Weather: Open-Meteo.com (CC BY 4.0) · Earth imagery: NASA Earth Observatory · Star data: HYG
-          Database (CC BY-SA 4.0) · Constellations: d3-celestial
+          Database (CC BY-SA 4.0) · Constellations: d3-celestial ·{" "}
+          <Link to="/accuracy">Точність розрахунків</Link>
         </div>
       </footer>
     </>
