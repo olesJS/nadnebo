@@ -2,6 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from app.astro_core.orbit import orbit_type_of_elements
 from app.core.errors import ApiError
 from app.models import (
     OrbitalElements,
@@ -70,10 +71,14 @@ def latest_elements(db: Session, norad_id: int) -> OrbitalElements | None:
     )
 
 
-def current_elements(db: Session, group: str | None) -> list[tuple[int, str, OrbitalElements]]:
+def orbit_type_of(el: OrbitalElements) -> str:
+    return orbit_type_of_elements(el.mean_motion, el.eccentricity, el.inclination)  # F16
+
+
+def current_elements(db: Session, group: str | None) -> list[tuple[Satellite, OrbitalElements]]:
     """The newest element set of every satellite (of the group, if given)."""
     query = (
-        select(Satellite.norad_id, Satellite.name, OrbitalElements)
+        select(Satellite, OrbitalElements)
         .join(OrbitalElements, OrbitalElements.norad_id == Satellite.norad_id)
         .ext(distinct_on(Satellite.norad_id))
         .order_by(Satellite.norad_id, OrbitalElements.epoch.desc())
@@ -86,4 +91,4 @@ def current_elements(db: Session, group: str | None) -> list[tuple[int, str, Orb
                 )
             )
         )
-    return [(n, name, el) for n, name, el in db.execute(query).all()]
+    return [(sat, el) for sat, el in db.execute(query).all()]

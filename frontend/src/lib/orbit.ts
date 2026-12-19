@@ -1,7 +1,7 @@
 // Satellite positions for the globe: SGP4 in the browser (satellite.js), display only.
 // Pass predictions are computed by the backend (astro_core).
 import { eciToGeodetic, gstime, json2satrec, propagate, type SatRec } from "satellite.js";
-import type { CurrentElement } from "../api/catalog";
+import type { CurrentElement, OrbitType } from "../api/catalog";
 import { lookAngles, type Observer } from "./lookAngles";
 
 export const ISS_NORAD_ID = 25544;
@@ -16,6 +16,8 @@ export type TrackedSatellite = {
   epoch: Date;
   inclinationDeg: number;
   periodMin: number;
+  orbitType: OrbitType;
+  isFeatured: boolean;
   satrec: SatRec;
 };
 
@@ -40,6 +42,8 @@ export function trackedSatellites(elements: CurrentElement[]): TrackedSatellite[
       epoch: new Date(item.epoch),
       inclinationDeg: Number(item.omm.INCLINATION),
       periodMin: orbitParameters(Number(item.omm.MEAN_MOTION)).periodMin,
+      orbitType: item.orbit_type,
+      isFeatured: item.is_featured,
       satrec,
     });
   }

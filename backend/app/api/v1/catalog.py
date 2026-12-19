@@ -52,6 +52,7 @@ def get_satellite(norad_id: int, db: DbSession) -> SatelliteDetail:
         **_out(sat, catalog.groups_of(db, [norad_id])[norad_id]).model_dump(),
         std_mag_source=sat.std_mag_source,
         description=sat.description,
+        orbit_type=catalog.orbit_type_of(elements) if elements else None,
         elements=ElementsOut.model_validate(elements, from_attributes=True) if elements else None,
     )
 
@@ -63,7 +64,14 @@ def current_elements(db: DbSession, group: str | None = None) -> CurrentElements
         group=group,
         count=len(rows),
         items=[
-            CurrentElement(norad_id=n, name=name, epoch=el.epoch, omm=el.raw_omm)
-            for n, name, el in rows
+            CurrentElement(
+                norad_id=sat.norad_id,
+                name=sat.name,
+                epoch=el.epoch,
+                omm=el.raw_omm,
+                orbit_type=catalog.orbit_type_of(el),
+                is_featured=sat.is_featured,
+            )
+            for sat, el in rows
         ],
     )

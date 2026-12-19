@@ -62,8 +62,8 @@ def compute_cell(db: Session, cell: str, now: datetime) -> int:
     """Replace the cached passes of ``cell`` with a fresh 7-day search; returns the row count."""
     lat, lon = cell_center(cell)
     rows = [
-        (n, el)
-        for n, _, el in catalog.current_elements(db, None)
+        (sat.norad_id, el)
+        for sat, el in catalog.current_elements(db, None)
         if not is_stale(el.epoch, now)  # F1: elements older than 14 days are not predicted
     ]
     std_mags = {

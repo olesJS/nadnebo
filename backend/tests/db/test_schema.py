@@ -30,7 +30,12 @@ def test_extensions_installed(conn: Connection) -> None:
 
 def test_seed_groups_and_model_settings(conn: Connection) -> None:
     groups = dict(conn.execute(text("SELECT code, celestrak_group FROM satellite_groups")).all())
-    assert groups == {"stations": "stations", "visual": "visual"}
+    assert groups == {
+        "stations": "stations",
+        "visual": "visual",
+        "gnss": "gnss",
+        "science": "science",
+    }
     settings = {k: float(v) for k, v in conn.execute(text("SELECT key, value FROM model_settings"))}
     assert settings == {"k_h": 0.5, "k_m": 0.6, "k_l": 12.0, "t_ref_hours": 6.0}
 
