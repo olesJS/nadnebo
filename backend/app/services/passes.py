@@ -238,6 +238,9 @@ def pass_track(db: Session, pass_id: int) -> tuple[PassPrediction, str, Track]:
     return pred, sat.name, track
 
 
+ZENITH_EL = 85.0  # degrees; above this a pass has no meaningful culmination azimuth
+
+
 def pass_calendar(db: Session, pass_id: int) -> str:
     """The visible part of a cached pass as an .ics file; the place is the cache cell centre."""
     pred, name, track = pass_track(db, pass_id)
@@ -250,14 +253,17 @@ def pass_calendar(db: Session, pass_id: int) -> str:
     culm_idx = int(np.argmin([abs((t - pred.culm_at).total_seconds()) for t in track.times]))
     culm_az = float(np.degrees(track.az[culm_idx])) % 360
     lat, lon = cell_center(pred.grid_cell)
+    # Near the zenith the azimuth is undefined, so it is not shown.
+    if pred.max_el > ZENITH_EL:
+        culm = f"Кульмінація: висота {pred.max_el:.0f}° (у зеніті)"
+    else:
+        culm = f"Кульмінація: азимут {culm_az:.0f}°, висота {pred.max_el:.0f}°"
+    mag = "невідома" if pred.min_magnitude is None else f"{pred.min_magnitude:.1f} mag"
     lines = [
         f"З'явиться: азимут {az_start:.0f}°",
-        f"Кульмінація: азимут {culm_az:.0f}°, висота {pred.max_el:.0f}°",
+        culm,
         f"Зникне: азимут {az_end:.0f}°",
-        f"Макс. висота: {pred.max_el:.0f}°",
-        "Яскравість: "
-        + ("невідома" if pred.min_magnitude is None else f"{pred.min_magnitude:.1f} mag"),
-        "Час у файлі — UTC, календар покаже його в локальному часі.",
+        f"Яскравість: {mag}",
     ]
     return ical.build_event(
         uid=f"pass-{pred.id}@nadnebo",

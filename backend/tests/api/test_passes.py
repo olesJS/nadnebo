@@ -279,6 +279,8 @@ def test_pass_ics(api: TestClient, sky: None) -> None:
     assert f"DTSTART:{stamp(iss['vis_start_at'])}\r\n" in body
     assert f"DTEND:{stamp(iss['vis_end_at'])}\r\n" in body
     assert "SUMMARY:Проліт ISS (ZARYA)\r\n" in body and "UID:pass-" in body
+    assert "Макс. висота" not in body and "UTC" not in body
+    assert "Кульмінація: " in body
     assert "LOCATION:49.8\\, 24.0\r\n" in body
 
     missing = api.get("/api/v1/passes/999999999.ics")
