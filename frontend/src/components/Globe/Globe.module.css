@@ -34,3 +34,14 @@
   font-size: var(--fs-12);
   color: var(--ink);
 }
+
+.satLabel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: var(--fs-12);
+  color: var(--ink);
+}

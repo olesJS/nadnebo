@@ -51,6 +51,7 @@ class CurrentElement(BaseModel):
     omm: dict[str, Any]
     orbit_type: Literal["LEO", "MEO", "GEO", "HEO"]
     is_featured: bool
+    groups: list[str]
 
 
 class CurrentElements(BaseModel):

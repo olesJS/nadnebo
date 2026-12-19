@@ -5,7 +5,15 @@ import { SkyDome } from "../components/SkyDome/SkyDome";
 import { LocationBar } from "../features/locations/LocationBar";
 import { useActiveLocation } from "../features/locations/useActiveLocation";
 import { PassTable } from "../features/passes/PassTable";
-import { matchesMagnitude } from "../lib/passFilter";
+import {
+  matchesElevation,
+  matchesMagnitude,
+  matchesWindow,
+  MIN_ELEVATIONS,
+  parseMinElevation,
+  parseWindow,
+  type PassWindow,
+} from "../lib/passFilter";
 import { formatUtcStamp } from "../lib/time";
 import styles from "./PassesPage.module.css";
 
@@ -17,6 +25,11 @@ const MAG_LIMITS = [
   { value: "0", label: "яскравіше за 0 mag" },
 ];
 const NAKED_EYE = "4.5"; // fainter objects are hard to see without optics
+const WINDOWS: { value: PassWindow; label: string }[] = [
+  { value: "today", label: "сьогодні" },
+  { value: "3d", label: "3 доби" },
+  { value: "7d", label: "7 діб" },
+];
 
 // `?at=2026-12-15T20:00:00Z` shows the sky alone for a fixed UTC moment (used to check F12).
 function parseAt(value: string | null): Date | null {
@@ -26,23 +39,41 @@ function parseAt(value: string | null): Date | null {
 }
 
 export function PassesPage() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const fixedAt = useMemo(() => parseAt(params.get("at")), [params]);
   const active = useActiveLocation();
   const { location } = active;
   const passes = usePasses(active.ready ? location : null);
 
-  const [limit, setLimit] = useState(NAKED_EYE);
+  // The filters live in the URL: `?mag=&minEl=&days=`; the defaults keep it clean.
+  const limit = params.get("mag") ?? NAKED_EYE;
+  const minEl = parseMinElevation(params.get("minEl"));
+  const window = parseWindow(params.get("days"));
+  const setFilter = (key: string, value: string, fallback: string) =>
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p);
+        if (value === fallback) next.delete(key);
+        else next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
+  const setLimit = (value: string) => setFilter("mag", value, NAKED_EYE);
   const maxMag = limit === "all" ? null : Number(limit);
   const all = passes.data?.items;
   // Ordered by the time shown in the table: the appearance, not the horizon rise the API sorts by.
-  const shown = useMemo(
-    () =>
-      all
-        ?.filter((p) => matchesMagnitude(p.min_magnitude, maxMag))
-        .sort((a, b) => Date.parse(a.vis_start_at) - Date.parse(b.vis_start_at)),
-    [all, maxMag],
-  );
+  const shown = useMemo(() => {
+    const now = new Date();
+    return all
+      ?.filter(
+        (p) =>
+          matchesMagnitude(p.min_magnitude, maxMag) &&
+          matchesElevation(p.max_el, minEl) &&
+          matchesWindow(new Date(p.vis_start_at), window, now),
+      )
+      .sort((a, b) => Date.parse(a.vis_start_at) - Date.parse(b.vis_start_at));
+  }, [all, maxMag, minEl, window]);
 
   // The first pass until a row is picked; also when the picked one is filtered out or gone.
   const [pickedId, setPickedId] = useState<number>();
@@ -62,12 +93,32 @@ export function PassesPage() {
         <section className={styles.list} aria-labelledby="passes-title">
           <div className={styles.head}>
             <h1 id="passes-title" className={styles.title}>
-              Видимі прольоти · 7 днів
+              Видимі прольоти
             </h1>
             <label className={styles.filter}>
               Показувати:
               <select value={limit} onChange={(e) => setLimit(e.target.value)}>
                 {MAG_LIMITS.map((x) => (
+                  <option key={x.value} value={x.value}>
+                    {x.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.filter}>
+              Кульмінація від:
+              <select value={minEl} onChange={(e) => setFilter("minEl", e.target.value, "0")}>
+                {MIN_ELEVATIONS.map((v) => (
+                  <option key={v} value={v}>
+                    {v === 0 ? "будь-яка" : `${v}°`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.filter}>
+              Вікно:
+              <select value={window} onChange={(e) => setFilter("days", e.target.value, "7d")}>
+                {WINDOWS.map((x) => (
                   <option key={x.value} value={x.value}>
                     {x.label}
                   </option>
@@ -97,9 +148,9 @@ export function PassesPage() {
           )}
           {all && all.length > 0 && shown?.length === 0 && (
             <p className={styles.empty}>
-              Таких яскравих прольотів немає.{" "}
-              <button type="button" className={styles.reset} onClick={() => setLimit("all")}>
-                Показати всі
+              За цими фільтрами прольотів немає.{" "}
+              <button type="button" className={styles.reset} onClick={() => setParams({}, { replace: true })}>
+                Скинути фільтри
               </button>
             </p>
           )}

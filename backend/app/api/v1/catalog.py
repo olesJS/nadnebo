@@ -60,6 +60,7 @@ def get_satellite(norad_id: int, db: DbSession) -> SatelliteDetail:
 @router.get("/elements/current")
 def current_elements(db: DbSession, group: str | None = None) -> CurrentElements:
     rows = catalog.current_elements(db, group)
+    groups = catalog.groups_of(db, [sat.norad_id for sat, _ in rows])
     return CurrentElements(
         group=group,
         count=len(rows),
@@ -71,6 +72,7 @@ def current_elements(db: DbSession, group: str | None = None) -> CurrentElements
                 omm=el.raw_omm,
                 orbit_type=catalog.orbit_type_of(el),
                 is_featured=sat.is_featured,
+                groups=groups[sat.norad_id],
             )
             for sat, el in rows
         ],

@@ -101,6 +101,7 @@ def test_current_elements_latest_per_group(api: TestClient, catalog_data: None) 
     assert iss["epoch"].startswith("2026-12-09T10:00:00")
     assert iss["omm"]["NORAD_CAT_ID"] == 25544
     assert iss["orbit_type"] == "LEO" and iss["is_featured"] is False
+    assert "stations" in iss["groups"]
     # HST has no elements, so only two satellites exist across all groups
     assert api.get("/api/v1/elements/current").json()["count"] == 2
     assert api.get("/api/v1/elements/current?group=nope").status_code == 404

@@ -18,6 +18,7 @@ export type TrackedSatellite = {
   periodMin: number;
   orbitType: OrbitType;
   isFeatured: boolean;
+  groups: string[];
   satrec: SatRec;
 };
 
@@ -44,6 +45,7 @@ export function trackedSatellites(elements: CurrentElement[]): TrackedSatellite[
       periodMin: orbitParameters(Number(item.omm.MEAN_MOTION)).periodMin,
       orbitType: item.orbit_type,
       isFeatured: item.is_featured,
+      groups: item.groups,
       satrec,
     });
   }

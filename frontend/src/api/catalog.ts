@@ -12,6 +12,7 @@ export type CurrentElement = {
   omm: OMMJsonObject;
   orbit_type: OrbitType;
   is_featured: boolean;
+  groups: string[];
 };
 
 type CurrentElements = { group: string | null; count: number; items: CurrentElement[] };

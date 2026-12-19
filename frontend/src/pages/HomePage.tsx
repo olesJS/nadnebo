@@ -1,9 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { useCurrentElements } from "../api/catalog";
 import { useSubsolarPoint } from "../api/sky";
 import { Globe } from "../components/Globe/Globe";
 import { SatelliteCard } from "../components/SatelliteCard/SatelliteCard";
+import { applyGlobeFilter, parseGlobeFilter, writeGlobeFilter, type GlobeFilter } from "../lib/globeFilter";
 import { AboveHorizon } from "../features/home/AboveHorizon";
+import { GlobeFilters } from "../features/home/GlobeFilters";
 import { NextPass } from "../features/home/NextPass";
 import { TimeControls } from "../features/home/TimeControls";
 import { useSimClock } from "../features/home/useSimClock";
@@ -24,8 +27,18 @@ export function HomePage() {
     () => satellites.reduce<Date | null>((max, s) => (max && max > s.epoch ? max : s.epoch), null),
     [satellites],
   );
+  const [params, setParams] = useSearchParams();
+  const filter = useMemo(() => parseGlobeFilter(params), [params]);
+  const changeFilter = useCallback(
+    (next: GlobeFilter) => setParams((p) => writeGlobeFilter(p, next), { replace: true }),
+    [setParams],
+  );
+  const shown = useMemo(() => applyGlobeFilter(satellites, filter), [satellites, filter]);
+  const groups = useMemo(() => [...new Set(satellites.flatMap((s) => s.groups))].sort(), [satellites]);
+
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const selected = satellites.find((s) => s.noradId === selectedId);
+  // A satellite the filter hides cannot stay selected.
+  const selected = shown.find((s) => s.noradId === selectedId);
   const closeCard = useCallback(() => setSelectedId(null), []);
 
   // The night index block (SPEC §3 М1) joins the side column with `/night-scores` (module 6).
@@ -47,8 +60,8 @@ export function HomePage() {
           <Globe
             sun={sun.data}
             location={ready ? location : null}
-            satellites={satellites}
-            selectedId={selectedId}
+            satellites={shown}
+            selectedId={selected?.noradId ?? null}
             getTime={clock.getTime}
             onSelect={setSelectedId}
           />
@@ -57,6 +70,9 @@ export function HomePage() {
           )}
         </div>
         <TimeControls clock={clock} />
+        {satellites.length > 0 && (
+          <GlobeFilters filter={filter} groups={groups} shown={shown.length} total={satellites.length} onChange={changeFilter} />
+        )}
         <p className={styles.note} role="status">
           {elements.isPending && "Завантаження орбітальних даних…"}
           {elements.isSuccess && satellites.length === 0 && "Орбітальних даних ще немає: запустіть імпорт CelesTrak."}

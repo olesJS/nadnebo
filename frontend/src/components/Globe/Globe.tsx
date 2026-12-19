@@ -135,6 +135,37 @@ export function Globe({ sun, location, satellites, selectedId = null, getTime = 
     layerRef.current?.update(getTime(), selectedId);
   }, [selectedId, getTime]);
 
+  // Permanent labels of featured satellites: DOM nodes moved on every tick and camera move.
+  const labelRefs = useRef(new Map<number, HTMLSpanElement>());
+  const featured = useMemo(() => (satellites ?? []).filter((s) => s.isFeatured), [satellites]);
+  const placeLabels = useCallback(() => {
+    const layer = layerRef.current;
+    const globe = globeRef.current;
+    if (!layer || !globe || !size) return;
+    const spots = layer.project(
+      featured.map((s) => s.noradId),
+      globe.camera(),
+      size.width,
+      size.height,
+    );
+    labelRefs.current.forEach((el, id) => {
+      const spot = spots.get(id);
+      el.style.visibility = spot ? "visible" : "hidden";
+      if (spot) el.style.transform = `translate(${Math.round(spot.x + 8)}px, ${Math.round(spot.y - 8)}px)`;
+    });
+  }, [featured, size]);
+  useEffect(() => {
+    if (!ready || featured.length === 0) return;
+    const controls = globeRef.current?.controls();
+    controls?.addEventListener("change", placeLabels);
+    const timer = window.setInterval(placeLabels, TICK_MS);
+    placeLabels();
+    return () => {
+      controls?.removeEventListener("change", placeLabels);
+      window.clearInterval(timer);
+    };
+  }, [ready, featured, placeLabels]);
+
   const pointerDown = useRef<{ x: number; y: number } | null>(null);
 
   /** Pointer position over the canvas, in CSS pixels. */
@@ -193,6 +224,18 @@ export function Globe({ sun, location, satellites, selectedId = null, getTime = 
           onGlobeReady={onGlobeReady}
         />
       )}
+      {featured.map((s) => (
+        <span
+          key={s.noradId}
+          ref={(el) => {
+            if (el) labelRefs.current.set(s.noradId, el);
+            else labelRefs.current.delete(s.noradId);
+          }}
+          className={styles.satLabel}
+        >
+          {s.name}
+        </span>
+      ))}
     </div>
   );
 }
