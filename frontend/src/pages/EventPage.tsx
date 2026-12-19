@@ -10,6 +10,8 @@ import { NightConditions } from "../features/clubs/NightConditions";
 import { Participants } from "../features/clubs/Participants";
 import { RegistrationPanel } from "../features/clubs/RegistrationPanel";
 import { ErrorText, Skeleton } from "../features/clubs/states";
+import { NotFound } from "../components/NotFound/NotFound";
+import { isNotFound, parseId } from "../lib/notFound";
 import { formatCoordinates } from "../lib/format";
 import { formatLocalFullDate, formatLocalTime, localZoneAbbr } from "../lib/time";
 
@@ -100,7 +102,9 @@ function EventView({ event }: { event: ClubEvent }) {
 }
 
 export function EventPage() {
-  const event = useEvent(Number(useParams().id));
+  const id = parseId(useParams().id);
+  const event = useEvent(id);
+  if (id === undefined || isNotFound(event.error)) return <NotFound kind="event" />;
   if (event.data) return <EventView key={event.data.id} event={event.data} />;
   return event.isError ? <ErrorText error={event.error} /> : <Skeleton />;
 }

@@ -32,7 +32,9 @@ def test_geodetic_to_ecef_matches_skyfield():
     ours = geodetic_to_ecef(np.radians(lat), np.radians(lon), h_km)
     ref = wgs84.latlon(lat, lon, elevation_m=h_km * 1000).itrs_xyz.km.T
     assert ours.shape == (N_SAMPLES, 3)
-    assert np.max(np.linalg.norm(ours - ref, axis=-1)) < 1e-6  # 1 mm
+    err_km = np.max(np.linalg.norm(ours - ref, axis=-1))
+    print(f"\nF5 vs Skyfield, {N_SAMPLES} cases: max {err_km * 1e6:.1e} mm")
+    assert err_km < 1e-6  # 1 mm
 
 
 def test_geodetic_to_ecef_poles_and_equator():
@@ -100,6 +102,10 @@ def test_az_el_match_skyfield(ts, omm_records):
         if abs(ref_alt.degrees) < 85:  # azimuth is ill-defined near zenith and nadir
             d_az.append(abs((np.degrees(az) - ref_az.degrees + 180) % 360 - 180))
 
+    print(
+        f"\nF6 vs Skyfield, {len(d_el)} cases: max dEl {max(d_el):.1e}°, "
+        f"max dAz {max(d_az):.1e}°, max dRange {max(d_rng) * 1e6:.1f} mm"
+    )
     assert max(d_el) < TOLERANCE_DEG
     assert max(d_az) < TOLERANCE_DEG
     assert max(d_rng) < 1.0

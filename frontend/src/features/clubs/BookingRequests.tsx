@@ -2,6 +2,7 @@ import { useBookingStatus, useGear, useOpenBookings, type BookingStatus } from "
 import { formatPeriod } from "../../lib/bookings";
 import styles from "./clubs.module.css";
 import { ErrorText, Skeleton } from "./states";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 /** What the organizer can do with an open booking: [new status, button text]. */
 const MOVES: Record<"requested" | "confirmed", [BookingStatus, string][]> = {
@@ -27,7 +28,7 @@ export function BookingRequests({ clubId }: { clubId: number }) {
       <ErrorText error={bookings.error ?? change.error} />
       {bookings.data?.length === 0 && <p className={styles.empty}>Заявок і виданого обладнання немає.</p>}
       {bookings.data && bookings.data.length > 0 && (
-        <div className={styles.scroll}>
+        <ScrollRegion className={styles.scroll} label="Заявки на обладнання">
           <table className={styles.table}>
             <thead>
               <tr>
@@ -72,7 +73,7 @@ export function BookingRequests({ clubId }: { clubId: number }) {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
     </section>
   );

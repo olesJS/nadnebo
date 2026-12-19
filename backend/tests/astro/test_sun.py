@@ -58,7 +58,9 @@ def test_sun_geocentric_matches_skyfield(ts, eph):
         ],
         axis=-1,
     )
-    assert np.max(separation_deg(ours, ref)) < TOLERANCE_DEG
+    sep = separation_deg(ours, ref)
+    print(f"\nF7 geocentric vs DE421, {sep.size} cases: max {sep.max():.5f}°")
+    assert np.max(sep) < TOLERANCE_DEG
     assert np.max(np.abs(np.linalg.norm(ours, axis=-1) - dist.km) / dist.km) < 1e-4
 
 
@@ -81,4 +83,5 @@ def test_sun_altaz_matches_skyfield(ts, eph):
         ref_az[i], ref_el[i] = azimuth.radians, alt.radians
 
     sep = separation_deg(altaz_to_vec(az, el), altaz_to_vec(ref_az, ref_el))
+    print(f"\nF7 Az/El vs DE421, {sep.size} cases: max {sep.max():.5f}°")
     assert np.max(sep) < TOLERANCE_DEG

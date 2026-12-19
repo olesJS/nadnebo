@@ -2,6 +2,7 @@ import { useMarkAttendance, useRegistrations, type ClubEvent, type Registration 
 import { formatLocalDate } from "../../lib/time";
 import styles from "./clubs.module.css";
 import { ErrorText, Skeleton } from "./states";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 const STATUS = { registered: "записаний", attended: "прийшов", no_show: "не прийшов" } as const;
 const MARKS = [
@@ -30,7 +31,7 @@ export function Participants({ event }: { event: ClubEvent }) {
   const ordered = [...rows.filter((r) => r.status !== "waitlisted"), ...queue];
 
   return (
-    <div className={styles.scroll}>
+    <ScrollRegion className={styles.scroll} label="Учасники події">
       <table className={styles.table}>
         <thead>
           <tr>
@@ -72,6 +73,6 @@ export function Participants({ event }: { event: ClubEvent }) {
         </tbody>
       </table>
       <ErrorText error={mark.error} />
-    </div>
+    </ScrollRegion>
   );
 }

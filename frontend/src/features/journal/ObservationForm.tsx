@@ -13,6 +13,8 @@ import { useLocations } from "../../api/locations";
 import { FileInput } from "../../components/FileInput/FileInput";
 import { MAX_PHOTOS, observedAt, PHOTO_TYPES, photoProblem } from "../../lib/journal";
 import { toKyivInput } from "../../lib/time";
+import { NotFound } from "../../components/NotFound/NotFound";
+import { isNotFound } from "../../lib/notFound";
 import { Field } from "../auth/Field";
 import shared from "../clubs/clubs.module.css";
 import { ErrorText } from "../clubs/states";
@@ -228,7 +230,7 @@ export function ObservationForm({ record, onDone }: Props) {
         </button>
       </div>
       <div className={shared.wide}>
-        <ErrorText error={save.error} />
+        {isNotFound(save.error) ? <NotFound kind="observation" compact /> : <ErrorText error={save.error} />}
         <ErrorText error={upload.error} />
         {upload.error && <p className={shared.hint}>Запис збережено, але не всі фото додано.</p>}
         <ErrorText error={removePhoto.error} />

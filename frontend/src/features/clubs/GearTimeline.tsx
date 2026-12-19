@@ -16,6 +16,7 @@ import { formatLocalTime } from "../../lib/time";
 import styles from "./clubs.module.css";
 import gearStyles from "./gear.module.css";
 import { ErrorText, Skeleton } from "./states";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 /** The booking the database found in the way, if the request failed with an overlap. */
 function serverConflict(error: Error | null): Booking | undefined {
@@ -92,7 +93,7 @@ export function GearTimeline({ gear, slots }: { gear: Gear[]; slots: Interval[] 
 
   return (
     <>
-      <div className={gearStyles.scroll}>
+      <ScrollRegion className={gearStyles.scroll} label="Таймлайн бронювань обладнання">
         <div className={gearStyles.grid} style={{ "--slots": slots.length } as CSSProperties}>
           {/* Every cell is placed explicitly, so that booking blocks can lie over the slots. */}
           <div className={gearStyles.corner} style={{ gridRow: 1, gridColumn: 1 }} />
@@ -146,7 +147,7 @@ export function GearTimeline({ gear, slots }: { gear: Gear[]; slots: Interval[] 
             );
           })}
         </div>
-      </div>
+      </ScrollRegion>
 
       <div className={`${styles.row} ${gearStyles.actions}`}>
         <button
@@ -163,44 +164,46 @@ export function GearTimeline({ gear, slots }: { gear: Gear[]; slots: Interval[] 
       <ErrorText error={bookings.error ?? cancel.error} />
 
       {mine.length > 0 && (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Ваші бронювання</th>
-              <th>Час</th>
-              <th>Статус</th>
-              <th className={styles.action}>Дія</th>
-            </tr>
-          </thead>
-          <tbody>
-            {mine.map((b) => {
-              const name = gear.find((g) => g.id === b.gear_id)?.name;
-              const period = formatPeriod(b.starts_at, b.ends_at);
-              return (
-                <tr key={b.id}>
-                  <td>{name}</td>
-                  <td className="mono">{period}</td>
-                  <td>{b.status === "confirmed" ? "підтверджено" : "очікує підтвердження"}</td>
-                  <td className={styles.action}>
-                    <button
-                      type="button"
-                      className={styles.button}
-                      aria-label={`Скасувати бронювання: ${name}, ${period}`}
-                      disabled={cancel.isPending}
-                      onClick={() => {
-                        book.reset();
-                        setDone(false);
-                        cancel.mutate({ id: b.id, status: "cancelled" });
-                      }}
-                    >
-                      Скасувати
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+<ScrollRegion className={styles.scroll} label="Ваші бронювання">
+  <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Ваші бронювання</th>
+                <th>Час</th>
+                <th>Статус</th>
+                <th className={styles.action}>Дія</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mine.map((b) => {
+                const name = gear.find((g) => g.id === b.gear_id)?.name;
+                const period = formatPeriod(b.starts_at, b.ends_at);
+                return (
+                  <tr key={b.id}>
+                    <td>{name}</td>
+                    <td className="mono">{period}</td>
+                    <td>{b.status === "confirmed" ? "підтверджено" : "очікує підтвердження"}</td>
+                    <td className={styles.action}>
+                      <button
+                        type="button"
+                        className={styles.button}
+                        aria-label={`Скасувати бронювання: ${name}, ${period}`}
+                        disabled={cancel.isPending}
+                        onClick={() => {
+                          book.reset();
+                          setDone(false);
+                          cancel.mutate({ id: b.id, status: "cancelled" });
+                        }}
+                      >
+                        Скасувати
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+</ScrollRegion>
       )}
     </>
   );

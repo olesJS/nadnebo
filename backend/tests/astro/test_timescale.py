@@ -53,6 +53,7 @@ def test_gmst_matches_skyfield_and_is_vectorized():
     ours = gmst82(pairs[:, 0], pairs[:, 1])
     ref, _ = theta_GMST1982(pairs[:, 0], pairs[:, 1])
     diff = np.angle(np.exp(1j * (ours - ref)))
+    print(f"\nF3 GMST vs sgp4/Skyfield, 1000 cases: max {np.max(np.abs(diff)):.2e} rad")
     assert ours.shape == (1000,)
     assert np.all((ours >= 0) & (ours < 2 * np.pi))
     assert np.max(np.abs(diff)) < 1e-9

@@ -5,6 +5,7 @@ import { nightShortDate, nightWeekday } from "../../lib/night";
 import { formatLocalTime, toKyivInput } from "../../lib/time";
 import styles from "./clubs.module.css";
 import { ErrorText, Skeleton } from "./states";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 type Props = {
   clubId: number;
@@ -35,42 +36,44 @@ export function BestNights({ clubId, form, onPick }: Props) {
       <ErrorText error={nights.error} />
       {nights.data?.length === 0 && <p className={styles.empty}>Для цих ночей ще немає прогнозу. Спробуйте пізніше.</p>}
       {nights.data && nights.data.length > 0 && (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Ніч</th>
-              <th>Години</th>
-              <th className={styles.num}>Індекс ночі</th>
-              <th className={styles.num}>Яскраві прольоти</th>
-              <th className={styles.num}>Бал</th>
-              <th className={styles.action} />
-            </tr>
-          </thead>
-          <tbody>
-            {nights.data.map((night) => {
-              const start = new Date(night.starts_at);
-              const chosen = form.startsAt === toKyivInput(start);
-              return (
-                <tr key={night.date}>
-                  <td className="mono">
-                    {nightWeekday(night.date)} {nightShortDate(night.date)}
-                  </td>
-                  <td className="mono">
-                    {formatLocalTime(start)}–{formatLocalTime(new Date(night.ends_at))}
-                  </td>
-                  <td className={styles.num}>{Math.round(night.q)}</td>
-                  <td className={styles.num}>{night.bright_passes}</td>
-                  <td className={styles.num}>{Math.round(night.score)}</td>
-                  <td className={styles.action}>
-                    <button type="button" className={styles.button} aria-pressed={chosen} onClick={() => onPick(night)}>
-                      {chosen ? "Обрано" : "Обрати"}
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+<ScrollRegion className={styles.scroll} label="Найкращі ночі">
+  <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Ніч</th>
+                <th>Години</th>
+                <th className={styles.num}>Індекс ночі</th>
+                <th className={styles.num}>Яскраві прольоти</th>
+                <th className={styles.num}>Бал</th>
+                <th className={styles.action} />
+              </tr>
+            </thead>
+            <tbody>
+              {nights.data.map((night) => {
+                const start = new Date(night.starts_at);
+                const chosen = form.startsAt === toKyivInput(start);
+                return (
+                  <tr key={night.date}>
+                    <td className="mono">
+                      {nightWeekday(night.date)} {nightShortDate(night.date)}
+                    </td>
+                    <td className="mono">
+                      {formatLocalTime(start)}–{formatLocalTime(new Date(night.ends_at))}
+                    </td>
+                    <td className={styles.num}>{Math.round(night.q)}</td>
+                    <td className={styles.num}>{night.bright_passes}</td>
+                    <td className={styles.num}>{Math.round(night.score)}</td>
+                    <td className={styles.action}>
+                      <button type="button" className={styles.button} aria-pressed={chosen} onClick={() => onPick(night)}>
+                        {chosen ? "Обрано" : "Обрати"}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+</ScrollRegion>
       )}
     </div>
   );

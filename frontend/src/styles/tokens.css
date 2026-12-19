@@ -54,14 +54,20 @@
   --control-h-main: 44px;
 }
 
-/* Night (red) mode, switched in T34 */
+@media (max-width: 720px) {
+  :root {
+    --gutter: 16px;
+  }
+}
+
+/* Night (red) mode. --muted/--ink are brighter than the first sketch in DESIGN.md to keep text >= 4.5:1. */
 [data-theme="night"] {
   --bg: #0a0000;
   --surface: #120201;
   --surface-selected: #1a0402;
-  --ink: #e0412e;
-  --ink-2: #e0412e;
-  --muted: #a0331f;
+  --ink: #ff6a4d;
+  --ink-2: #e9533a;
+  --muted: #d64a33;
   --line: #4a140c;
   --line-soft: #2a0a06;
   --accent: #ff5a3c;

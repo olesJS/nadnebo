@@ -70,7 +70,8 @@ export function useViewerQuery<T>(key: readonly unknown[], path: string, enabled
 export const useClubs = () => useViewerQuery<Club[]>(["clubs"], "/clubs");
 export const useClub = (id: number | undefined) => useViewerQuery<Club>(["club", id], `/clubs/${id}`, id !== undefined);
 export const useClubEvents = (id: number) => useViewerQuery<ClubEvent[]>(["events", id], `/clubs/${id}/events`);
-export const useEvent = (id: number) => useViewerQuery<ClubEvent>(["event", id], `/events/${id}`);
+export const useEvent = (id: number | undefined) =>
+  useViewerQuery<ClubEvent>(["event", id], `/events/${id}`, id !== undefined);
 export const useJoinRequests = (clubId: number, enabled: boolean) =>
   useViewerQuery<Member[]>(["requests", clubId], `/clubs/${clubId}/members?status=pending`, enabled);
 export const useRegistrations = (eventId: number, enabled: boolean) =>

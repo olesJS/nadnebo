@@ -1,6 +1,7 @@
 import type { NightHour } from "../../api/night";
 import { formatLocalTime } from "../../lib/time";
 import styles from "./CloudStrips.module.css";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 const LABEL_W = 96;
 const CELL_W = 40;
@@ -28,7 +29,7 @@ export function CloudStrips({ hours, highWeight }: { hours: NightHour[]; highWei
         Хмарність у темний час, % неба. Година — київська. Ефективна — найбільше з низьких, середніх і{" "}
         {highWeight.toLocaleString("uk-UA")} × високих.
       </figcaption>
-      <div className={styles.scroll}>
+      <ScrollRegion className={styles.scroll} label="Хмарність по годинах">
         <svg width={width} height={height} role="img" aria-label="Погодинна хмарність темного часу">
           {hours.map((h, i) => (
             <text key={h.at} className={styles.axis} x={LABEL_W + i * CELL_W + CELL_W / 2} y={12}>
@@ -70,7 +71,7 @@ export function CloudStrips({ hours, highWeight }: { hours: NightHour[]; highWei
             );
           })}
         </svg>
-      </div>
+      </ScrollRegion>
     </figure>
   );
 }

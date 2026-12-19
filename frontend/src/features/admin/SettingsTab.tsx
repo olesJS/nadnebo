@@ -4,6 +4,7 @@ import { formatLocalFullDate, formatLocalTime } from "../../lib/time";
 import shared from "../clubs/clubs.module.css";
 import { ErrorText, Skeleton } from "../clubs/states";
 import styles from "./admin.module.css";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 function Row({ setting, update }: { setting: ModelSetting; update: ReturnType<typeof useUpdateSetting> }) {
   const [text, setText] = useState(String(setting.value));
@@ -52,7 +53,7 @@ export function SettingsTab() {
       <ErrorText error={update.error} />
       {settings.isPending && <Skeleton />}
       {!!settings.data?.length && (
-        <div className={shared.scroll}>
+        <ScrollRegion className={shared.scroll} label="Параметри моделі">
           <table className={shared.table}>
             <thead>
               <tr>
@@ -69,7 +70,7 @@ export function SettingsTab() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
     </>
   );

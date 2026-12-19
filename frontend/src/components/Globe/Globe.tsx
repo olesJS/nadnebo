@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import ReactGlobe, { type GlobeMethods } from "react-globe.gl";
 import type { TrackedSatellite } from "../../lib/orbit";
+import { useTheme } from "../../lib/theme";
 import styles from "./Globe.module.css";
-import { createDayNightMaterial, disposeDayNightMaterial, setSunDirection } from "./dayNightMaterial";
+import { createDayNightMaterial, disposeDayNightMaterial, setRedMode, setSunDirection } from "./dayNightMaterial";
 import { createSatelliteLayer, type SatelliteLayer } from "./satelliteLayer";
 
 export type GlobeLocation = { name: string; lat: number; lon: number };
@@ -61,7 +62,11 @@ export function Globe({ sun, location, satellites, selectedId = null, getTime = 
   const material = useMemo(() => createDayNightMaterial(), []);
   useEffect(() => () => disposeDayNightMaterial(material), [material]);
 
-  const atmosphereColor = useMemo(() => cssVar("--globe-atmosphere"), []);
+  const theme = useTheme();
+  // The tokens change with the theme; the canvas colours are read again then.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const atmosphereColor = useMemo(() => cssVar("--globe-atmosphere"), [theme]);
+  useEffect(() => setRedMode(material, theme === "night"), [material, theme]);
 
   // Canvas follows the container size.
   useEffect(() => {
@@ -110,7 +115,7 @@ export function Globe({ sun, location, satellites, selectedId = null, getTime = 
       scene: globe.scene(),
       globeRadius: globe.getGlobeRadius(),
       getCoords: (lat, lng, altitude) => globe.getCoords(lat, lng, altitude),
-      colors: { point: cssVar("--ink"), accent: cssVar("--accent") },
+      colors: { point: cssVar("--ink"), accent: cssVar("--accent") }, // re-created on theme change
       satellites,
     });
     layerRef.current = layer;
@@ -122,7 +127,7 @@ export function Globe({ sun, location, satellites, selectedId = null, getTime = 
       layer.dispose();
       layerRef.current = null;
     };
-  }, [ready, satellites]);
+  }, [ready, satellites, theme]);
 
   useEffect(() => {
     selectedRef.current = selectedId;

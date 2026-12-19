@@ -4,6 +4,7 @@ import shared from "../clubs/clubs.module.css";
 import { ConfirmDelete } from "../clubs/ConfirmDelete";
 import { ErrorText, Skeleton } from "../clubs/states";
 import styles from "./admin.module.css";
+import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
 type RowProps = {
   group: Group;
@@ -132,7 +133,7 @@ export function GroupsTab() {
       {groups.isPending && <Skeleton />}
       {groups.data?.length === 0 && <p className={shared.empty}>Груп немає. Додайте першу нижче.</p>}
       {!!groups.data?.length && (
-        <div className={shared.scroll}>
+        <ScrollRegion className={shared.scroll} label="Групи CelesTrak">
           <table className={shared.table}>
             <thead>
               <tr>
@@ -150,7 +151,7 @@ export function GroupsTab() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
       <NewGroupForm />
     </>
