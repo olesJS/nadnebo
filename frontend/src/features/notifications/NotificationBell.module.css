@@ -109,3 +109,9 @@
 .skeleton span:last-child {
   width: 60%;
 }
+
+.readAll {
+  border-top: 1px solid var(--line);
+  color: var(--accent);
+  font-size: var(--fs-13);
+}

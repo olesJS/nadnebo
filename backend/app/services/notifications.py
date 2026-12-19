@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
@@ -28,3 +28,14 @@ def mark_read(db: Session, user: User, notification_id: int) -> Notification:
         notification.read_at = datetime.now(UTC)
         db.commit()
     return notification
+
+
+def mark_all_read(db: Session, user: User) -> int:
+    """Marks every unread notification of the user as read; returns how many changed."""
+    result = db.execute(
+        update(Notification)
+        .where(Notification.user_id == user.id, Notification.read_at.is_(None))
+        .values(read_at=datetime.now(UTC))
+    )
+    db.commit()
+    return result.rowcount
