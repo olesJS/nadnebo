@@ -11,6 +11,8 @@ type Props = {
   location?: Location;
   /** Coordinates offered for a new location. */
   initial: { lat: number; lon: number };
+  /** Name offered for a new location. */
+  defaultName?: string;
   onSaved: (id: number) => void;
   onCancel: () => void;
 };
@@ -27,12 +29,12 @@ const BORTLE = [
   "9 — центр міста",
 ];
 
-export function LocationForm({ location, initial, onSaved, onCancel }: Props) {
+export function LocationForm({ location, initial, defaultName, onSaved, onCancel }: Props) {
   const save = useSaveLocation();
   const { register, handleSubmit, formState } = useForm<z.input<typeof locationSchema>, unknown, z.output<typeof locationSchema>>({
     resolver: zodResolver(locationSchema),
     defaultValues: {
-      name: location?.name ?? "",
+      name: location?.name ?? defaultName ?? "",
       lat: String(location?.lat ?? initial.lat),
       lon: String(location?.lon ?? initial.lon),
       elevation_m: String(location?.elevation_m ?? 0),
