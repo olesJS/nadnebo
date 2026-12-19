@@ -10,7 +10,7 @@
 ## 1. Обсяг
 
 ### 1.1. Що входить (Lite)
-- 3D-глобус ~200 супутників (групи CelesTrak `stations` + `visual`), реалістична Земля (текстури NASA, межа дня/ночі), повзунок часу ±12 год.
+- 3D-глобус ~400 супутників (групи CelesTrak `stations`, `visual`, `gnss`, `science`), реалістична Земля (текстури NASA, межа дня/ночі), повзунок часу ±12 год; фільтри за групою, типом орбіти (F16) і пошуком; траса й зона видимості обраного супутника (F17).
 - Прогноз видимих прольотів на 7 днів для локації користувача (власна математика, §5).
 - Купол неба: справжні зорі (HYG, до 4.0 mag) і лінії сузір'їв, траєкторія прольоту, анімація з оцінкою яскравості.
 - Індекс якості ночі (хмарність Open-Meteo + Місяць + світлове забруднення + тривалість темряви), тепловий календар ночей.
@@ -21,9 +21,11 @@
 - Адмін-панель: користувачі, каталог супутників (стандартна яскравість), налаштування моделі, журнал імпорту.
 - Звіт клубу за місяць у XLSX.
 - Нічний (червоний) режим інтерфейсу.
+- «Як пораховано»: проміжні значення F3–F11 для обраного прольоту; сторінка «Точність» з похибками власних розрахунків проти Skyfield (модуль 13).
+- «Моє місце» (Geolocation API браузера), експорт прольоту й події в календар (.ics), «Прочитати все» у сповіщеннях (модуль 14).
 
 ### 1.2. Що НЕ входить (не реалізовувати без явної вказівки автора)
-Web Push, WebSocket, PWA/офлайн, компас «наведи телефон», Starlink і група `active`, космічна погода і полярне сяйво, запуски ракет, AI-гід, email, коментарі, PDF-звіти, геокодинг адрес, автовизначення класу Бортля, CI/CD, окрема роль модератора.
+Web Push, WebSocket, PWA/офлайн, компас «наведи телефон», Starlink і група `active`, космічна погода і полярне сяйво, запуски ракет, AI-гід, email, коментарі, PDF-звіти, геокодинг адрес (на відміну від визначення координат браузером — воно входить, §3 М2), автовизначення класу Бортля, CI/CD, окрема роль модератора.
 
 ---
 
@@ -45,7 +47,8 @@ Web Push, WebSocket, PWA/офлайн, компас «наведи телефо�
 ### М1. Глобус (`/`)
 - Земля: денна текстура NASA Blue Marble + нічна Black Marble (4096×2048), змішування шейдером за підсонячною точкою (§5.5), атмосферне світіння.
 - Супутники: OMM з `/api/v1/elements/current`, пропагація `satellite.js` у браузері, оновлення позицій ~10 раз/с, один шар точок. Клік — картка (назва, NORAD, висота, швидкість, нахил, період, вік даних).
-- Траса МКС (±45 хв), позначка обраної локації.
+- Траса обраного супутника (±1 оберт; без вибору — МКС) і його зона видимості для El ≥ 10° (F17), позначка обраної локації. У картці — тип орбіти (F16) і радіус зони видимості.
+- Фільтри: група, тип орбіти (LEO / MEO / GEO / HEO), пошук за назвою чи NORAD, «лише обрані»; стан у URL; лічильник «показано N з M». Супутники з `is_featured` мають постійний підпис і стоять першими в пошуку.
 - Повзунок часу ±12 год, кнопка пауза/відтворення.
 - Праворуч: зворотний відлік до найближчого видимого прольоту, індекс поточної ночі, таблиця «над горизонтом зараз».
 
@@ -54,6 +57,10 @@ Web Push, WebSocket, PWA/офлайн, компас «наведи телефо�
 - Фільтр «лише яскравіше за N mag» (об'єкти без `std_magnitude` не відкидаються, показують «яскравість невідома»).
 - Купол неба (М3) для обраного прольоту.
 - Гість: ввести lat/lon вручну. Спостерігач: вибір зі своїх локацій.
+- Додаткові фільтри: мінімальна висота кульмінації, вікно «сьогодні / 3 доби / 7 діб»; стан у URL.
+- «Моє місце»: кнопка (без автозапиту при відкритті), Geolocation API, координати округлюються до 0.1°; відмова чи помилка — пояснення й ручне введення; спостерігач може зберегти місце як локацію.
+- «Як пораховано» для обраного прольоту: три моменти (поява, кульмінація, зникнення), кроки F3 → F1 → F4 → F5 → F6 → F7 → F9 → F8 → F11 з формулою й числами. Значення — з тих самих функцій `astro_core`, що й прольоти.
+- «У календар» (.ics) для прольоту.
 
 ### М3. Купол неба (компонент)
 - Азимутальна рівнопроміжна проєкція, зеніт у центрі, кола 30° і 60°, **північ угорі, схід ліворуч** (погляд угору).
@@ -90,13 +97,19 @@ Web Push, WebSocket, PWA/офлайн, компас «наведи телефо�
 ### М10. Звіт
 XLSX «Звіт клубу за місяць»: події, записано / прийшло / не прийшло, заповненість, бронювання обладнання. `openpyxl`.
 
+### М11. Доповнення (модулі 13–14)
+- Сторінка «Точність» (`/accuracy`): таблиця перевірок «вимога — max — середня — N» зі смужкою max / вимога. Дані — статичний `backend/app/data/accuracy.json`, який генерує `make accuracy` (Skyfield лише в цьому скрипті й тестах).
+- «У календар» (.ics) на сторінці події клубу.
+- «Прочитати все» в дзвіночку сповіщень.
+- Іконка сайту (favicon) у стилі логотипа.
+
 ---
 
 ## 4. Джерела даних
 
 | Джерело | Що | Доступ і правила | Розклад |
 |---|---|---|---|
-| CelesTrak GP | OMM JSON: `https://celestrak.org/NORAD/elements/gp.php?GROUP=<g>&FORMAT=json` | без ключа; домен `.org`; **не частіше 1 разу на 2 год на групу**; успіх лише HTTP 200; на помилку максимум 2–3 повтори, далі стоп і запис в `import_runs`; ліміт 100 помилкових відповідей за 2 год | `stations`, `visual` — кожні 6 год |
+| CelesTrak GP | OMM JSON: `https://celestrak.org/NORAD/elements/gp.php?GROUP=<g>&FORMAT=json` | без ключа; домен `.org`; **не частіше 1 разу на 2 год на групу**; успіх лише HTTP 200; на помилку максимум 2–3 повтори, далі стоп і запис в `import_runs`; ліміт 100 помилкових відповідей за 2 год | `stations`, `visual` — кожні 6 год; `gnss`, `science` — кожні 12 год |
 | Open-Meteo | `https://api.open-meteo.com/v1/forecast?latitude=..&longitude=..&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&forecast_days=7&timezone=UTC` | без ключа; < 10 000 запитів/добу, некомерційне використання, атрибуція CC BY 4.0 | кожні 3 год для клітинок, де є локації |
 | HYG Database v4.x | зорі (ra, dec, mag, назви) | CSV, CC BY-SA 4.0 | одноразово, скриптом → `frontend/public/data/stars.json` |
 | d3-celestial data | лінії сузір'їв (GeoJSON) | BSD-3-Clause | одноразово → `frontend/public/data/constellations.json` |
@@ -133,12 +146,14 @@ XLSX «Звіт клубу за місяць»: події, записано / �
   f_☾ — освітлена частка Місяця, τ_☾ — частка темного часу з Місяцем над горизонтом (Місяць і f_☾ — через Skyfield + DE421, **єдиний виняток** з правила «Skyfield лише в тестах»). Коефіцієнти k_h = 0.5, k_m = 0.6, k_l = 12, T_ref = 6 год — у `model_settings`.
 - **F14. Перетин інтервалів бронювань.** [s₁, e₁) ∩ [s₂, e₂) ≠ ∅ ⇔ s₁ < e₂ ∧ s₂ < e₁. Забезпечується EXCLUDE-обмеженням БД.
 - **F15. Рейтинг ночей для події.** score = 0.7·Q + 0.3·min(100, 20·P), P — кількість видимих прольотів яскравіших за 3.0 mag у вікні події.
+- **F16. Тип орбіти** (з F2, перевірки саме в такому порядку): GEO, якщо |T − 1436 хв| ≤ 10 хв ∧ e < 0.01 ∧ i < 5°; HEO, якщо e > 0.25; LEO, якщо h_p < 2000 км; інакше MEO.
+- **F17. Зона видимості.** Кутовий радіус кола на поверхні Землі, звідки супутник на висоті h видно вище El_min: ψ = arccos(R_E / (R_E + h) · cos El_min) − El_min; радіус по поверхні d = R_E · ψ. Земля — сфера R_E (похибка < 1 %). El_min = 10° (як у F8). Контрольний приклад: h = 420 км → ψ ≈ 12.48°, d ≈ 1390 км.
 
 **Лист очікування (алгоритм).** У транзакції `SELECT … FROM events WHERE id = :id FOR UPDATE`; при скасуванні `registered` перший `waitlisted` за `created_at` стає `registered` + сповіщення. Інваріант: count(registered) ≤ capacity.
 
 **Кеш прольотів.** grid_cell = (round(lat, 1), round(lon, 1)) як текст `"49.8:24.0"`. Перерахунок після кожного імпорту орбіт для клітинок з локаціями; для гостя — розрахунок на льоту з кешем на 6 год.
 
-**Точність (перевіряється тестами проти Skyfield):** Az/El < 0.05°; схід/захід < 2 с; Сонце < 0.02°; освітленість збігається ≥ 99 % на 1000 випадкових моментах; F12 < 0.05°.
+**Точність (перевіряється тестами проти Skyfield):** Az/El < 0.05°; схід/захід < 2 с; Сонце < 0.02°; освітленість збігається ≥ 99 % на 1000 випадкових моментах; F12 < 0.05°. Ці самі перевірки генерує `make accuracy` для сторінки «Точність».
 
 ---
 
@@ -149,7 +164,7 @@ XLSX «Звіт клубу за місяць»: події, записано / �
 1. **users** — id, email `citext` UNIQUE, password_hash, display_name, role `enum('observer','admin')` DEFAULT 'observer', is_blocked bool, created_at.
 2. **locations** — id, user_id FK→users ON DELETE CASCADE, name, lat numeric(8,5) CHECK −90..90, lon numeric(8,5) CHECK −180..180, elevation_m int DEFAULT 0, bortle smallint CHECK 1..9, is_default bool, grid_cell text GENERATED.
 3. **satellites** — norad_id int PK, name, intl_designator, std_magnitude numeric(4,2) NULL, std_mag_source text NULL, description text, is_featured bool.
-4. **satellite_groups** — id, code UNIQUE, title, celestrak_group, refresh_hours smallint, is_active bool. Сід: `stations`, `visual`.
+4. **satellite_groups** — id, code UNIQUE, title, celestrak_group, refresh_hours smallint, is_active bool. Сід: `stations`, `visual`; `gnss`, `science` — міграцією даних у T43.
 5. **satellite_group_members** — group_id FK, norad_id FK, PK(group_id, norad_id).
 6. **orbital_elements** — id, norad_id FK, epoch timestamptz, mean_motion, eccentricity, inclination, raan, arg_perigee, mean_anomaly, bstar, raw_omm jsonb, fetched_at; UNIQUE(norad_id, epoch); INDEX(norad_id, epoch DESC).
 7. **pass_predictions** — id, grid_cell, norad_id FK, elements_id FK, rise_at, culm_at, set_at, rise_az, set_az, max_el, vis_start_at, vis_end_at, min_magnitude NULL, computed_at; INDEX(grid_cell, rise_at).
@@ -179,18 +194,19 @@ XLSX «Звіт клубу за місяць»: події, записано / �
 |---|---|
 | Службові | `GET /health` |
 | Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /me` |
-| Каталог | `GET /satellites?group=&q=&page=`, `GET /satellites/{norad}`, `GET /elements/current?group=` |
-| Прольоти | `GET /passes?location_id=&days=7&max_mag=`, `GET /passes/point?lat=&lon=`, `GET /passes/{id}/track` |
+| Каталог | `GET /satellites?group=&q=&page=`, `GET /satellites/{norad}`, `GET /elements/current?group=` (з `orbit_type`, `is_featured`) |
+| Прольоти | `GET /passes?location_id=&days=7&max_mag=`, `GET /passes/point?lat=&lon=`, `GET /passes/{id}/track`, `GET /passes/{id}/explain`, `GET /passes/{id}.ics` |
 | Небо | `GET /sky/sun?at=` (підсонячна точка для глобуса), `GET /night-scores?location_id=&days=7` |
 | Локації | CRUD `/me/locations` |
 | Журнал | CRUD `/observations`, `POST /observations/{id}/photos`, `GET /observations/public` |
 | Клуби | CRUD `/clubs`, `POST /clubs/{id}/join`, `PATCH /clubs/{id}/members/{user_id}` |
-| Події | CRUD `/clubs/{id}/events`, `POST /events/{id}/register`, `DELETE /events/{id}/register`, `PATCH /events/{id}/attendance`, `GET /clubs/{id}/suggest-dates?from=&to=` |
+| Події | CRUD `/clubs/{id}/events`, `POST /events/{id}/register`, `DELETE /events/{id}/register`, `PATCH /events/{id}/attendance`, `GET /clubs/{id}/suggest-dates?from=&to=`, `GET /events/{id}.ics` |
 | Оренда | CRUD `/clubs/{id}/gear`, `GET /gear/{id}/bookings?from=&to=`, `POST /gear/{id}/bookings`, `PATCH /bookings/{id}` |
-| Сповіщення | `GET /notifications?unread=1`, `PATCH /notifications/{id}/read` |
+| Сповіщення | `GET /notifications?unread=1`, `PATCH /notifications/{id}/read`, `POST /notifications/read-all` |
 | Модерація | `GET /moderation/queue`, `POST /moderation/observations/{id}` |
 | Адмін | CRUD `/admin/users`, `/admin/satellites`, `/admin/groups`, `/admin/model-settings`; `GET /admin/imports`, `POST /admin/imports/{source}/run` |
 | Звіти | `GET /reports/club/{id}.xlsx?month=YYYY-MM` |
+| Довідка | `GET /meta/accuracy` |
 
 ---
 
@@ -202,4 +218,4 @@ XLSX «Звіт клубу за місяць»: події, записано / �
 - Секрети лише в `.env` (не в репозиторії).
 - Мова інтерфейсу — українська. Код, коментарі, коміти — англійською.
 - Доступність: справжні `<button>`, `<a>`, `<label>`; контраст тексту ≥ 4.5:1; клавіатурна навігація.
-- Глобус ≥ 30 FPS на Intel Mac з ~200 об'єктами.
+- Глобус ≥ 30 FPS на Intel Mac з ~400 об'єктами.
