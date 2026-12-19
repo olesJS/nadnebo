@@ -24,7 +24,7 @@ from app.astro_core.timescale import gmst82, julian_date
 from app.astro_core.track import Track, min_visible_magnitude, sample_track
 from app.core.errors import ApiError
 from app.models import Location, OrbitalElements, PassPrediction, Satellite
-from app.services import catalog
+from app.services import catalog, ical
 
 log = logging.getLogger(__name__)
 
@@ -236,3 +236,34 @@ def pass_track(db: Session, pass_id: int) -> tuple[PassPrediction, str, Track]:
         pred.set_at,
     )
     return pred, sat.name, track
+
+
+def pass_calendar(db: Session, pass_id: int) -> str:
+    """The visible part of a cached pass as an .ics file; the place is the cache cell centre."""
+    pred, name, track = pass_track(db, pass_id)
+    start = pred.vis_start_at or pred.rise_at
+    end = pred.vis_end_at or pred.set_at
+    if pred.vis_start_at:
+        az_start, az_end = visible_azimuths(db, [pred])[pred.id]
+    else:
+        az_start, az_end = pred.rise_az, pred.set_az
+    culm_idx = int(np.argmin([abs((t - pred.culm_at).total_seconds()) for t in track.times]))
+    culm_az = float(np.degrees(track.az[culm_idx])) % 360
+    lat, lon = cell_center(pred.grid_cell)
+    lines = [
+        f"З'явиться: азимут {az_start:.0f}°",
+        f"Кульмінація: азимут {culm_az:.0f}°, висота {pred.max_el:.0f}°",
+        f"Зникне: азимут {az_end:.0f}°",
+        f"Макс. висота: {pred.max_el:.0f}°",
+        "Яскравість: "
+        + ("невідома" if pred.min_magnitude is None else f"{pred.min_magnitude:.1f} mag"),
+        "Час у файлі — UTC, календар покаже його в локальному часі.",
+    ]
+    return ical.build_event(
+        uid=f"pass-{pred.id}@nadnebo",
+        start=start,
+        end=end,
+        summary=f"Проліт {name}",
+        description="\n".join(lines),
+        location=f"{lat:.1f}, {lon:.1f}",
+    )

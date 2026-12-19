@@ -1,7 +1,7 @@
 from typing import Annotated
 
 import numpy as np
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
@@ -93,4 +93,13 @@ def pass_track(pass_id: int, db: DbSession) -> PassTrack:
     ]
     return PassTrack(
         pass_id=pred.id, norad_id=pred.norad_id, name=name, step_s=TRACK_STEP_S, points=points
+    )
+
+
+@router.get("/{pass_id}.ics")
+def pass_ics(pass_id: int, db: DbSession) -> Response:
+    return Response(
+        service.pass_calendar(db, pass_id),
+        media_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="pass-{pass_id}.ics"'},
     )

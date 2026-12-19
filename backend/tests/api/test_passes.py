@@ -266,3 +266,20 @@ def test_import_triggers_cache_refresh_and_survives_its_failure(
 
     runs = celestrak.import_all(db, group_codes=["stations"])  # skipped by the 2 h rule
     assert [r.status.value for r in runs] == ["skipped"] and calls == [1]
+
+
+def test_pass_ics(api: TestClient, sky: None) -> None:
+    items = point(api).json()["items"]
+    iss = next(i for i in items if i["norad_id"] == 25544)
+    resp = api.get(f"/api/v1/passes/{iss['id']}.ics")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/calendar")
+    body = resp.content.decode()
+    stamp = lambda s: datetime.fromisoformat(s).strftime("%Y%m%dT%H%M%SZ")  # noqa: E731
+    assert f"DTSTART:{stamp(iss['vis_start_at'])}\r\n" in body
+    assert f"DTEND:{stamp(iss['vis_end_at'])}\r\n" in body
+    assert "SUMMARY:Проліт ISS (ZARYA)\r\n" in body and "UID:pass-" in body
+    assert "LOCATION:49.8\\, 24.0\r\n" in body
+
+    missing = api.get("/api/v1/passes/999999999.ics")
+    assert missing.status_code == 404 and missing.json()["code"] == "pass_not_found"

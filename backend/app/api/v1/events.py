@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 
 from app.api.deps import (
     CurrentUser,
@@ -50,6 +50,15 @@ def update_event(
 @club_events.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_event(club_id: int, event_id: int, db: DbSession, _: ClubOrganizer) -> None:
     events.delete_event(db, club_id, event_id)
+
+
+@router.get("/{event_id}.ics")
+def event_ics(event_id: int, db: DbSession) -> Response:
+    return Response(
+        events.event_calendar(db, event_id),
+        media_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="event-{event_id}.ics"'},
+    )
 
 
 @router.get("/{event_id}")
