@@ -13,6 +13,7 @@ from app.api.v1 import (
     gear,
     health,
     locations,
+    meta,
     moderation,
     night,
     notifications,
@@ -67,6 +68,7 @@ def create_app() -> FastAPI:
     api.include_router(locations.router)
     api.include_router(passes.router)
     api.include_router(sky.router)
+    api.include_router(meta.router)
     api.include_router(night.router)
     api.include_router(clubs.router)
     api.include_router(events.club_events)

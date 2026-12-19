@@ -191,3 +191,12 @@
     padding: var(--sp-1) 0;
   }
 }
+
+.footerInner a {
+  color: var(--ink-2);
+  text-decoration: underline;
+}
+
+.footerInner a:hover {
+  color: var(--accent);
+}
