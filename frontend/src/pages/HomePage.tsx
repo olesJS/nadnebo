@@ -11,6 +11,7 @@ import { NextPass } from "../features/home/NextPass";
 import { TimeControls } from "../features/home/TimeControls";
 import { useSimClock } from "../features/home/useSimClock";
 import { useActiveLocation } from "../features/locations/useActiveLocation";
+import { newestPastEpoch } from "../lib/epoch";
 import { trackedSatellites } from "../lib/orbit";
 import { formatUtcStamp } from "../lib/time";
 import styles from "./HomePage.module.css";
@@ -23,9 +24,11 @@ export function HomePage() {
   const sun = useSubsolarPoint(sunAt);
   const elements = useCurrentElements();
   const satellites = useMemo(() => trackedSatellites(elements.data ?? []), [elements.data]);
+  // Freshness of the data: an epoch CelesTrak dated ahead (high orbits) is not "newer" than now.
+  const [openedAt] = useState(() => new Date());
   const newestEpoch = useMemo(
-    () => satellites.reduce<Date | null>((max, s) => (max && max > s.epoch ? max : s.epoch), null),
-    [satellites],
+    () => newestPastEpoch(satellites.map((s) => s.epoch), openedAt),
+    [satellites, openedAt],
   );
   const [params, setParams] = useSearchParams();
   const filter = useMemo(() => parseGlobeFilter(params), [params]);
