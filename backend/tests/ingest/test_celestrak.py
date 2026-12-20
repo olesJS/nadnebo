@@ -104,6 +104,34 @@ def test_success_stores_satellites_elements_and_membership(
     assert sorted(members) == [25544, 48274]
 
 
+def test_import_features_the_default_six_and_keeps_admin_choices(
+    db: Session, group: SatelliteGroup
+) -> None:
+    """Migration d5e2a9c7f310: a featured satellite that appears later is flagged; a re-import
+    never resets the flag either way (the upsert does not write `is_featured`)."""
+    fake = FakeCelestrak(ok([omm(25544), omm(99001)]))
+    run_import(db, group, fake)
+    assert (db.get(Satellite, 25544).is_featured, db.get(Satellite, 99001).is_featured) == (
+        True,
+        False,
+    )
+
+    db.get(Satellite, 25544).is_featured = False  # an admin clears ISS and flags another one
+    db.get(Satellite, 99001).is_featured = True
+    db.commit()
+    later = T0 + timedelta(hours=3)
+    epoch = "2026-12-09T13:00:00.000000"
+    again, _ = run_import(
+        db, group, FakeCelestrak(ok([omm(25544, epoch), omm(99001, epoch)])), now=later
+    )
+    assert (again.status, again.records_upserted) == (ImportStatus.ok, 2)
+    db.expire_all()
+    assert (db.get(Satellite, 25544).is_featured, db.get(Satellite, 99001).is_featured) == (
+        False,
+        True,
+    )
+
+
 def test_same_epoch_is_not_duplicated_but_new_epoch_is_added(
     db: Session, group: SatelliteGroup
 ) -> None:
