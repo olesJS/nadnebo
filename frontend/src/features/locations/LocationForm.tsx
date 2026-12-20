@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Checkbox } from "../../components/Checkbox/Checkbox";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { useSaveLocation, type Location } from "../../api/locations";
@@ -66,10 +67,7 @@ export function LocationForm({ location, initial, defaultName, onSaved, onCancel
       </label>
       {/* The default is moved by marking another location, so it cannot be unmarked. */}
       {!location?.is_default && (
-        <label className={styles.check}>
-          <input type="checkbox" {...register("is_default")} />
-          За замовчуванням
-        </label>
+        <Checkbox label="За замовчуванням" labelClassName={styles.check} {...register("is_default")} />
       )}
       <div className={styles.actions}>
         <button type="submit" className={styles.primary} disabled={save.isPending}>

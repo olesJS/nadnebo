@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Checkbox } from "../components/Checkbox/Checkbox";
 import { useSearchParams } from "react-router";
 import { usePasses, usePassTrack } from "../api/passes";
 import { SkyDome } from "../components/SkyDome/SkyDome";
@@ -137,14 +138,12 @@ export function PassesPage() {
                 ))}
               </select>
             </label>
-            <label className={styles.check}>
-              <input
-                type="checkbox"
-                checked={showUnknown}
-                onChange={(e) => setFilter("unknown", e.target.checked ? "1" : "", "")}
-              />
-              Показати з невідомою яскравістю
-            </label>
+            <Checkbox
+              label="Показати з невідомою яскравістю"
+              labelClassName={styles.check}
+              checked={showUnknown}
+              onChange={(e) => setFilter("unknown", e.target.checked ? "1" : "", "")}
+            />
           </div>
           <p className={styles.hint}>
             Лише видимі: супутник вище 10° і освітлений, Сонце нижче −6°. Час — київський. Об'єкти з невідомою

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Checkbox } from "../../components/Checkbox/Checkbox";
 import { useAdminSatellites, useUpdateSatellite, type AdminSatellite } from "../../api/admin";
 import shared from "../clubs/clubs.module.css";
 import { ErrorText, Skeleton } from "../clubs/states";
@@ -41,8 +42,7 @@ function Row({ satellite, update }: { satellite: AdminSatellite; update: Update 
         />
       </td>
       <td>
-        <input
-          type="checkbox"
+        <Checkbox
           aria-label={`Рекомендований: ${name}`}
           checked={satellite.is_featured}
           disabled={update.isPending}

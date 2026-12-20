@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ORBIT_TYPES, groupTitle, isFiltered, NO_FILTER, type GlobeFilter } from "../../lib/globeFilter";
 import type { OrbitType } from "../../api/catalog";
+import { Checkbox } from "../../components/Checkbox/Checkbox";
 import styles from "./GlobeFilters.module.css";
 
 type Props = {
@@ -63,14 +64,12 @@ export function GlobeFilters({ filter, groups, shown, total, onChange }: Props) 
           onChange={(e) => setText(e.target.value)}
         />
       </label>
-      <label className={styles.check}>
-        <input
-          type="checkbox"
-          checked={filter.featured}
-          onChange={(e) => onChange({ ...filter, featured: e.target.checked })}
-        />
-        лише обрані
-      </label>
+      <Checkbox
+        label="лише обрані"
+        labelClassName={styles.check}
+        checked={filter.featured}
+        onChange={(e) => onChange({ ...filter, featured: e.target.checked })}
+      />
       {isFiltered(filter) && (
         <button type="button" className={styles.reset} onClick={() => onChange(NO_FILTER)}>
           Скинути

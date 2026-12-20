@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Checkbox } from "../../components/Checkbox/Checkbox";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
@@ -23,10 +24,11 @@ function GearForm({ clubId, gear, onClose }: { clubId: number; gear?: Gear; onCl
     <form className={styles.form} onSubmit={onSubmit} noValidate aria-label={gear ? "Редагування обладнання" : "Нове обладнання"}>
       <Field label="Назва" error={errors.name?.message} {...register("name")} />
       <Field label="Характеристики" error={errors.spec?.message} {...register("spec")} />
-      <label className={`${styles.row} ${styles.wide} ${styles.hint}`}>
-        <input type="checkbox" {...register("is_active")} />
-        Видається учасникам
-      </label>
+      <Checkbox
+        label="Видається учасникам"
+        labelClassName={`${styles.row} ${styles.wide} ${styles.hint}`}
+        {...register("is_active")}
+      />
       <div className={`${styles.row} ${styles.wide}`}>
         <button type="submit" className={styles.primary} disabled={save.isPending}>
           {gear ? "Зберегти" : "Додати"}
