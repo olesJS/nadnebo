@@ -1,19 +1,26 @@
 import { useMemo, useState } from "react";
 import { Checkbox } from "../components/Checkbox/Checkbox";
 import { useSearchParams } from "react-router";
+import { useCurrentElements } from "../api/catalog";
 import { usePasses, usePassTrack } from "../api/passes";
+import { SearchInput } from "../components/FilterPanel/SearchInput";
 import { SkyDome } from "../components/SkyDome/SkyDome";
 import { LocationBar } from "../features/locations/LocationBar";
 import { useActiveLocation } from "../features/locations/useActiveLocation";
 import { PassTable } from "../features/passes/PassTable";
+import { groupTitle, matchesQuery } from "../lib/globeFilter";
 import {
+  groupsByNorad,
+  leoGroups,
   matchesElevation,
+  matchesGroup,
   matchesKnown,
   matchesMagnitude,
   matchesWindow,
   MIN_ELEVATIONS,
   parseMinElevation,
   parseWindow,
+  PASS_FILTER_KEYS,
   PASS_PAGE_SIZE,
   type PassWindow,
   visibleRows,
@@ -49,11 +56,17 @@ export function PassesPage() {
   const { location } = active;
   const passes = usePasses(active.ready ? location : null);
 
-  // The filters live in the URL: `?mag=&minEl=&days=&unknown=1`; the defaults keep it clean.
+  // The filters live in the URL: `?mag=&minEl=&days=&unknown=1&group=&q=`; the defaults keep it clean.
   const limit = params.get("mag") ?? NAKED_EYE;
   const minEl = parseMinElevation(params.get("minEl"));
   const window = parseWindow(params.get("days"));
   const showUnknown = params.get("unknown") === "1";
+  const group = params.get("group") ?? "";
+  const q = (params.get("q") ?? "").slice(0, 100);
+  // Groups are not part of a pass: they come from the catalog (the same query as the globe).
+  const catalog = useCurrentElements();
+  const groups = useMemo(() => leoGroups(catalog.data ?? []), [catalog.data]);
+  const groupMap = useMemo(() => (catalog.data ? groupsByNorad(catalog.data) : undefined), [catalog.data]);
   const setFilter = (key: string, value: string, fallback: string) =>
     setParams(
       (p) => {
@@ -74,16 +87,28 @@ export function PassesPage() {
       ?.filter(
         (p) =>
           matchesKnown(p.min_magnitude, showUnknown) &&
+          matchesGroup(p.norad_id, group, groupMap) &&
+          matchesQuery(p.name, p.norad_id, q) &&
           matchesMagnitude(p.min_magnitude, maxMag) &&
           matchesElevation(p.max_el, minEl) &&
           matchesWindow(new Date(p.vis_start_at), window, now),
       )
       .sort((a, b) => Date.parse(a.vis_start_at) - Date.parse(b.vis_start_at));
-  }, [all, showUnknown, maxMag, minEl, window]);
+  }, [all, showUnknown, group, groupMap, q, maxMag, minEl, window]);
+  const activeCount = PASS_FILTER_KEYS.filter((key) => params.has(key)).length;
+  const resetFilters = () =>
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p);
+        PASS_FILTER_KEYS.forEach((key) => next.delete(key));
+        return next;
+      },
+      { replace: true },
+    );
 
   // Long tables freeze the page: render one page of rows, "Показати ще" adds the next one.
   // Any change of the filters or the location starts again from the first page.
-  const filterKey = `${location.lat}:${location.lon}|${limit}|${minEl}|${window}|${showUnknown}`;
+  const filterKey = `${location.lat}:${location.lon}|${limit}|${minEl}|${window}|${showUnknown}|${group}|${q}`;
   const [paging, setPaging] = useState({ key: filterKey, pages: 1 });
   const pages = paging.key === filterKey ? paging.pages : 1;
   const rows = shown?.slice(0, visibleRows(shown.length, pages));
@@ -108,6 +133,25 @@ export function PassesPage() {
             <h1 id="passes-title" className={styles.title}>
               Видимі прольоти
             </h1>
+            <label className={styles.filter}>
+              Група:
+              <select value={group} onChange={(e) => setFilter("group", e.target.value, "")}>
+                <option value="">усі</option>
+                {groups.map((code) => (
+                  <option key={code} value={code}>
+                    {groupTitle(code)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.filter}>
+              Пошук:
+              <SearchInput
+                value={q}
+                placeholder="назва або NORAD"
+                onChange={(value) => setFilter("q", value, "")}
+              />
+            </label>
             <label className={styles.filter}>
               Показувати:
               <select value={limit} onChange={(e) => setLimit(e.target.value)}>
@@ -144,6 +188,16 @@ export function PassesPage() {
               checked={showUnknown}
               onChange={(e) => setFilter("unknown", e.target.checked ? "1" : "", "")}
             />
+            {all && (
+              <span className={styles.count} role="status">
+                {shown?.length ?? 0} з {all.length}
+              </span>
+            )}
+            {activeCount > 0 && (
+              <button type="button" className={styles.reset} onClick={resetFilters}>
+                Скинути фільтри
+              </button>
+            )}
           </div>
           <p className={styles.hint}>
             Лише видимі: супутник вище 10° і освітлений, Сонце нижче −6°. Час — київський. Об'єкти з невідомою
@@ -168,7 +222,7 @@ export function PassesPage() {
           {all && all.length > 0 && shown?.length === 0 && (
             <p className={styles.empty}>
               За цими фільтрами прольотів немає.{" "}
-              <button type="button" className={styles.reset} onClick={() => setParams({}, { replace: true })}>
+              <button type="button" className={styles.reset} onClick={resetFilters}>
                 Скинути фільтри
               </button>
             </p>

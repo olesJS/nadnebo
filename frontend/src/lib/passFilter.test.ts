@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matchesKnown, PASS_PAGE_SIZE, visibleRows } from "./passFilter.ts";
+import { groupsByNorad, leoGroups, matchesGroup, matchesKnown, PASS_PAGE_SIZE, visibleRows } from "./passFilter.ts";
 
 test("unknown brightness is hidden unless the switch is on", () => {
   assert.equal(matchesKnown(null, false), false);
@@ -16,4 +16,19 @@ test("the table renders at most one page per click", () => {
   assert.equal(visibleRows(1500, 2), 400);
   assert.equal(visibleRows(1500, 8), 1500);
   assert.equal(visibleRows(1500, 0), 200);
+});
+
+test("pass filters: groups come from LEO objects only", () => {
+  const catalog = [
+    { norad_id: 25544, orbit_type: "LEO", groups: ["stations", "visual"] },
+    { norad_id: 40294, orbit_type: "MEO", groups: ["gnss"] },
+    { norad_id: 20580, orbit_type: "LEO", groups: ["science"] },
+  ];
+  assert.deepEqual(leoGroups(catalog), ["science", "stations", "visual"]);
+  const groups = groupsByNorad(catalog);
+  assert.equal(matchesGroup(25544, "visual", groups), true);
+  assert.equal(matchesGroup(20580, "visual", groups), false);
+  assert.equal(matchesGroup(99999, "visual", groups), false);
+  assert.equal(matchesGroup(20580, "", groups), true);
+  assert.equal(matchesGroup(20580, "visual", undefined), true);
 });

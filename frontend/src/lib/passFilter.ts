@@ -45,3 +45,23 @@ export function parseMinElevation(value: string | null): number {
   const n = Number(value);
   return (MIN_ELEVATIONS as readonly number[]).includes(n) ? n : 0;
 }
+
+/** The URL keys of the `/passes` filters; "Скинути фільтри" removes exactly these. */
+export const PASS_FILTER_KEYS = ["mag", "minEl", "days", "unknown", "group", "q"] as const;
+
+type CatalogEntry = { norad_id: number; orbit_type: string; groups: string[] };
+
+/** Groups of the objects passes are predicted for (LEO only, F16): the group filter offers only these. */
+export function leoGroups(catalog: CatalogEntry[]): string[] {
+  return [...new Set(catalog.filter((e) => e.orbit_type === "LEO").flatMap((e) => e.groups))].sort();
+}
+
+/** NORAD id → groups, to filter passes by group (the pass itself does not carry them). */
+export function groupsByNorad(catalog: CatalogEntry[]): Map<number, string[]> {
+  return new Map(catalog.map((e) => [e.norad_id, e.groups]));
+}
+
+/** Until the catalog is loaded the group filter hides nothing. */
+export function matchesGroup(noradId: number, group: string, groups: Map<number, string[]> | undefined): boolean {
+  return !group || !groups || (groups.get(noradId) ?? []).includes(group);
+}

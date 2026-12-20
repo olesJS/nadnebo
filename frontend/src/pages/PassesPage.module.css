@@ -52,7 +52,8 @@
   font-size: var(--fs-13);
 }
 
-.filter select {
+.filter select,
+.filter input {
   height: var(--control-h);
   padding: 0 var(--sp-2);
   background: var(--surface);
@@ -60,6 +61,17 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   font: inherit;
+}
+
+.filter input {
+  width: 160px;
+}
+
+.count {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-12);
 }
 
 .hint {

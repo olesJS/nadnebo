@@ -111,6 +111,21 @@ test("2. guest: passes and sky dome for coordinates", async ({ page }) => {
   await expect(firstPass).toBeVisible({ timeout: 60_000 });
   await firstPass.getByRole("button").click();
   await expect(page.getByRole("img", { name: /^Карта неба над локацією .* з траєкторією прольоту/ })).toBeVisible();
+
+  // Group (LEO groups only) and search by name or NORAD; kept in the URL, counted, reset at once.
+  const list = page.getByRole("region", { name: "Видимі прольоти", exact: true });
+  const group = list.getByRole("combobox", { name: "Група:" });
+  await expect(group.locator("option", { hasText: "Навігаційні (GNSS)" })).toHaveCount(0);
+  await group.selectOption("stations");
+  await expect(page).toHaveURL(/group=stations/);
+  await expect(list.getByRole("status")).toHaveText(/^\d+ з [1-9]\d*$/);
+  await list.getByRole("searchbox", { name: "Пошук:" }).fill("немає-такого");
+  await expect(page).toHaveURL(/q=/);
+  await expect(list.getByRole("status")).toHaveText(/^0 з /);
+  await expect(list.getByText("За цими фільтрами прольотів немає.")).toBeVisible();
+  await list.getByRole("button", { name: "Скинути фільтри" }).first().click();
+  await expect(page).not.toHaveURL(/group=|q=/);
+  await expect(list.getByRole("row").nth(1)).toBeVisible();
 });
 
 test("3. registration, saved location, night index", async ({ browser }) => {
