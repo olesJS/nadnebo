@@ -90,6 +90,14 @@ def test_other_month_is_empty_and_rules(api: TestClient, db: Session) -> None:
 
     assert api.get(url(club_id, "2027-13")).status_code == 422
     assert api.get(url(club_id, "bad")).status_code == 422
+    # Years outside 2000–2100 (year 0 and 9999 used to crash the date arithmetic with 500)
+    for month in ("0000-01", "1999-12", "2101-01", "9999-12"):
+        res = api.get(url(club_id, month))
+        assert res.status_code == 422, month
+        assert res.json()["code"] == "month_out_of_range"
+        assert "2000" in res.json()["detail"]
+    assert api.get(url(club_id, "2000-01")).status_code == 200
+    assert api.get(url(club_id, "2100-12")).status_code == 200
 
     sign_in(api, db, "a@example.com")  # an approved member, not an organizer
     assert api.get(url(club_id, "2027-01")).status_code == 403
