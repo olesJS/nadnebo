@@ -24,6 +24,7 @@ from app.api.v1 import (
 )
 from app.config import get_settings
 from app.core.errors import register_error_handlers
+from app.core.nul_guard import RejectNulMiddleware
 from app.core.rate_limit import RateLimiter
 from app.db import SessionLocal
 from app.scheduler import create_scheduler, sync_jobs
@@ -58,6 +59,8 @@ def create_app() -> FastAPI:
         title=settings.app_name, openapi_url=f"{API_PREFIX}/openapi.json", lifespan=lifespan
     )
     register_error_handlers(app)
+    # PostgreSQL text cannot hold NUL: reject it in any request text with 422, not 500.
+    app.add_middleware(RejectNulMiddleware)
     # SPEC §8: at most 5 login attempts per minute per IP.
     app.state.login_limiter = RateLimiter(limit=5, window_seconds=60)
 
