@@ -1,8 +1,14 @@
 import type { Night, NightScores } from "../../api/night";
 import { formatShare, nightTitle } from "../../lib/night";
-import { formatLocalTime, localZoneAbbr } from "../../lib/time";
+import { formatLocalTime, intervalZones } from "../../lib/time";
 import { CloudStrips } from "./CloudStrips";
 import styles from "./NightDetails.module.css";
+
+/** Zone labels of the dark interval; the start gets its own only on the night the clocks change. */
+function darkZones(start: string, end: string): { start: string; end: string } {
+  const zones = intervalZones(new Date(start), new Date(end));
+  return { start: zones.start && ` ${zones.start}`, end: zones.end };
+}
 
 const decimal = new Intl.NumberFormat("uk-UA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const hours = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 1 });
@@ -48,9 +54,10 @@ export function NightDetails({ night, coefficients }: { night: Night; coefficien
             <>
               Астрономічна темрява{" "}
               <span className={styles.num}>
-                {formatLocalTime(new Date(night.dark_start))}–{formatLocalTime(new Date(night.dark_end))}
+                {formatLocalTime(new Date(night.dark_start))}
+                {darkZones(night.dark_start, night.dark_end).start}–{formatLocalTime(new Date(night.dark_end))}
               </span>{" "}
-              {localZoneAbbr(new Date(night.dark_start))}
+              {darkZones(night.dark_start, night.dark_end).end}
             </>
           ) : (
             "Сонце не опускається нижче −18°: астрономічної темряви немає."

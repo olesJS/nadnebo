@@ -22,7 +22,7 @@ import { formatCoordinates } from "../lib/format";
 import {
   formatLocalFullDate,
   formatLocalTime,
-  localZoneAbbr,
+  intervalZones,
 } from "../lib/time";
 
 function EventView({ event }: { event: ClubEvent }) {
@@ -37,6 +37,7 @@ function EventView({ event }: { event: ClubEvent }) {
   const start = new Date(event.starts_at);
   const end = new Date(event.ends_at);
   // An event that runs past midnight shows the end date too.
+  const zones = intervalZones(start, end);
   const endDate =
     formatLocalFullDate(end) === formatLocalFullDate(start)
       ? ""
@@ -55,8 +56,9 @@ function EventView({ event }: { event: ClubEvent }) {
             <b>ДАТА</b> {formatLocalFullDate(start)}
           </span>
           <span>
-            <b>ЧАС</b> {formatLocalTime(start)}–{endDate}
-            {formatLocalTime(end)} {localZoneAbbr(start)}
+            <b>ЧАС</b> {formatLocalTime(start)}
+            {zones.start && ` ${zones.start}`}–{endDate}
+            {formatLocalTime(end)} {zones.end}
           </span>
           <span>
             <b>МІСЦЕ</b> {event.place_name}
