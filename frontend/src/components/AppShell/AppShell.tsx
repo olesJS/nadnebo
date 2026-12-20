@@ -5,6 +5,7 @@ import { useActiveLocation } from "../../features/locations/useActiveLocation";
 import { NotificationBell } from "../../features/notifications/NotificationBell";
 import { formatCoordinates } from "../../lib/format";
 import { setTheme, useTheme } from "../../lib/theme";
+import { Logo } from "../Logo/Logo";
 import { Clock } from "./Clock";
 import styles from "./AppShell.module.css";
 
@@ -33,9 +34,7 @@ export function AppShell() {
       </a>
       <header className={styles.header}>
         <div className={styles.bar}>
-          <NavLink to="/" className={styles.logo}>
-            НАДНЕБО
-          </NavLink>
+          <Logo className={styles.logo} />
           <nav className={styles.nav} aria-label="Головна навігація">
             {nav.map((item) => (
               <NavLink
