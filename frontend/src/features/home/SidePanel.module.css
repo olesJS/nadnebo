@@ -147,3 +147,47 @@
 .selected .pick {
   color: var(--accent);
 }
+
+/* "Above the horizon": the minimum elevation and the "N з M" count under the heading. */
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+.minEl {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.minEl select {
+  height: var(--control-h);
+  padding: 0 var(--sp-2);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-12);
+}
+
+.reset {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

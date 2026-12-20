@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { TrackedSatellite } from "./orbit.ts";
-import { applyGlobeFilter, NO_FILTER, parseGlobeFilter, writeGlobeFilter } from "./globeFilter.ts";
+import {
+  activeFilters,
+  applyGlobeFilter,
+  horizonRows,
+  matchesQuery,
+  NO_FILTER,
+  parseGlobeFilter,
+  writeGlobeFilter,
+} from "./globeFilter.ts";
 import { matchesElevation, matchesWindow, parseMinElevation, parseWindow } from "./passFilter.ts";
 
 const sat = (noradId: number, name: string, over: Partial<TrackedSatellite> = {}) =>
@@ -31,11 +39,11 @@ test("globe filter: search by name part or NORAD, featured first", () => {
 });
 
 test("globe filter: URL round trip, junk ignored", () => {
-  const filter = { group: "gnss", orbit: "MEO" as const, q: "gps", featured: true };
+  const filter = { group: "gnss", orbit: "MEO" as const, q: "gps", featured: true, minEl: 30 };
   const params = writeGlobeFilter(new URLSearchParams("at=1"), filter);
-  assert.equal(params.toString(), "at=1&group=gnss&orbit=MEO&q=gps&featured=1");
+  assert.equal(params.toString(), "at=1&group=gnss&orbit=MEO&q=gps&featured=1&minEl=30");
   assert.deepEqual(parseGlobeFilter(params), filter);
-  assert.deepEqual(parseGlobeFilter(new URLSearchParams("orbit=XYZ&featured=yes")), NO_FILTER);
+  assert.deepEqual(parseGlobeFilter(new URLSearchParams("orbit=XYZ&featured=yes&minEl=20")), NO_FILTER);
   assert.equal(writeGlobeFilter(params, NO_FILTER).toString(), "at=1");
 });
 
@@ -51,4 +59,29 @@ test("pass filters: elevation and window", () => {
   assert.equal(matchesWindow(new Date("2026-12-22T09:00:00Z"), "3d", now), true);
   assert.equal(matchesWindow(new Date("2026-12-22T11:00:00Z"), "3d", now), false);
   assert.equal(matchesWindow(new Date("2026-12-25T11:00:00Z"), "7d", now), true);
+});
+
+test("above the horizon: the globe filters plus a minimum elevation", () => {
+  const sky = [
+    { noradId: 25544, name: "ISS (ZARYA)", altKm: 420, azDeg: 10, elDeg: 45 },
+    { noradId: 48274, name: "CSS (TIANHE)", altKm: 390, azDeg: 90, elDeg: 12 },
+    { noradId: 36516, name: "SES-1", altKm: 35786, azDeg: 180, elDeg: 5 },
+  ];
+  const stations = applyGlobeFilter(all, { ...NO_FILTER, group: "stations" });
+  assert.deepEqual(horizonRows(sky, all, 0).length, 3);
+  assert.deepEqual(ids2(horizonRows(sky, stations, 0)), [25544, 48274]);
+  assert.deepEqual(ids2(horizonRows(sky, all, 10)), [25544, 48274]);
+  assert.deepEqual(ids2(horizonRows(sky, stations, 30)), [25544]);
+  assert.deepEqual(horizonRows(sky, [], 0), []);
+});
+
+const ids2 = (rows: { noradId: number }[]) => rows.map((r) => r.noradId);
+
+test("shared search and the count of active filters", () => {
+  assert.equal(matchesQuery("ISS (ZARYA)", 25544, " Zar "), true);
+  assert.equal(matchesQuery("ISS (ZARYA)", 25544, "255"), true);
+  assert.equal(matchesQuery("ISS (ZARYA)", 25544, "544"), false);
+  assert.equal(matchesQuery("NOAA 19", 33591, ""), true);
+  assert.equal(activeFilters(NO_FILTER), 0);
+  assert.equal(activeFilters({ ...NO_FILTER, group: "gnss", q: "  ", minEl: 10 }), 2);
 });

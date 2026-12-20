@@ -83,6 +83,21 @@ test("1. guest: globe and time slider", async ({ page }) => {
   await copy.goto(page.url());
   await expect(copy.getByRole("search", { name: "Фільтри супутників" }).getByRole("combobox", { name: "Орбіта" })).toHaveValue("GEO");
   await copy.close();
+
+  // The table above the horizon follows the same filters, plus a minimum elevation; "N з M" counts it.
+  const sky = page.getByRole("region", { name: /^Над горизонтом/ });
+  const skyCount = sky.getByRole("status");
+  await expect(skyCount).toHaveText(/^\d+ з \d+$/);
+  await filters.getByRole("combobox", { name: "Орбіта" }).selectOption("");
+  await sky.getByRole("combobox", { name: "Висота від" }).selectOption("30");
+  await expect(page).toHaveURL(/minEl=30/);
+  await filters.getByRole("searchbox", { name: "Пошук" }).fill("немає-такого");
+  await expect(page).toHaveURL(/q=/);
+  await expect(skyCount).toHaveText(/^0 з [1-9]\d*$/);
+  await expect(sky.getByText("За цими фільтрами нічого немає.")).toBeVisible();
+  await sky.getByRole("button", { name: "Скинути фільтри" }).click();
+  await expect(page).not.toHaveURL(/minEl=|q=|orbit=/);
+  await expect(filters.getByRole("searchbox", { name: "Пошук" })).toHaveValue("");
 });
 
 test("2. guest: passes and sky dome for coordinates", async ({ page }) => {

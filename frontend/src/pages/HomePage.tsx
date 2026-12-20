@@ -4,7 +4,14 @@ import { useCurrentElements } from "../api/catalog";
 import { useSubsolarPoint } from "../api/sky";
 import { Globe } from "../components/Globe/Globe";
 import { SatelliteCard } from "../components/SatelliteCard/SatelliteCard";
-import { applyGlobeFilter, parseGlobeFilter, writeGlobeFilter, type GlobeFilter } from "../lib/globeFilter";
+import {
+  applyGlobeFilter,
+  isFiltered,
+  NO_FILTER,
+  parseGlobeFilter,
+  writeGlobeFilter,
+  type GlobeFilter,
+} from "../lib/globeFilter";
 import { AboveHorizon } from "../features/home/AboveHorizon";
 import { GlobeFilters } from "../features/home/GlobeFilters";
 import { NextPass } from "../features/home/NextPass";
@@ -91,6 +98,11 @@ export function HomePage() {
         {ready && <NextPass lat={location.lat} lon={location.lon} locationName={location.name} now={clock.realNow} />}
         <AboveHorizon
           satellites={satellites}
+          shown={shown}
+          minEl={filter.minEl}
+          onMinEl={(minEl) => changeFilter({ ...filter, minEl })}
+          filtered={isFiltered(filter) || filter.minEl > 0}
+          onReset={() => changeFilter(NO_FILTER)}
           observer={location}
           locationName={location.name}
           at={clock.now}
