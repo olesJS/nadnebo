@@ -7,12 +7,15 @@ import { useActiveLocation } from "../features/locations/useActiveLocation";
 import { PassTable } from "../features/passes/PassTable";
 import {
   matchesElevation,
+  matchesKnown,
   matchesMagnitude,
   matchesWindow,
   MIN_ELEVATIONS,
   parseMinElevation,
   parseWindow,
+  PASS_PAGE_SIZE,
   type PassWindow,
+  visibleRows,
 } from "../lib/passFilter";
 import { formatUtcStamp } from "../lib/time";
 import styles from "./PassesPage.module.css";
@@ -45,10 +48,11 @@ export function PassesPage() {
   const { location } = active;
   const passes = usePasses(active.ready ? location : null);
 
-  // The filters live in the URL: `?mag=&minEl=&days=`; the defaults keep it clean.
+  // The filters live in the URL: `?mag=&minEl=&days=&unknown=1`; the defaults keep it clean.
   const limit = params.get("mag") ?? NAKED_EYE;
   const minEl = parseMinElevation(params.get("minEl"));
   const window = parseWindow(params.get("days"));
+  const showUnknown = params.get("unknown") === "1";
   const setFilter = (key: string, value: string, fallback: string) =>
     setParams(
       (p) => {
@@ -68,12 +72,20 @@ export function PassesPage() {
     return all
       ?.filter(
         (p) =>
+          matchesKnown(p.min_magnitude, showUnknown) &&
           matchesMagnitude(p.min_magnitude, maxMag) &&
           matchesElevation(p.max_el, minEl) &&
           matchesWindow(new Date(p.vis_start_at), window, now),
       )
       .sort((a, b) => Date.parse(a.vis_start_at) - Date.parse(b.vis_start_at));
-  }, [all, maxMag, minEl, window]);
+  }, [all, showUnknown, maxMag, minEl, window]);
+
+  // Long tables freeze the page: render one page of rows, "Показати ще" adds the next one.
+  // Any change of the filters or the location starts again from the first page.
+  const filterKey = `${location.lat}:${location.lon}|${limit}|${minEl}|${window}|${showUnknown}`;
+  const [paging, setPaging] = useState({ key: filterKey, pages: 1 });
+  const pages = paging.key === filterKey ? paging.pages : 1;
+  const rows = shown?.slice(0, visibleRows(shown.length, pages));
 
   // The first pass until a row is picked; also when the picked one is filtered out or gone.
   const [pickedId, setPickedId] = useState<number>();
@@ -125,10 +137,18 @@ export function PassesPage() {
                 ))}
               </select>
             </label>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={showUnknown}
+                onChange={(e) => setFilter("unknown", e.target.checked ? "1" : "", "")}
+              />
+              Показати з невідомою яскравістю
+            </label>
           </div>
           <p className={styles.hint}>
-            Лише видимі: супутник вище 10° і освітлений, Сонце нижче −6°. Час — київський. Об'єкти з невідомою яскравістю
-            показуються за будь-якого фільтра.
+            Лише видимі: супутник вище 10° і освітлений, Сонце нижче −6°. Час — київський. Об'єкти з невідомою
+            яскравістю сховано — увімкніть перемикач, щоб їх побачити.
           </p>
 
           {passes.isPending && (
@@ -154,7 +174,17 @@ export function PassesPage() {
               </button>
             </p>
           )}
-          {shown && shown.length > 0 && <PassTable passes={shown} selectedId={selected?.id} onSelect={setPickedId} />}
+          {rows && rows.length > 0 && <PassTable passes={rows} selectedId={selected?.id} onSelect={setPickedId} />}
+          {shown && rows && rows.length < shown.length && (
+            <div className={styles.more}>
+              <span>
+                Показано {rows.length} з {shown.length}
+              </span>
+              <button type="button" onClick={() => setPaging({ key: filterKey, pages: pages + 1 })}>
+                Показати ще {Math.min(PASS_PAGE_SIZE, shown.length - rows.length)}
+              </button>
+            </div>
+          )}
 
           <dl className={styles.model}>
             <div>

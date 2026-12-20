@@ -44,6 +44,19 @@
   font-size: var(--fs-13);
 }
 
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+.check input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .filter select {
   height: var(--control-h);
   padding: 0 var(--sp-2);
@@ -101,6 +114,37 @@
   color: var(--accent);
   font: inherit;
   cursor: pointer;
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-18);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+.more span {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.more button {
+  min-height: var(--control-h);
+  padding: 0 var(--sp-14);
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+.more button:hover {
+  border-color: var(--accent);
 }
 
 .model {

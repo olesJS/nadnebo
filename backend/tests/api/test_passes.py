@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -285,3 +286,62 @@ def test_pass_ics(api: TestClient, sky: None) -> None:
 
     missing = api.get("/api/v1/passes/999999999.ics")
     assert missing.status_code == 404 and missing.json()["code"] == "pass_not_found"
+
+
+def test_only_leo_objects_are_predicted(db: Session, sky: None) -> None:
+    """F16: GNSS (MEO) and GEO objects stay on the globe but get no passes."""
+    iss = next(r for r in json.loads(OMM_SAMPLE.read_text()) if r["NORAD_CAT_ID"] == 25544)
+    others = {
+        90001: {"MEAN_MOTION": 2.00563, "ECCENTRICITY": 0.005, "INCLINATION": 55.0},  # MEO
+        90002: {"MEAN_MOTION": 1.00271, "ECCENTRICITY": 0.0002, "INCLINATION": 0.05},  # GEO
+    }
+    for norad, orbit in others.items():
+        rec = {**iss, **orbit, "NORAD_CAT_ID": norad, "OBJECT_NAME": f"TEST {norad}"}
+        db.add(Satellite(norad_id=norad, name=rec["OBJECT_NAME"], std_magnitude=Decimal("1.0")))
+        db.flush()
+        db.add(
+            OrbitalElements(
+                norad_id=norad,
+                epoch=datetime.fromisoformat(rec["EPOCH"]).replace(tzinfo=UTC),
+                mean_motion=rec["MEAN_MOTION"],
+                eccentricity=rec["ECCENTRICITY"],
+                inclination=rec["INCLINATION"],
+                raan=rec["RA_OF_ASC_NODE"],
+                arg_perigee=rec["ARG_OF_PERICENTER"],
+                mean_anomaly=rec["MEAN_ANOMALY"],
+                bstar=rec["BSTAR"],
+                raw_omm=rec,
+                fetched_at=NOW - timedelta(hours=1),
+            )
+        )
+    db.commit()
+
+    assert service.compute_cell(db, CELL, NOW) > 0
+    predicted = set(
+        db.scalars(select(PassPrediction.norad_id).where(PassPrediction.grid_cell == CELL))
+    )
+    assert predicted and predicted.isdisjoint(others)
+
+
+def test_only_visible_passes_are_stored(db: Session, sky: None) -> None:
+    service.compute_cell(db, CELL, NOW)
+    rows = db.scalars(select(PassPrediction).where(PassPrediction.grid_cell == CELL)).all()
+    assert rows and all(p.vis_start_at is not None for p in rows)
+
+
+def test_cell_without_visible_passes_keeps_its_cache_time(
+    db: Session, sky: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """E.g. a polar summer: one invisible pass is kept so the cell is not recomputed each time."""
+    real = service.find_passes
+    calls = Counter()
+
+    def no_visible(*args, **kwargs):
+        calls.calls += 1
+        return [replace(p, vis_start_at=None, vis_end_at=None) for p in real(*args, **kwargs)]
+
+    monkeypatch.setattr(service, "find_passes", no_visible)
+    assert service.compute_cell(db, CELL, NOW) == 1
+    service.ensure_cell(db, CELL, NOW + timedelta(hours=1))
+    assert calls.calls == 1
+    assert service.list_passes(db, CELL, NOW, days=7, max_mag=None)[0] == []
