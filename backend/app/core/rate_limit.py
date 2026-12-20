@@ -5,7 +5,7 @@ from collections import defaultdict, deque
 class RateLimiter:
     """Sliding-window limiter kept in memory.
 
-    Good enough because the backend runs as exactly one process (CLAUDE.md).
+    Good enough because the backend runs as exactly one process.
     """
 
     def __init__(self, limit: int, window_seconds: float) -> None:

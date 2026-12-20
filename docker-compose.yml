@@ -17,7 +17,7 @@ services:
   backend:
     build: ./backend
     env_file: .env
-    # Exactly one Uvicorn process: APScheduler lives in-process (see CLAUDE.md).
+    # Exactly one Uvicorn process: APScheduler lives in-process.
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
     volumes:
       - ./backend:/app
