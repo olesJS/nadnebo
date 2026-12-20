@@ -4,7 +4,7 @@ import { SLIDER_LIMIT_MIN, type SimClock } from "./useSimClock";
 
 const hours = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 1, signDisplay: "always" });
 
-/** Play/pause button and the ±12 h time slider under the globe. */
+/** Play/pause, "back to now" and the ±12 h time slider under the globe. */
 export function TimeControls({ clock }: { clock: SimClock }) {
   const { now, offsetMin, playing } = clock;
   const shift = offsetMin === 0 ? (playing ? "зараз" : "пауза") : `${hours.format(offsetMin / 60)} год`;
@@ -13,6 +13,15 @@ export function TimeControls({ clock }: { clock: SimClock }) {
     <div className={styles.controls}>
       <button type="button" className={styles.play} onClick={clock.togglePlay}>
         {playing ? "Пауза" : "Відтворити"}
+      </button>
+      <button
+        type="button"
+        className={styles.play}
+        onClick={clock.goLive}
+        disabled={clock.isLive}
+        title="Повернутися до поточного часу"
+      >
+        Зараз
       </button>
       <label className={styles.scrub}>
         <span className={styles.edge}>−12 год</span>

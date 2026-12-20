@@ -69,6 +69,17 @@ test("1. guest: globe and time slider", async ({ page }) => {
   for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
   await expect(slider).toHaveAttribute("aria-valuetext", /^\+1 год/);
   await expect(page.getByRole("heading", { name: /^Над горизонтом о \d\d:\d\d/ })).toBeVisible();
+  // "Зараз" returns to the real time and is disabled there.
+  const live = page.getByRole("button", { name: "Зараз", exact: true });
+  await live.click();
+  await expect(slider).toHaveAttribute("aria-valuetext", /^зараз/);
+  await expect(live).toBeDisabled();
+  await expect(page.getByRole("heading", { name: /^Над горизонтом зараз/ })).toBeVisible();
+  await page.getByRole("button", { name: "Пауза" }).click();
+  for (let i = 0; i < 12; i++) await slider.press("ArrowLeft");
+  await live.click();
+  await expect(slider).toHaveAttribute("aria-valuetext", /^зараз/);
+  await expect(page.getByRole("button", { name: "Пауза" })).toBeVisible();
 
   // Filters: kept in the URL, the same state in a new tab.
   const filters = page.getByRole("search", { name: "Фільтри супутників" });

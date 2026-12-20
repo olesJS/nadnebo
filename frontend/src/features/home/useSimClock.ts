@@ -40,6 +40,12 @@ export function useSimClock() {
     setRealNow(Date.now());
   }, []);
 
+  // Back to the real time: no shift, playing.
+  const goLive = useCallback(() => {
+    setClock({ shiftMs: 0, frozenAt: null });
+    setRealNow(Date.now());
+  }, []);
+
   return {
     now: new Date(now),
     realNow: new Date(realNow),
@@ -49,6 +55,7 @@ export function useSimClock() {
     isLive: clock.frozenAt === null && clock.shiftMs === 0,
     setOffsetMin,
     togglePlay,
+    goLive,
   };
 }
 
