@@ -374,4 +374,18 @@ test("9. night mode, kept after reload, phone width", async () => {
   await page.goto(`/events/${eventId}`);
   await expect(page.getByRole("heading", { level: 1, name: EVENT })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+
+  // On a phone the filters fold into "Фільтри"; opened, they still fit the screen.
+  for (const [url, region] of [
+    ["/passes", page.getByRole("region", { name: "Видимі прольоти", exact: true })],
+    ["/", page.getByRole("search", { name: "Фільтри супутників" })],
+  ] as const) {
+    await page.goto(url);
+    const fold = region.getByRole("button", { name: /^Фільтри/ });
+    await expect(fold).toHaveAttribute("aria-expanded", "false");
+    await expect(region.getByRole("combobox", { name: /^Група/ })).toBeHidden();
+    await fold.click();
+    await expect(region.getByRole("combobox", { name: /^Група/ })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+  }
 });

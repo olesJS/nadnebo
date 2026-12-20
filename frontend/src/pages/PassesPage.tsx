@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Checkbox } from "../components/Checkbox/Checkbox";
+import { FilterPanel } from "../components/FilterPanel/FilterPanel";
 import { useSearchParams } from "react-router";
 import { useCurrentElements } from "../api/catalog";
 import { usePasses, usePassTrack } from "../api/passes";
@@ -133,6 +134,7 @@ export function PassesPage() {
             <h1 id="passes-title" className={styles.title}>
               Видимі прольоти
             </h1>
+            <FilterPanel active={activeCount} className={styles.filters}>
             <label className={styles.filter}>
               Група:
               <select value={group} onChange={(e) => setFilter("group", e.target.value, "")}>
@@ -188,6 +190,7 @@ export function PassesPage() {
               checked={showUnknown}
               onChange={(e) => setFilter("unknown", e.target.checked ? "1" : "", "")}
             />
+            </FilterPanel>
             {all && (
               <span className={styles.count} role="status">
                 {shown?.length ?? 0} з {all.length}

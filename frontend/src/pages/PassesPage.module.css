@@ -172,3 +172,36 @@
 .model dd {
   margin: 0;
 }
+
+/* Wide screens: the filters sit in the heading row as before. */
+.filters {
+  display: contents;
+}
+
+/* A phone: the filters fold into "Фільтри" (FilterPanel); opened, one per line at full width. */
+@media (max-width: 720px) {
+  .head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters {
+    display: flex;
+    gap: var(--sp-2);
+  }
+
+  .filter {
+    justify-content: space-between;
+  }
+
+  .reset {
+    align-self: flex-start;
+  }
+
+  .filter select,
+  .filter input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+}

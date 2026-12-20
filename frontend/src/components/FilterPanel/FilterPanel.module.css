@@ -1,0 +1,54 @@
+/* The button only exists on narrow screens; there the filters are hidden until it is pressed. */
+.toggle {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    width: 100%;
+    height: var(--control-h);
+    padding: 0 var(--sp-3);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--fs-13);
+    cursor: pointer;
+  }
+
+  .toggle:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .body[data-open="false"] {
+    display: none;
+  }
+
+  /* Opened: one filter per line, full width, nothing sticks out of a 390 px screen. */
+  .body {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+  }
+
+  .body > * {
+    max-width: 100%;
+  }
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.chevron {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  color: var(--muted);
+}

@@ -1,6 +1,7 @@
-import { ORBIT_TYPES, groupTitle, isFiltered, NO_FILTER, type GlobeFilter } from "../../lib/globeFilter";
+import { ORBIT_TYPES, activeFilters, groupTitle, isFiltered, NO_FILTER, type GlobeFilter } from "../../lib/globeFilter";
 import type { OrbitType } from "../../api/catalog";
 import { Checkbox } from "../../components/Checkbox/Checkbox";
+import { FilterPanel } from "../../components/FilterPanel/FilterPanel";
 import { SearchInput } from "../../components/FilterPanel/SearchInput";
 import styles from "./GlobeFilters.module.css";
 
@@ -17,7 +18,7 @@ type Props = {
 export function GlobeFilters({ filter, groups, shown, total, onChange }: Props) {
   return (
     <form className={styles.bar} role="search" aria-label="Фільтри супутників" onSubmit={(e) => e.preventDefault()}>
-      <div className={styles.fields}>
+      <FilterPanel active={activeFilters(filter)} className={styles.fields}>
         <label className={styles.field}>
           Група
           <select value={filter.group} onChange={(e) => onChange({ ...filter, group: e.target.value })}>
@@ -55,7 +56,7 @@ export function GlobeFilters({ filter, groups, shown, total, onChange }: Props) 
             Скинути фільтри
           </button>
         )}
-      </div>
+      </FilterPanel>
       <span className={styles.count} role="status">
         показано {shown} з {total}
       </span>
