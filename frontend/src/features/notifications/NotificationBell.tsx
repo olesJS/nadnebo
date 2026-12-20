@@ -2,7 +2,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { useMe } from "../../api/auth";
-import { NOTIFICATIONS_LIMIT, useMarkRead, useUnreadNotifications, type Notification } from "../../api/notifications";
+import { NOTIFICATIONS_LIMIT, useMarkAllRead, useMarkRead, useUnreadNotifications, type Notification } from "../../api/notifications";
 import { formatLocalStamp } from "../../lib/time";
 import styles from "./NotificationBell.module.css";
 
@@ -10,6 +10,7 @@ export function NotificationBell() {
   const me = useMe();
   const unread = useUnreadNotifications();
   const markRead = useMarkRead();
+  const markAll = useMarkAllRead();
   const navigate = useNavigate();
   const qc = useQueryClient();
 
@@ -46,7 +47,9 @@ export function NotificationBell() {
         <DropdownMenu.Content className={styles.content} align="end" sideOffset={6}>
           <DropdownMenu.Label className={`label ${styles.heading}`}>Непрочитані сповіщення</DropdownMenu.Label>
 
-          {markRead.isError && <div className={styles.error}>Не вдалося позначити прочитаним. Спробуйте ще раз.</div>}
+          {(markRead.isError || markAll.isError) && (
+            <div className={styles.error}>Не вдалося позначити прочитаним. Спробуйте ще раз.</div>
+          )}
 
           {unread.isPending ? (
             <div className={styles.skeleton} aria-label="Завантаження">
@@ -80,6 +83,19 @@ export function NotificationBell() {
                 {item.body && <div className={styles.body}>{item.body}</div>}
               </DropdownMenu.Item>
             ))
+          )}
+
+          {items.length > 0 && (
+            <DropdownMenu.Item
+              className={`${styles.item} ${styles.readAll}`}
+              disabled={markAll.isPending}
+              onSelect={(event) => {
+                event.preventDefault(); // keep the list open to show the empty state
+                markAll.mutate();
+              }}
+            >
+              Прочитати все
+            </DropdownMenu.Item>
           )}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

@@ -6,7 +6,9 @@ import type { z } from "zod";
 import { useDeleteLocation, type Location } from "../../api/locations";
 import { Field } from "../auth/Field";
 import styles from "./LocationBar.module.css";
+import { MY_PLACE_NAME } from "../../lib/geolocation";
 import { LocationForm } from "./LocationForm";
+import { MyPlaceButton } from "./MyPlaceButton";
 import { pointSchema } from "./schema";
 import type { useActiveLocation } from "./useActiveLocation";
 
@@ -19,7 +21,22 @@ export function LocationBar({ active, submitLabel = "Показати проль
   const remove = useDeleteLocation();
   const { location, saved, signedIn, selectSaved } = active;
   const current: Location | undefined = saved.find((x) => x.id === location.id);
-  const close = () => setMode("view");
+  const [found, setFound] = useState<{ lat: number; lon: number } | null>(null);
+  const close = () => {
+    setMode("view");
+    setFound(null);
+  };
+
+  // A found place becomes the active point; a signed-in user may then save it.
+  const onFound = (point: { lat: number; lon: number }) => {
+    if (!current) active.selectPoint(point);
+    if (signedIn) {
+      setFound(point);
+      setMode("create");
+    } else {
+      setFound(null);
+    }
+  };
 
   return (
     <div className={styles.bar}>
@@ -46,6 +63,11 @@ export function LocationBar({ active, submitLabel = "Показати проль
           <PointForm key={`${location.lat}:${location.lon}`} active={active} submitLabel={submitLabel} />
         )}
 
+        {mode === "view" && (
+          <div className={styles.actions}>
+            <MyPlaceButton onFound={onFound} />
+          </div>
+        )}
         {signedIn && mode === "view" && (
           <div className={styles.actions}>
             <button type="button" className={styles.button} onClick={() => setMode("create")}>
@@ -90,7 +112,8 @@ export function LocationBar({ active, submitLabel = "Показати проль
         <LocationForm
           key={mode === "edit" ? current?.id : "new"}
           location={mode === "edit" ? current : undefined}
-          initial={location}
+          initial={found ?? location}
+          defaultName={found ? MY_PLACE_NAME : undefined}
           onSaved={(id) => {
             selectSaved(id);
             close();

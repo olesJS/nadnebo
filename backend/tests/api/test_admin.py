@@ -107,7 +107,12 @@ def test_group_crud(api: TestClient, db: Session) -> None:
     ).json()
     assert (patched["is_active"], patched["celestrak_group"]) == (False, "starlink")
     assert api.delete(f"{URL}/groups/{group['id']}").status_code == 204
-    assert [g["code"] for g in api.get(f"{URL}/groups").json()] == ["stations", "visual"]
+    assert [g["code"] for g in api.get(f"{URL}/groups").json()] == [
+        "stations",
+        "visual",
+        "gnss",
+        "science",
+    ]
 
 
 def test_group_change_reschedules_only_that_group(api: TestClient, db: Session) -> None:

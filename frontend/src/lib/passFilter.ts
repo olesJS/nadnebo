@@ -2,3 +2,33 @@
 export function matchesMagnitude(mag: number | null, maxMag: number | null): boolean {
   return maxMag === null || mag === null || mag <= maxMag;
 }
+
+export const MIN_ELEVATIONS = [0, 20, 40, 60] as const;
+export type PassWindow = "today" | "3d" | "7d";
+export const PASS_WINDOWS: PassWindow[] = ["today", "3d", "7d"];
+const DAY_MS = 86_400_000;
+
+export function matchesElevation(maxEl: number, minEl: number): boolean {
+  return maxEl >= minEl;
+}
+
+/** Kyiv calendar date of an instant, `YYYY-MM-DD` (the zone comes from `Intl`, no fixed offset). */
+function kyivDate(d: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv" }).format(d);
+}
+
+/** "Today" is the Kyiv calendar day; "3 days" is the next 72 hours; "7 days" is everything. */
+export function matchesWindow(startAt: Date, window: PassWindow, now: Date): boolean {
+  if (window === "7d") return true;
+  if (window === "3d") return startAt.getTime() < now.getTime() + 3 * DAY_MS;
+  return kyivDate(startAt) === kyivDate(now);
+}
+
+export function parseWindow(value: string | null): PassWindow {
+  return (PASS_WINDOWS as string[]).includes(value ?? "") ? (value as PassWindow) : "7d";
+}
+
+export function parseMinElevation(value: string | null): number {
+  const n = Number(value);
+  return (MIN_ELEVATIONS as readonly number[]).includes(n) ? n : 0;
+}

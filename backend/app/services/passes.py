@@ -24,7 +24,7 @@ from app.astro_core.timescale import gmst82, julian_date
 from app.astro_core.track import Track, min_visible_magnitude, sample_track
 from app.core.errors import ApiError
 from app.models import Location, OrbitalElements, PassPrediction, Satellite
-from app.services import catalog
+from app.services import catalog, ical
 
 log = logging.getLogger(__name__)
 
@@ -62,8 +62,8 @@ def compute_cell(db: Session, cell: str, now: datetime) -> int:
     """Replace the cached passes of ``cell`` with a fresh 7-day search; returns the row count."""
     lat, lon = cell_center(cell)
     rows = [
-        (n, el)
-        for n, _, el in catalog.current_elements(db, None)
+        (sat.norad_id, el)
+        for sat, el in catalog.current_elements(db, None)
         if not is_stale(el.epoch, now)  # F1: elements older than 14 days are not predicted
     ]
     std_mags = {
@@ -236,3 +236,40 @@ def pass_track(db: Session, pass_id: int) -> tuple[PassPrediction, str, Track]:
         pred.set_at,
     )
     return pred, sat.name, track
+
+
+ZENITH_EL = 85.0  # degrees; above this a pass has no meaningful culmination azimuth
+
+
+def pass_calendar(db: Session, pass_id: int) -> str:
+    """The visible part of a cached pass as an .ics file; the place is the cache cell centre."""
+    pred, name, track = pass_track(db, pass_id)
+    start = pred.vis_start_at or pred.rise_at
+    end = pred.vis_end_at or pred.set_at
+    if pred.vis_start_at:
+        az_start, az_end = visible_azimuths(db, [pred])[pred.id]
+    else:
+        az_start, az_end = pred.rise_az, pred.set_az
+    culm_idx = int(np.argmin([abs((t - pred.culm_at).total_seconds()) for t in track.times]))
+    culm_az = float(np.degrees(track.az[culm_idx])) % 360
+    lat, lon = cell_center(pred.grid_cell)
+    # Near the zenith the azimuth is undefined, so it is not shown.
+    if pred.max_el > ZENITH_EL:
+        culm = f"Кульмінація: висота {pred.max_el:.0f}° (у зеніті)"
+    else:
+        culm = f"Кульмінація: азимут {culm_az:.0f}°, висота {pred.max_el:.0f}°"
+    mag = "невідома" if pred.min_magnitude is None else f"{pred.min_magnitude:.1f} mag"
+    lines = [
+        f"З'явиться: азимут {az_start:.0f}°",
+        culm,
+        f"Зникне: азимут {az_end:.0f}°",
+        f"Яскравість: {mag}",
+    ]
+    return ical.build_event(
+        uid=f"pass-{pred.id}@nadnebo",
+        start=start,
+        end=end,
+        summary=f"Проліт {name}",
+        description="\n".join(lines),
+        location=f"{lat:.1f}, {lon:.1f}",
+    )

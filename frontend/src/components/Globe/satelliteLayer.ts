@@ -196,6 +196,20 @@ export function createSatelliteLayer({ scene, globeRadius, getCoords, colors, sa
       }
     },
 
+    /** Canvas pixel of every satellite of `ids` (`null` when hidden behind the globe or not propagated). */
+    project(ids: number[], camera: Camera, width: number, height: number): Map<number, { x: number; y: number } | null> {
+      const wanted = new Set(ids);
+      const result = new Map<number, { x: number; y: number } | null>();
+      positions.forEach((world, i) => {
+        const id = satellites[i].noradId;
+        if (!wanted.has(id)) return;
+        if (!world || behindGlobe(camera.position, world, globeRadius)) return void result.set(id, null);
+        const ndc = world.clone().project(camera);
+        result.set(id, { x: ((ndc.x + 1) / 2) * width, y: ((1 - ndc.y) / 2) * height });
+      });
+      return result;
+    },
+
     /** NORAD id of the visible satellite nearest to a canvas pixel, or `null`. */
     pick(x: number, y: number, camera: Camera, width: number, height: number): number | null {
       let best: number | null = null;

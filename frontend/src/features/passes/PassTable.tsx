@@ -4,7 +4,11 @@ import { formatLocalDate, formatLocalTimeSeconds } from "../../lib/time";
 import styles from "./PassTable.module.css";
 import { ScrollRegion } from "../../components/ScrollRegion/ScrollRegion";
 
-type Props = { passes: Pass[]; selectedId: number | undefined; onSelect: (id: number) => void };
+type Props = {
+  passes: Pass[];
+  selectedId: number | undefined;
+  onSelect: (id: number) => void;
+};
 
 /** Visible passes (SPEC §3 М2). Time and azimuths describe the visible part, in Kyiv time. */
 export function PassTable({ passes, selectedId, onSelect }: Props) {
@@ -21,6 +25,7 @@ export function PassTable({ passes, selectedId, onSelect }: Props) {
             <th scope="col" className={styles.right}>
               mag
             </th>
+            <th scope="col" aria-label="Календар" />
           </tr>
         </thead>
         <tbody>
@@ -28,11 +33,22 @@ export function PassTable({ passes, selectedId, onSelect }: Props) {
             const start = new Date(p.vis_start_at);
             const selected = p.id === selectedId;
             return (
-              <tr key={p.id} className={selected ? styles.selected : undefined} onClick={() => onSelect(p.id)}>
+              <tr
+                key={p.id}
+                className={selected ? styles.selected : undefined}
+                onClick={() => onSelect(p.id)}
+              >
                 <td>
                   {/* The button makes the row reachable from the keyboard; the click bubbles up. */}
-                  <button type="button" className={styles.pick} aria-current={selected || undefined}>
-                    {formatLocalDate(start)} <span className={styles.time}>{formatLocalTimeSeconds(start)}</span>
+                  <button
+                    type="button"
+                    className={styles.pick}
+                    aria-current={selected || undefined}
+                  >
+                    {formatLocalDate(start)}{" "}
+                    <span className={styles.time}>
+                      {formatLocalTimeSeconds(start)}
+                    </span>
                   </button>
                 </td>
                 <td className={styles.name}>
@@ -47,6 +63,17 @@ export function PassTable({ passes, selectedId, onSelect }: Props) {
                   ) : (
                     formatMagnitude(p.min_magnitude).replace(" mag", "")
                   )}
+                </td>
+                <td>
+                  <a
+                    className={styles.calendar}
+                    href={`/api/v1/passes/${p.id}.ics`}
+                    download
+                    onClick={(e) => e.stopPropagation()}
+                    aria-label={`У календар: проліт ${p.name}`}
+                  >
+                    У календар
+                  </a>
                 </td>
               </tr>
             );

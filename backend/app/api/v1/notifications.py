@@ -16,6 +16,12 @@ def list_notifications(
     return notifications.list_notifications(db, user, unread)
 
 
+# Declared before the parametrised route so the path is never read as an id.
+@router.post("/read-all")
+def mark_all_read(db: DbSession, user: CurrentUser) -> dict[str, int]:
+    return {"updated": notifications.mark_all_read(db, user)}
+
+
 @router.patch("/{notification_id}/read")
 def mark_read(notification_id: int, db: DbSession, user: CurrentUser) -> NotificationOut:
     return notifications.mark_read(db, user, notification_id)

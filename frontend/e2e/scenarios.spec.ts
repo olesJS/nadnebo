@@ -69,6 +69,20 @@ test("1. guest: globe and time slider", async ({ page }) => {
   for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
   await expect(slider).toHaveAttribute("aria-valuetext", /^\+1 год/);
   await expect(page.getByRole("heading", { name: /^Над горизонтом о \d\d:\d\d/ })).toBeVisible();
+
+  // Filters: kept in the URL, the same state in a new tab.
+  const filters = page.getByRole("search", { name: "Фільтри супутників" });
+  await filters.getByRole("combobox", { name: "Орбіта" }).selectOption("GEO");
+  await expect(page).toHaveURL(/orbit=GEO/);
+  const count = filters.getByRole("status");
+  await expect(count).toContainText(/показано \d+ з \d+/);
+  const geoText = await count.textContent();
+  await page.reload();
+  await expect(count).toHaveText(geoText!);
+  const copy = await page.context().newPage();
+  await copy.goto(page.url());
+  await expect(copy.getByRole("search", { name: "Фільтри супутників" }).getByRole("combobox", { name: "Орбіта" })).toHaveValue("GEO");
+  await copy.close();
 });
 
 test("2. guest: passes and sky dome for coordinates", async ({ page }) => {
@@ -184,6 +198,12 @@ test("5. registration, waitlist, cancellation and promotion", async ({ browser }
   await expect(b.getByText(/^Ви записані\./)).toBeVisible();
   const unread = await (await memberB.request.get("/api/v1/notifications?unread=1")).json();
   expect(unread.map((n: { title: string }) => n.title)).toContain("Вас переведено з листа очікування");
+
+  // «Прочитати все» in the bell clears the list.
+  await b.getByRole("button", { name: /^Сповіщення/ }).click();
+  await b.getByRole("menuitem", { name: "Прочитати все" }).click();
+  await expect(b.getByText("Нових сповіщень немає.")).toBeVisible();
+  expect(await (await memberB.request.get("/api/v1/notifications?unread=1")).json()).toEqual([]);
 });
 
 test("6. gear booking and an overlapping attempt", async () => {
@@ -267,6 +287,24 @@ test("8. admin: orbit import, model coefficient, club report", async () => {
   expect(runs.length).toBeGreaterThan(0);
   for (const r of runs) expect(["ok", "skipped"]).toContain(r.status);
   await expect(page.getByRole("region", { name: "Журнал імпорту" })).toContainText(runs[0].source);
+
+  // A featured satellite gets a permanent label on the globe.
+  await page.getByRole("button", { name: "Супутники", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Назва або NORAD" }).or(page.getByRole("textbox", { name: "Назва або NORAD" })).fill("25544");
+  await page.getByRole("button", { name: "Знайти" }).click();
+  const featured = page.getByRole("checkbox", { name: /^Рекомендований: ISS/ });
+  const wasFeatured = await featured.isChecked();
+  if (!wasFeatured) {
+    await featured.click(); // controlled by the server state: it flips after the response
+    await expect(featured).toBeChecked();
+  }
+  const globe = await admin!.newPage();
+  await globe.goto("/?featured=1");
+  await expect(globe.getByRole("search", { name: "Фільтри супутників" }).getByRole("status")).toHaveText(/показано [1-9]\d* з/);
+  if (!wasFeatured) {
+    await featured.click();
+    await expect(featured).not.toBeChecked();
+  }
 
   const night = await organizer!.newPage();
   const before = await lightFactor(night);

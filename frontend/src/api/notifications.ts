@@ -36,3 +36,11 @@ export function useMarkRead() {
     onSettled: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
   });
 }
+
+export function useMarkAllRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiFetch<{ updated: number }>("/notifications/read-all", "POST"),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
+  });
+}

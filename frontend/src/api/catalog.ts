@@ -3,7 +3,17 @@ import type { OMMJsonObject } from "satellite.js";
 import { apiFetch } from "./client";
 
 /** Newest element set of one satellite (`GET /elements/current`). */
-export type CurrentElement = { norad_id: number; name: string; epoch: string; omm: OMMJsonObject };
+export type OrbitType = "LEO" | "MEO" | "GEO" | "HEO";
+
+export type CurrentElement = {
+  norad_id: number;
+  name: string;
+  epoch: string;
+  omm: OMMJsonObject;
+  orbit_type: OrbitType;
+  is_featured: boolean;
+  groups: string[];
+};
 
 type CurrentElements = { group: string | null; count: number; items: CurrentElement[] };
 

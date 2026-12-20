@@ -29,6 +29,7 @@ from app.models import (
     Notification,
     Observation,
     Satellite,
+    SatelliteGroup,
     User,
 )
 from app.models.enums import (
@@ -67,6 +68,24 @@ def _local(day: datetime, hour: int, minute: int = 0) -> datetime:
     kyiv_day = day.astimezone(KYIV)
     local = kyiv_day.replace(hour=hour, minute=minute, second=0, microsecond=0)
     return local.astimezone(UTC)
+
+
+# Groups added after the first release; the same rows the migration inserts (SPEC §4).
+EXTRA_GROUPS = [
+    ("gnss", "Навігаційні (GNSS)"),
+    ("science", "Наукові"),
+]
+
+
+def ensure_groups(db: Session) -> list[str]:
+    """Add the extra CelesTrak groups when missing; returns the codes added."""
+    added = []
+    for code, title in EXTRA_GROUPS:
+        if db.scalar(select(SatelliteGroup.id).where(SatelliteGroup.code == code)) is None:
+            db.add(SatelliteGroup(code=code, title=title, celestrak_group=code, refresh_hours=12))
+            added.append(code)
+    db.commit()
+    return added
 
 
 def ensure_admin(db: Session) -> str:
@@ -446,6 +465,7 @@ def main() -> int:
     now = datetime.now(UTC)
     with SessionLocal() as db:
         print(f"admin {settings.admin_email}: {ensure_admin(db)}")
+        print(f"groups added: {', '.join(ensure_groups(db)) or 'none'}")
         if db.scalar(select(Club.id).where(Club.name == CLUB_NAME)) is not None:
             print(f"demo data already present (club «{CLUB_NAME}»); nothing to add")
             return 0

@@ -45,6 +45,7 @@ export function SatelliteCard({ satellite, at, onClose }: Props) {
         <Item label="Висота" value={state ? `${whole.format(state.altKm)} км` : "—"} />
         <Item label="Швидкість" value={state ? `${twoDigits.format(state.speedKmS)} км/с` : "—"} />
         <Item label="Зона видимості" value={state ? `${whole.format(footprintRadiusKm(state.altKm))} км` : "—"} />
+        <Item label="Тип орбіти" value={satellite.orbitType} />
         <Item label="Нахил" value={`${twoDigits.format(satellite.inclinationDeg)}°`} />
         <Item label="Період" value={`${oneDigit.format(satellite.periodMin)} хв`} />
         <Item label="Вік даних" value={formatAge(elementsAgeDays(satellite.epoch, at))} />

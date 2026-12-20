@@ -255,3 +255,16 @@ def _event_columns() -> dict:
     body["starts_at"] = START
     body["ends_at"] = START + timedelta(hours=3)
     return body
+
+
+def test_event_ics(api: TestClient, db: Session) -> None:
+    _, event_id = setup_event(api, db, 2)
+    api.post("/api/v1/auth/logout")  # the file is as public as the event itself
+    resp = api.get(f"{EVENTS}/{event_id}.ics")
+    assert resp.status_code == 200 and resp.headers["content-type"].startswith("text/calendar")
+    body = resp.content.decode()
+    assert "SUMMARY:Спостереження МКС\r\n" in body
+    assert f"UID:event-{event_id}@nadnebo\r\n" in body
+    assert "LOCATION:Високий Замок (49.84861\\, 24.03917)\r\n" in body
+    assert f"DTSTART:{START.astimezone(UTC).strftime('%Y%m%dT%H%M%SZ')}\r\n" in body
+    assert api.get(f"{EVENTS}/999999999.ics").status_code == 404

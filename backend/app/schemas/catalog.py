@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -38,6 +38,7 @@ class ElementsOut(BaseModel):
 
 
 class SatelliteDetail(SatelliteOut):
+    orbit_type: Literal["LEO", "MEO", "GEO", "HEO"] | None
     std_mag_source: str | None
     description: str | None
     elements: ElementsOut | None
@@ -48,6 +49,9 @@ class CurrentElement(BaseModel):
     name: str
     epoch: datetime
     omm: dict[str, Any]
+    orbit_type: Literal["LEO", "MEO", "GEO", "HEO"]
+    is_featured: bool
+    groups: list[str]
 
 
 class CurrentElements(BaseModel):

@@ -22,6 +22,7 @@ from app.schemas.events import (
     MyRegistration,
     RegistrationOut,
 )
+from app.services import ical
 
 # Statuses that hold a seat: attendance marks keep the seat of a registered user.
 SEAT_HOLDING = (
@@ -301,3 +302,16 @@ def mark_attendance(db: Session, event_id: int, marks: list[AttendanceMark]) -> 
     for mark in marks:
         regs[mark.user_id].status = mark.status
     db.commit()
+
+
+def event_calendar(db: Session, event_id: int) -> str:
+    """The event as an .ics file (SPEC §3 М11)."""
+    event = get_event(db, event_id)
+    return ical.build_event(
+        uid=f"event-{event.id}@nadnebo",
+        start=event.starts_at,
+        end=event.ends_at,
+        summary=event.title,
+        description=event.description,
+        location=f"{event.place_name} ({float(event.lat):.5f}, {float(event.lon):.5f})",
+    )

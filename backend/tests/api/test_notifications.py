@@ -67,6 +67,28 @@ def test_mark_read_removes_from_unread_and_keeps_first_time(api: TestClient, db:
     assert api.patch(f"{URL}/{first}/read").json()["read_at"] == read_at
 
 
+def test_read_all_marks_only_own_unread(api: TestClient, db: Session) -> None:
+    user = sign_in(api, db, "a@example.com")
+    other = make_user(db, "b@example.com")
+    first = add(db, user, "first")
+    add(db, user, "second", minutes=5)
+    add(db, other, "not mine")
+    api.patch(f"{URL}/{first}/read")
+
+    response = api.post(f"{URL}/read-all")
+    assert response.status_code == 200
+    assert response.json() == {"updated": 1}
+    assert titles(api, "?unread=1") == []
+    assert len(titles(api)) == 2
+    assert api.post(f"{URL}/read-all").json() == {"updated": 0}
+    foreign = db.query(Notification).filter(Notification.user_id == other.id).one()
+    assert foreign.read_at is None
+
+
+def test_read_all_guest_gets_401(api: TestClient) -> None:
+    assert api.post(f"{URL}/read-all").status_code == 401
+
+
 def test_cannot_mark_foreign_or_missing(api: TestClient, db: Session) -> None:
     other = make_user(db, "b@example.com")
     note = add(db, other, "not mine")
