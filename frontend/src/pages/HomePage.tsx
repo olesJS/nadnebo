@@ -4,13 +4,21 @@ import { useCurrentElements } from "../api/catalog";
 import { useSubsolarPoint } from "../api/sky";
 import { Globe } from "../components/Globe/Globe";
 import { SatelliteCard } from "../components/SatelliteCard/SatelliteCard";
-import { applyGlobeFilter, parseGlobeFilter, writeGlobeFilter, type GlobeFilter } from "../lib/globeFilter";
+import {
+  applyGlobeFilter,
+  isFiltered,
+  NO_FILTER,
+  parseGlobeFilter,
+  writeGlobeFilter,
+  type GlobeFilter,
+} from "../lib/globeFilter";
 import { AboveHorizon } from "../features/home/AboveHorizon";
 import { GlobeFilters } from "../features/home/GlobeFilters";
 import { NextPass } from "../features/home/NextPass";
 import { TimeControls } from "../features/home/TimeControls";
 import { useSimClock } from "../features/home/useSimClock";
 import { useActiveLocation } from "../features/locations/useActiveLocation";
+import { newestPastEpoch } from "../lib/epoch";
 import { trackedSatellites } from "../lib/orbit";
 import { formatUtcStamp } from "../lib/time";
 import styles from "./HomePage.module.css";
@@ -23,9 +31,11 @@ export function HomePage() {
   const sun = useSubsolarPoint(sunAt);
   const elements = useCurrentElements();
   const satellites = useMemo(() => trackedSatellites(elements.data ?? []), [elements.data]);
+  // Freshness of the data: an epoch CelesTrak dated ahead (high orbits) is not "newer" than now.
+  const [openedAt] = useState(() => new Date());
   const newestEpoch = useMemo(
-    () => satellites.reduce<Date | null>((max, s) => (max && max > s.epoch ? max : s.epoch), null),
-    [satellites],
+    () => newestPastEpoch(satellites.map((s) => s.epoch), openedAt),
+    [satellites, openedAt],
   );
   const [params, setParams] = useSearchParams();
   const filter = useMemo(() => parseGlobeFilter(params), [params]);
@@ -88,6 +98,11 @@ export function HomePage() {
         {ready && <NextPass lat={location.lat} lon={location.lon} locationName={location.name} now={clock.realNow} />}
         <AboveHorizon
           satellites={satellites}
+          shown={shown}
+          minEl={filter.minEl}
+          onMinEl={(minEl) => changeFilter({ ...filter, minEl })}
+          filtered={isFiltered(filter) || filter.minEl > 0}
+          onReset={() => changeFilter(NO_FILTER)}
           observer={location}
           locationName={location.name}
           at={clock.now}

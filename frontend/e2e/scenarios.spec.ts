@@ -69,6 +69,17 @@ test("1. guest: globe and time slider", async ({ page }) => {
   for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
   await expect(slider).toHaveAttribute("aria-valuetext", /^\+1 год/);
   await expect(page.getByRole("heading", { name: /^Над горизонтом о \d\d:\d\d/ })).toBeVisible();
+  // "Зараз" returns to the real time and is disabled there.
+  const live = page.getByRole("button", { name: "Зараз", exact: true });
+  await live.click();
+  await expect(slider).toHaveAttribute("aria-valuetext", /^зараз/);
+  await expect(live).toBeDisabled();
+  await expect(page.getByRole("heading", { name: /^Над горизонтом зараз/ })).toBeVisible();
+  await page.getByRole("button", { name: "Пауза" }).click();
+  for (let i = 0; i < 12; i++) await slider.press("ArrowLeft");
+  await live.click();
+  await expect(slider).toHaveAttribute("aria-valuetext", /^зараз/);
+  await expect(page.getByRole("button", { name: "Пауза" })).toBeVisible();
 
   // Filters: kept in the URL, the same state in a new tab.
   const filters = page.getByRole("search", { name: "Фільтри супутників" });
@@ -83,6 +94,21 @@ test("1. guest: globe and time slider", async ({ page }) => {
   await copy.goto(page.url());
   await expect(copy.getByRole("search", { name: "Фільтри супутників" }).getByRole("combobox", { name: "Орбіта" })).toHaveValue("GEO");
   await copy.close();
+
+  // The table above the horizon follows the same filters, plus a minimum elevation; "N з M" counts it.
+  const sky = page.getByRole("region", { name: /^Над горизонтом/ });
+  const skyCount = sky.getByRole("status");
+  await expect(skyCount).toHaveText(/^\d+ з \d+$/);
+  await filters.getByRole("combobox", { name: "Орбіта" }).selectOption("");
+  await sky.getByRole("combobox", { name: "Висота від" }).selectOption("30");
+  await expect(page).toHaveURL(/minEl=30/);
+  await filters.getByRole("searchbox", { name: "Пошук" }).fill("немає-такого");
+  await expect(page).toHaveURL(/q=/);
+  await expect(skyCount).toHaveText(/^0 з [1-9]\d*$/);
+  await expect(sky.getByText("За цими фільтрами нічого немає.")).toBeVisible();
+  await sky.getByRole("button", { name: "Скинути фільтри" }).click();
+  await expect(page).not.toHaveURL(/minEl=|q=|orbit=/);
+  await expect(filters.getByRole("searchbox", { name: "Пошук" })).toHaveValue("");
 });
 
 test("2. guest: passes and sky dome for coordinates", async ({ page }) => {
@@ -96,6 +122,21 @@ test("2. guest: passes and sky dome for coordinates", async ({ page }) => {
   await expect(firstPass).toBeVisible({ timeout: 60_000 });
   await firstPass.getByRole("button").click();
   await expect(page.getByRole("img", { name: /^Карта неба над локацією .* з траєкторією прольоту/ })).toBeVisible();
+
+  // Group (LEO groups only) and search by name or NORAD; kept in the URL, counted, reset at once.
+  const list = page.getByRole("region", { name: "Видимі прольоти", exact: true });
+  const group = list.getByRole("combobox", { name: "Група:" });
+  await expect(group.locator("option", { hasText: "Навігаційні (GNSS)" })).toHaveCount(0);
+  await group.selectOption("stations");
+  await expect(page).toHaveURL(/group=stations/);
+  await expect(list.getByRole("status")).toHaveText(/^\d+ з [1-9]\d*$/);
+  await list.getByRole("searchbox", { name: "Пошук:" }).fill("немає-такого");
+  await expect(page).toHaveURL(/q=/);
+  await expect(list.getByRole("status")).toHaveText(/^0 з /);
+  await expect(list.getByText("За цими фільтрами прольотів немає.")).toBeVisible();
+  await list.getByRole("button", { name: "Скинути фільтри" }).first().click();
+  await expect(page).not.toHaveURL(/group=|q=/);
+  await expect(list.getByRole("row").nth(1)).toBeVisible();
 });
 
 test("3. registration, saved location, night index", async ({ browser }) => {
@@ -344,4 +385,18 @@ test("9. night mode, kept after reload, phone width", async () => {
   await page.goto(`/events/${eventId}`);
   await expect(page.getByRole("heading", { level: 1, name: EVENT })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+
+  // On a phone the filters fold into "Фільтри"; opened, they still fit the screen.
+  for (const [url, region] of [
+    ["/passes", page.getByRole("region", { name: "Видимі прольоти", exact: true })],
+    ["/", page.getByRole("search", { name: "Фільтри супутників" })],
+  ] as const) {
+    await page.goto(url);
+    const fold = region.getByRole("button", { name: /^Фільтри/ });
+    await expect(fold).toHaveAttribute("aria-expanded", "false");
+    await expect(region.getByRole("combobox", { name: /^Група/ })).toBeHidden();
+    await fold.click();
+    await expect(region.getByRole("combobox", { name: /^Група/ })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+  }
 });

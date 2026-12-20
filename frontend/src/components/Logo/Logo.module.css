@@ -1,0 +1,24 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--fs-15);
+  letter-spacing: 3px;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+/* About the height of the capitals; it never shrinks on a phone. */
+.mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.logo:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}

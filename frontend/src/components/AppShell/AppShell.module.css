@@ -39,15 +39,6 @@
   min-height: 56px;
 }
 
-.logo {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: var(--fs-15);
-  letter-spacing: 3px;
-  text-decoration: none;
-  color: var(--ink);
-}
-
 .nav {
   display: flex;
   gap: var(--sp-22);

@@ -21,6 +21,13 @@ export function localZoneAbbr(d: Date): string {
   return localZoneName.formatToParts(d).find((p) => p.type === "timeZoneName")?.value ?? "";
 }
 
+/** Zone labels for an interval: one at the end if both moments share it ("22:00–02:00 EET"),
+ * else each moment its own ("00:00 EET–06:00 EEST" on the night the clocks change). */
+export function intervalZones(start: Date, end: Date): { start: string; end: string } {
+  const [a, b] = [localZoneAbbr(start), localZoneAbbr(end)];
+  return a === b ? { start: "", end: b } : { start: a, end: b };
+}
+
 const localHms = new Intl.DateTimeFormat("uk-UA", {
   timeZone: LOCAL_TZ,
   hour: "2-digit",

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Checkbox } from "../../components/Checkbox/Checkbox";
 import { useCreateGroup, useDeleteGroup, useGroups, useUpdateGroup, type Group } from "../../api/admin";
 import shared from "../clubs/clubs.module.css";
 import { ConfirmDelete } from "../clubs/ConfirmDelete";
@@ -45,8 +46,7 @@ function Row({ group, update, remove }: RowProps) {
       </td>
       <td className={shared.num}>{group.satellite_count}</td>
       <td className={shared.action}>
-        <input
-          type="checkbox"
+        <Checkbox
           aria-label={`Активна: ${group.code}`}
           checked={group.is_active}
           disabled={update.isPending}

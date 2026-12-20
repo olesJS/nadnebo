@@ -20,6 +20,16 @@
   cursor: pointer;
 }
 
+.play:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.play:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .scrub {
   display: flex;
   flex: 1 1 240px;

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { footprintRadiusKm } from "../../lib/footprint";
-import { elementsAgeDays, isStale, stateAt, type TrackedSatellite } from "../../lib/orbit";
+import { formatElementsAge } from "../../lib/epoch";
+import { isStale, stateAt, type TrackedSatellite } from "../../lib/orbit";
 import styles from "./SatelliteCard.module.css";
 
 type Props = {
@@ -15,11 +16,6 @@ const number = (digits: number) =>
 const whole = number(0);
 const oneDigit = number(1);
 const twoDigits = number(2);
-
-function formatAge(days: number): string {
-  const hours = Math.max(0, Math.round(days * 24));
-  return hours < 48 ? `${hours} год` : `${oneDigit.format(days)} доби`;
-}
 
 /** Card of the satellite clicked on the globe (SPEC §3 М1). */
 export function SatelliteCard({ satellite, at, onClose }: Props) {
@@ -48,7 +44,7 @@ export function SatelliteCard({ satellite, at, onClose }: Props) {
         <Item label="Тип орбіти" value={satellite.orbitType} />
         <Item label="Нахил" value={`${twoDigits.format(satellite.inclinationDeg)}°`} />
         <Item label="Період" value={`${oneDigit.format(satellite.periodMin)} хв`} />
-        <Item label="Вік даних" value={formatAge(elementsAgeDays(satellite.epoch, at))} />
+        <Item label="Вік даних" value={formatElementsAge(satellite.epoch, at)} />
       </dl>
       {stale && <p className={styles.stale}>Орбітальні дані застарілі (понад 14 діб): положення неточне.</p>}
     </aside>

@@ -9,10 +9,11 @@ type Props = { lat: number; lon: number; locationName: string; now: Date };
 
 const SAME_MOMENT_MS = 60_000;
 
-/** Earliest pass that is still visible after `now`; the ISS wins over objects flying with it. */
+/** Earliest pass that is still visible after `now`; the ISS wins over objects flying with it.
+ * Objects of unknown brightness are skipped: they are usually too faint to see. */
 function nextVisible(passes: Pass[], now: Date): Pass | undefined {
   const upcoming = passes
-    .filter((p) => Date.parse(p.vis_end_at) > now.getTime())
+    .filter((p) => p.min_magnitude !== null && Date.parse(p.vis_end_at) > now.getTime())
     .sort((a, b) => Date.parse(a.vis_start_at) - Date.parse(b.vis_start_at));
   const first = upcoming[0];
   if (!first) return undefined;

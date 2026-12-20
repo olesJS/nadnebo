@@ -9,6 +9,13 @@
   font-size: var(--fs-13);
 }
 
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+
 .field,
 .check {
   display: flex;
@@ -46,4 +53,35 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-12);
+}
+
+/* A phone: the filters fold into "Фільтри" (FilterPanel); opened, one per line at full width. */
+@media (max-width: 720px) {
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fields {
+    align-items: stretch;
+  }
+
+  .reset {
+    align-self: flex-start;
+  }
+
+  .field {
+    justify-content: space-between;
+  }
+
+  .field select,
+  .field input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  .count {
+    margin-left: 0;
+  }
 }

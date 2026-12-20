@@ -44,7 +44,16 @@
   font-size: var(--fs-13);
 }
 
-.filter select {
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+.filter select,
+.filter input {
   height: var(--control-h);
   padding: 0 var(--sp-2);
   background: var(--surface);
@@ -52,6 +61,17 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   font: inherit;
+}
+
+.filter input {
+  width: 160px;
+}
+
+.count {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-12);
 }
 
 .hint {
@@ -103,6 +123,37 @@
   cursor: pointer;
 }
 
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-18);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-13);
+}
+
+.more span {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.more button {
+  min-height: var(--control-h);
+  padding: 0 var(--sp-14);
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+.more button:hover {
+  border-color: var(--accent);
+}
+
 .model {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -120,4 +171,37 @@
 
 .model dd {
   margin: 0;
+}
+
+/* Wide screens: the filters sit in the heading row as before. */
+.filters {
+  display: contents;
+}
+
+/* A phone: the filters fold into "Фільтри" (FilterPanel); opened, one per line at full width. */
+@media (max-width: 720px) {
+  .head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters {
+    display: flex;
+    gap: var(--sp-2);
+  }
+
+  .filter {
+    justify-content: space-between;
+  }
+
+  .reset {
+    align-self: flex-start;
+  }
+
+  .filter select,
+  .filter input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
 }

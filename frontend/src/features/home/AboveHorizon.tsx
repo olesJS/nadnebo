@@ -1,11 +1,20 @@
 import { useMemo } from "react";
 import type { Observer } from "../../lib/lookAngles";
+import { HORIZON_MIN_ELEVATIONS, horizonRows } from "../../lib/globeFilter";
 import { aboveHorizon, type TrackedSatellite } from "../../lib/orbit";
 import { formatLocalTime } from "../../lib/time";
 import styles from "./SidePanel.module.css";
 
 type Props = {
+  /** Every tracked object: the "of M" count. */
   satellites: TrackedSatellite[];
+  /** Objects left by the globe filters. */
+  shown: TrackedSatellite[];
+  minEl: number;
+  onMinEl: (minEl: number) => void;
+  /** Whether any filter (globe or table) is on; then an empty table offers a reset. */
+  filtered: boolean;
+  onReset: () => void;
   observer: Observer;
   locationName: string;
   at: Date;
@@ -14,20 +23,51 @@ type Props = {
   onSelect: (noradId: number) => void;
 };
 
-/** Objects above the horizon at the shown moment; also the keyboard way to pick a satellite. */
-export function AboveHorizon({ satellites, observer, locationName, at, isLive, selectedId, onSelect }: Props) {
+/** Objects above the horizon at the shown moment, under the globe filters and a minimum elevation;
+ * also the keyboard way to pick a satellite. */
+export function AboveHorizon(props: Props) {
+  const { satellites, shown, minEl, onMinEl, filtered, onReset } = props;
+  const { observer, locationName, at, isLive, selectedId, onSelect } = props;
   const time = at.getTime();
-  const rows = useMemo(() => aboveHorizon(satellites, observer, new Date(time)), [satellites, observer, time]);
+  // One propagation of every object: the total is counted before the filters.
+  const sky = useMemo(() => aboveHorizon(satellites, observer, new Date(time)), [satellites, observer, time]);
+  const rows = useMemo(() => horizonRows(sky, shown, minEl), [sky, shown, minEl]);
 
   return (
     <section className={styles.section} aria-labelledby="above-horizon">
       <h2 id="above-horizon" className="label">
         Над горизонтом {isLive ? "зараз" : `о ${formatLocalTime(at)}`} · {locationName}
-        {satellites.length > 0 && <span className="mono"> · {rows.length}</span>}
       </h2>
+      {satellites.length > 0 && (
+        <div className={styles.tools}>
+          <label className={styles.minEl}>
+            Висота від
+            <select value={minEl} onChange={(e) => onMinEl(Number(e.target.value))}>
+              {HORIZON_MIN_ELEVATIONS.map((v) => (
+                <option key={v} value={v}>
+                  {v}°
+                </option>
+              ))}
+            </select>
+          </label>
+          <span className={styles.count} role="status">
+            {rows.length} з {sky.length}
+          </span>
+        </div>
+      )}
       {satellites.length === 0 && <p className={styles.note}>Таблиця з'явиться разом з орбітальними даними.</p>}
-      {satellites.length > 0 && rows.length === 0 && (
+      {satellites.length > 0 && sky.length === 0 && (
         <p className={styles.note}>Над горизонтом немає об'єктів із вибірки. Перемістіть повзунок часу.</p>
+      )}
+      {sky.length > 0 && rows.length === 0 && (
+        <p className={styles.note}>
+          За цими фільтрами нічого немає.{" "}
+          {filtered && (
+            <button type="button" className={styles.reset} onClick={onReset}>
+              Скинути фільтри
+            </button>
+          )}
+        </p>
       )}
       {rows.length > 0 && (
         <div className={styles.tableBox}>

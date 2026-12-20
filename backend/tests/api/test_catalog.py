@@ -87,7 +87,7 @@ def test_satellite_detail(api: TestClient, catalog_data: None) -> None:
     body = api.get("/api/v1/satellites/25544").json()
     assert body["name"] == "ISS (ZARYA)"
     assert body["elements"]["epoch"].startswith("2026-12-09T10:00:00")
-    assert body["orbit_type"] == "LEO" and body["is_featured"] is False
+    assert body["orbit_type"] == "LEO" and body["is_featured"] is True  # featured by default
     no_elements = api.get("/api/v1/satellites/20580").json()
     assert no_elements["elements"] is None and no_elements["orbit_type"] is None
     resp = api.get("/api/v1/satellites/1")
@@ -100,7 +100,7 @@ def test_current_elements_latest_per_group(api: TestClient, catalog_data: None) 
     iss = next(i for i in body["items"] if i["norad_id"] == 25544)
     assert iss["epoch"].startswith("2026-12-09T10:00:00")
     assert iss["omm"]["NORAD_CAT_ID"] == 25544
-    assert iss["orbit_type"] == "LEO" and iss["is_featured"] is False
+    assert iss["orbit_type"] == "LEO" and iss["is_featured"] is True  # featured by default
     assert "stations" in iss["groups"]
     # HST has no elements, so only two satellites exist across all groups
     assert api.get("/api/v1/elements/current").json()["count"] == 2

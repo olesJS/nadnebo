@@ -41,6 +41,8 @@ STATUS_UK = {
 }
 # People who hold a seat: still registered, or marked after the event.
 SEATED = (RegistrationStatus.registered, RegistrationStatus.attended, RegistrationStatus.no_show)
+# Report months the UI offers too (`min`/`max` of the month field)
+MIN_YEAR, MAX_YEAR = 2000, 2100
 
 
 def parse_month(value: str) -> tuple[datetime, datetime]:
@@ -48,6 +50,9 @@ def parse_month(value: str) -> tuple[datetime, datetime]:
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", value):
         raise ApiError(422, "invalid_month", "Місяць має бути у форматі РРРР-ММ")
     year, month = int(value[:4]), int(value[5:])
+    if not MIN_YEAR <= year <= MAX_YEAR:
+        message = f"Рік звіту має бути від {MIN_YEAR} до {MAX_YEAR}"
+        raise ApiError(422, "month_out_of_range", message)
     start = datetime(year, month, 1, tzinfo=LOCAL_TZ)
     end = datetime(year + month // 12, month % 12 + 1, 1, tzinfo=LOCAL_TZ)
     return start.astimezone(UTC), end.astimezone(UTC)

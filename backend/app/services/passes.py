@@ -1,10 +1,10 @@
 """Pass cache and queries (SPEC §5 "Кеш прольотів", F10).
 
-Passes are computed for the centre of a 0.1° grid cell at sea level and stored in
-`pass_predictions`. A cell is recomputed (a) after an orbit import, for cells that hold a
-location, and (b) on demand for a guest when its cache is older than 6 h. One process-wide lock
-serialises computations (the backend is a single process) so concurrent requests for the same
-cell compute once.
+Passes are computed for LEO objects only (F16) for the centre of a 0.1° grid cell at sea
+level; the visible ones are stored in `pass_predictions`. A cell is recomputed (a) after an
+orbit import, for cells that hold a location, and (b) on demand for a guest when its cache is
+older than 6 h. One process-wide lock serialises computations (the backend is a single process)
+so concurrent requests for the same cell compute once.
 """
 
 import logging
@@ -14,7 +14,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import delete, func, insert, or_, select
 from sqlalchemy.orm import Session
 
 from app.astro_core.frames import look_angles, teme_to_ecef
@@ -65,6 +65,8 @@ def compute_cell(db: Session, cell: str, now: datetime) -> int:
         (sat.norad_id, el)
         for sat, el in catalog.current_elements(db, None)
         if not is_stale(el.epoch, now)  # F1: elements older than 14 days are not predicted
+        # F16: only LEO objects make naked-eye passes; MEO/GEO/HEO stay on the globe only.
+        and catalog.orbit_type_of(el) == "LEO"
     ]
     std_mags = {
         n: None if m is None else float(m)
@@ -89,11 +91,15 @@ def compute_cell(db: Session, cell: str, now: datetime) -> int:
         now,
         MAX_HORIZON,
     )
+    # Lists, tracks and F15 use visible passes only, so invisible ones are not stored; a cell
+    # without any visible pass (e.g. a polar summer) keeps one so its cache time is known.
+    visible = [p for p in found if p.vis_start_at is not None and p.vis_end_at is not None]
     predictions = []
-    for p in found:
+    for p in visible or found[:1]:
         sat, el = satrecs[p.norad_id]
         min_mag = None
-        if p.vis_start_at is not None and p.vis_end_at is not None:
+        # Without a standard magnitude (F11) every sample is unknown: skip the track.
+        if std_mags[p.norad_id] is not None and p.vis_start_at and p.vis_end_at:
             track = sample_track(
                 sat,
                 std_mags[p.norad_id],
@@ -105,7 +111,7 @@ def compute_cell(db: Session, cell: str, now: datetime) -> int:
             )
             min_mag = min_visible_magnitude(track)
         predictions.append(
-            PassPrediction(
+            dict(
                 grid_cell=cell,
                 norad_id=p.norad_id,
                 elements_id=el.id,
@@ -122,7 +128,8 @@ def compute_cell(db: Session, cell: str, now: datetime) -> int:
             )
         )
     db.execute(delete(PassPrediction).where(PassPrediction.grid_cell == cell))
-    db.add_all(predictions)
+    if predictions:  # Core bulk insert: thousands of rows, no ORM identity bookkeeping
+        db.execute(insert(PassPrediction), predictions)
     db.commit()
     return len(predictions)
 
