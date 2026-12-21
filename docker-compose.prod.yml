@@ -1,0 +1,24 @@
+# Local production stack for the public demo: `make prod-up`, then `make tunnel`.
+# Overlays docker-compose.yml in the same Compose project, so `backend` is the same service:
+# starting prod replaces the dev backend container instead of adding a second one
+# (exactly one backend process may run: the in-process scheduler imports from CelesTrak).
+services:
+  backend:
+    environment:
+      COOKIE_SECURE: "true"
+    # Behind Caddy: take the client IP from X-Forwarded-For (the backend is reachable only via Caddy).
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips=*
+    # Code comes from the image; runtime data is shared with dev:
+    # the same `media` volume (photos) and the same backend/data dir (DE421 ephemeris).
+    volumes: !override
+      - media:/data/media
+      - ./backend/data:/app/data
+    ports: !reset []
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
