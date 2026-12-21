@@ -1,4 +1,4 @@
-.PHONY: up down logs prod-up prod-down prod-logs tunnel migrate revision test lint import seed ephemeris fe-install fe-dev fe-check e2e check sky-data textures accuracy deploy
+.PHONY: up down logs prod-up prod-down prod-logs tunnel reset-passwords migrate revision test lint import seed ephemeris fe-install fe-dev fe-check e2e check sky-data textures accuracy deploy
 
 DC := docker compose
 BE := $(DC) run --rm backend
@@ -18,9 +18,7 @@ logs:
 PROD := $(DC) -f docker-compose.yml -f docker-compose.prod.yml
 
 prod-up:
-	@secret="$$(grep -E '^JWT_SECRET=' .env | cut -d= -f2-)"; \
-	case "$$secret" in ""|generate-with-*|dev-insecure-secret) \
-	  echo "JWT_SECRET in .env is a placeholder; set it first: openssl rand -hex 32"; exit 1;; esac
+	@scripts/check-prod-env.sh
 	@if [ -n "$$($(DC) ps -q backend)" ]; then \
 	  echo "A backend is running: replacing it with the production one (only one may run)."; fi
 	$(PROD) up -d --build
@@ -57,6 +55,10 @@ import:
 
 seed:
 	$(BE) python -m app.seed
+
+# After changing .env: admin password from ADMIN_PASSWORD, demo accounts' from DEMO_PASSWORD
+reset-passwords:
+	$(BE) python -m app.reset_passwords
 
 # One-time: JPL DE421 (~17 MB) for the Moon in the night index -> backend/data/ephemeris/
 ephemeris:
