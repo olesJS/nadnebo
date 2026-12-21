@@ -1,103 +1,83 @@
-# НадНебо
+# NadNebo
 
-Вебсистема відстеження штучних супутників Землі та планування астрономічних спостережень. Курсова робота з дисципліни «Вебтехнології та розробка вебзастосувань».
+A web app that tracks Earth satellites and helps you plan sky observations.
 
-Гість бачить глобус з поточними положеннями супутників, прольоти над обраною точкою й купол неба. Зареєстрований спостерігач зберігає локації, дивиться індекс якості ночі, вступає в клуби, записується на події, бронює обладнання клубу й веде журнал спостережень з фото. Адміністратор керує каталогом, імпортом і модерацією.
+Coursework for Web Technologies and Web Application Development, Lviv Polytechnic National University.
 
-## Що потрібно
-| Що | Версія / обсяг | Навіщо |
-|---|---|---|
-| Docker Desktop з Compose v2 | 4 ГБ пам'яті для Docker | PostgreSQL 16 і бекенд (Python 3.12) |
-| Node.js і npm | Node 24 | фронтенд (Vite), працює поза Docker |
-| git, make | будь-які сучасні | клон і команди нижче |
-| Браузер з WebGL | Chrome, Firefox, Safari або Edge останніх версій | глобус |
-| Google Chrome | встановлений у системі | лише для наскрізних тестів `make e2e` |
-| Інтернет | — | орбіти CelesTrak, погода Open-Meteo, ефемериди JPL DE421 |
-| Вільні порти | 8000 (API), 5173 (фронтенд) | — |
-| Диск | ≈ 2 ГБ | образи Docker, `node_modules`, БД |
+![Globe with satellites, the ISS selected with its ground track and visibility zone](assets/readme/home.jpg)
 
-Python і PostgreSQL на комп'ютер ставити не потрібно: вони працюють лише в контейнерах.
+## Features
 
-## Запуск з нуля
+- 3D globe with live satellite positions from CelesTrak orbits, a time slider and a day/night line.
+- Visible passes over any point, with a sky map that shows the path against the stars.
+- Night quality score for a saved location, based on clouds, the Moon and light pollution.
+- Astronomy clubs with members, events and a waiting list.
+- Club equipment rental: the database itself blocks bookings that overlap.
+- Observation journal with photos, public entries and moderation.
+- Admin panel for the satellite catalog and imports, plus a monthly club report in XLSX.
+- Accuracy page that compares our own orbit and sky math with Skyfield.
+
+![Pass table and sky map with the path of one pass](assets/readme/passes.jpg)
+
+## Tech stack
+
+| Part | Tools |
+|---|---|
+| Frontend | React, TypeScript, Vite, react-globe.gl, satellite.js, TanStack Query |
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, APScheduler, sgp4 |
+| Database | PostgreSQL 16 with btree_gist |
+| Testing | pytest with Skyfield reference values, tsc and ESLint, Playwright |
+| Infrastructure | Docker Compose, uv, make |
+
+## Getting started
+
+You need:
+
+- Docker Desktop
+- Node 24
+- make
+
+Clone the repo and create your config:
+
 ```bash
 git clone https://github.com/olesJS/nadnebo.git && cd nadnebo
 cp .env.example .env
 ```
-Відкрийте `.env` і задайте щонайменше:
-- `POSTGRES_PASSWORD` і той самий пароль у `DATABASE_URL`;
-- `JWT_SECRET` — випадковий рядок: `openssl rand -hex 32`;
-- `ADMIN_EMAIL`, `ADMIN_PASSWORD` — обліковий запис адміністратора (пароль від 8 символів);
-- `DEMO_PASSWORD` — пароль демо-акаунтів (порожній — `make seed` згенерує й надрукує його один раз).
 
-Далі по порядку:
+In `.env`, set at least `POSTGRES_PASSWORD` (the same one in `DATABASE_URL`), `JWT_SECRET`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. You can also set `DEMO_PASSWORD` for the demo accounts. If you leave it empty, `make seed` prints a generated one.
+
+Then run these commands in this order:
+
 ```bash
-make migrate      # схема БД (вперше також збирає образ бекенду, кілька хвилин)
-make up           # PostgreSQL + бекенд, API на http://localhost:8000
-make import       # орбіти з CelesTrak (групи stations, visual, gnss, science — ≈ 370 об'єктів) і прогноз погоди
-make ephemeris    # ефемериди DE421 (~17 МБ) для Місяця в індексі ночі
-make seed         # адміністратор з .env і демо-клуб «Зоряний Лев»
-make fe-install   # залежності фронтенду
-make fe-dev       # фронтенд на http://localhost:5173
+make migrate      # database schema
+make up           # database and API
+make import       # orbits and weather
+make ephemeris    # Moon data
+make seed         # demo data
+make fe-install   # frontend packages
+make fe-dev       # frontend server
 ```
-Перевірка бекенду: `curl http://localhost:8000/api/v1/health` → `{"status":"ok"}`.
 
-Порядок важливий: `make migrate` до `make up`, бо планувальник імпорту під час старту бекенду читає групи супутників з БД. Якщо бекенд уже стартував на порожній БД, після міграції перезапустіть його: `docker compose restart backend`.
+Open http://localhost:5173. The API runs at http://localhost:8000.
 
-### Демо-акаунти
-| Email | Роль | Пароль |
-|---|---|---|
-| значення `ADMIN_EMAIL` | адміністратор | `ADMIN_PASSWORD` |
-| `organizer@demo.example.com` | організатор клубу «Зоряний Лев» | `DEMO_PASSWORD` |
-| `andriy@demo.example.com`, `olena@demo.example.com`, `taras@demo.example.com` та ще 5 | учасники клубу | `DEMO_PASSWORD` |
-| `dmytro@demo.example.com` | заявка на вступ, чекає рішення | `DEMO_PASSWORD` |
+Run `make migrate` before `make up`. The import scheduler reads satellite groups from the database when the backend starts. If the backend started on an empty database, restart it after the migration: `docker compose restart backend`.
 
-Повторний `make seed` нічого не дублює. Усі демо-записи мають позначку «(демо)».
+## Useful commands
 
-### Що відбувається у фоні
-- Бекенд — рівно один процес Uvicorn (`--workers 1`): планувальник імпорту працює всередині процесу.
-- Орбіти оновлюються за розкладом групи, але не частіше ніж раз на 2 год на групу (правило CelesTrak); ручний запуск частіше записується як «пропущено». Погода — раз на 3 год (не частіше ніж раз на годину на клітинку) для клітинок, де є збережені локації; нова локація одразу отримує прогноз.
-- Прольоти рахуються на сервері й кешуються за клітинкою 0,1° × 0,1°; рахуються лише супутники на низькій орбіті (LEO); перший запит для нової точки триває ≈ 4–5 с, далі — з кешу.
-- Час у БД і API — UTC, в інтерфейсі — київський.
-
-## Команди
-| Команда | Що робить |
+| Command | What it does |
 |---|---|
-| `make up` / `make down` / `make logs` | запустити, зупинити, дивитися журнали Docker |
-| `make migrate` | застосувати міграції Alembic |
-| `make import` | імпорт CelesTrak і Open-Meteo вручну |
-| `make seed` | демо-дані |
-| `make test` | тести бекенду (окрема БД `nadnebo_test`); один файл: `make test t=tests/astro/test_passes.py` |
-| `make lint` | ruff check + format check |
-| `make fe-check` | tsc, ESLint і тести фронтенду |
-| `make check` | усе разом |
-| `make e2e` | наскрізні сценарії в браузері (не входить у `make check`, див. нижче) |
+| `make check` | Lint, backend tests and frontend checks |
+| `make test` | Backend tests; one file: `make test t=tests/astro/test_passes.py` |
+| `make e2e` | Browser tests in Chrome; the servers must be running |
+| `make accuracy` | Rebuilds the data for the accuracy page |
+| `make logs` | Shows Docker logs |
+| `make down` | Stops the containers; the data stays |
 
-Дані зберігаються в томах Docker (`pgdata` — БД, `media` — фото спостережень) і переживають `make down`. Повністю видалити їх: `docker compose down -v`.
+## Data sources and credits
 
-## Наскрізні тести (e2e)
-Дев'ять сценаріїв користувача (глобус, прольоти, реєстрація й індекс ночі, клуб і подія, лист очікування, бронювання з перетином, журнал з модерацією, адмін-панель і звіт, нічний режим) — у `frontend/e2e/`, Playwright у встановленому Google Chrome (`channel: "chrome"`, браузер окремо не завантажується).
-```bash
-make up && make fe-dev    # сервери мають працювати; make e2e це перевіряє
-make e2e                  # ≈ 1,3 хв, 9 тестів по черзі
-```
-- Потрібні дані після `make import`: без супутників набір зупиняється з підказкою.
-- Тести самі реєструють акаунти `…@e2e.example.com` (організатор, двоє учасників, адміністратор) і після прогону видаляють їх разом із клубом, подією, обладнанням і записами — також після невдалого прогону. API не вміє видаляти користувачів і призначати адміністратора, тому ці два кроки йдуть через `psql` у контейнері БД (назва БД — з `.env`). Демо-дані й ваші акаунти тести не чіпають; змінений коефіцієнт моделі повертається.
-- Сценарій 8 запускає імпорт CelesTrak з адмін-панелі: правило 2 год діє й тут, тож частіше результат — «пропущено».
-- Інша адреса фронтенду: `make e2e E2E_BASE_URL=http://localhost:5174`. Скріншоти й трасування невдалих тестів — у `frontend/e2e/.results/` (`npx playwright show-trace …`).
-
-## Типові проблеми
-- **Порт 8000 або 5173 зайнятий.** Зупиніть інший процес; Vite у такому разі сам візьме наступний порт (5174) і напише його в терміналі.
-- **Перше відкриття «Якості ночі» довго вантажиться.** Не виконано `make ephemeris`: бекенд завантажує DE421 під час запиту.
-- **У журналі імпорту «пропущено».** Минуло менше 2 год від успішного запиту до CelesTrak; це захист від блокування, дані в БД лишаються.
-- **`make import` для погоди нічого не записав.** Прогноз імпортується лише для клітинок зі збереженими локаціями; він з'явиться після створення першої локації.
-
-## Атрибуції
-Orbital data: CelesTrak · Weather: Open-Meteo.com (CC BY 4.0) · Earth imagery: NASA Earth Observatory · Star data: HYG Database (CC BY-SA 4.0) · Constellations: d3-celestial (BSD-3-Clause).
-
-Каталог неба у `frontend/public/data/` згенеровано командою `make sky-data` (джерела закріплені на конкретних комітах):
-- `stars.json` — похідний від [HYG Database v4.1](https://github.com/astronexus/HYG-Database) © David Nash, поширюється за ліцензією CC BY-SA 4.0;
-- `constellations.json` — лінії сузір'їв з [d3-celestial](https://github.com/ofrohn/d3-celestial) © Olaf Frohn, BSD-3-Clause.
-
-Текстури Землі у `frontend/public/textures/` (4096×2048) згенеровано командою `make textures`, зображення — NASA Earth Observatory:
-- `earth-day.jpg` — Blue Marble: Next Generation з рельєфом і батиметрією, грудень 2004 (Reto Stöckli, NASA Earth Observatory);
-- `earth-night.jpg` — Black Marble 2016 (Joshua Stevens, NASA Earth Observatory, дані Suomi NPP VIIRS).
+- Orbital data: [CelesTrak](https://celestrak.org).
+- Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
+- Earth textures: NASA Earth Observatory, Blue Marble and Black Marble.
+- Star catalog: [HYG Database](https://github.com/astronexus/HYG-Database) by David Nash (CC BY-SA 4.0).
+- Constellation lines: [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn (BSD-3-Clause).
+- Moon position: JPL DE421 ephemeris.

@@ -31,9 +31,3 @@ scripts/_cache/
 .vscode/*
 !.vscode/extensions.json
 .idea/
-
-# Internal planning notes and local tooling (kept on disk, not in the repo)
-CLAUDE.md
-CLAUDE.local.md
-.claude/
-docs/
