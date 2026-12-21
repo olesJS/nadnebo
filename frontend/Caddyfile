@@ -1,0 +1,33 @@
+{
+	servers {
+		# Requests come from cloudflared on the host via the Docker port mapping (a private address).
+		# Trust it so the visitor's real IP reaches the backend (login rate limit uses it).
+		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-IP X-Forwarded-For
+	}
+}
+
+:80 {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy backend:8000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		root * /srv
+
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@static path /textures/* /data/* /favicon.*
+		header @static Cache-Control "public, max-age=86400"
+		@page not path /assets/* /textures/* /data/* /favicon.*
+		header @page Cache-Control "no-cache"
+
+		# SPA: unknown paths fall back to index.html for React Router.
+		try_files {path} /index.html
+		file_server
+	}
+}

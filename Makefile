@@ -1,4 +1,4 @@
-.PHONY: up down logs migrate revision test lint import seed ephemeris fe-install fe-dev fe-check e2e check sky-data textures accuracy deploy
+.PHONY: up down logs prod-up prod-down prod-logs tunnel reset-passwords migrate revision test lint import seed ephemeris fe-install fe-dev fe-check e2e check sky-data textures accuracy deploy
 
 DC := docker compose
 BE := $(DC) run --rm backend
@@ -11,6 +11,28 @@ down:
 
 logs:
 	$(DC) logs -f --tail=200
+
+# Local production stack for the public demo (README, "Public demo"): Caddy on localhost:8080
+# serves the built frontend and proxies /api. Same Compose project and service name as dev, so
+# prod-up replaces the dev backend instead of starting a second one (one scheduler only).
+PROD := $(DC) -f docker-compose.yml -f docker-compose.prod.yml
+
+prod-up:
+	@scripts/check-prod-env.sh
+	@if [ -n "$$($(DC) ps -q backend)" ]; then \
+	  echo "A backend is running: replacing it with the production one (only one may run)."; fi
+	$(PROD) up -d --build
+	@echo "Open http://localhost:8080 ; public URL: make tunnel"
+
+# No -v: the pgdata and media volumes are shared with dev and must survive.
+prod-down:
+	$(PROD) down
+
+prod-logs:
+	$(PROD) logs -f --tail=200
+
+tunnel:
+	@scripts/tunnel.sh
 
 migrate:
 	$(BE) alembic upgrade head
@@ -33,6 +55,10 @@ import:
 
 seed:
 	$(BE) python -m app.seed
+
+# After changing .env: admin password from ADMIN_PASSWORD, demo accounts' from DEMO_PASSWORD
+reset-passwords:
+	$(BE) python -m app.reset_passwords
 
 # One-time: JPL DE421 (~17 MB) for the Moon in the night index -> backend/data/ephemeris/
 ephemeris:

@@ -62,6 +62,10 @@ Open http://localhost:5173. The API runs at http://localhost:8000.
 
 Run `make migrate` before `make up`. The import scheduler reads satellite groups from the database when the backend starts. If the backend started on an empty database, restart it after the migration: `docker compose restart backend`.
 
+## Public demo
+
+`make prod-up` builds the frontend and starts it with the API behind Caddy at http://localhost:8080. It replaces the dev backend, so only one backend runs. `make tunnel` opens a public HTTPS link (`https://….trycloudflare.com`) through a Cloudflare Quick Tunnel, with no account needed. The link changes on every run. `make prod-up` refuses to start while `JWT_SECRET` or any of the passwords in `.env` is empty or still the example value. After you change the passwords, run `make reset-passwords`. Run `make prod-down` before you go back to `make up`.
+
 ## Useful commands
 
 | Command | What it does |
@@ -72,6 +76,9 @@ Run `make migrate` before `make up`. The import scheduler reads satellite groups
 | `make accuracy` | Rebuilds the data for the accuracy page |
 | `make logs` | Shows Docker logs |
 | `make down` | Stops the containers; the data stays |
+| `make prod-up` / `make prod-down` | Starts / stops the production stack on port 8080 |
+| `make tunnel` | Public HTTPS link to the production stack |
+| `make reset-passwords` | Sets the admin and demo passwords from `.env` |
 
 ## Data sources and credits
 
