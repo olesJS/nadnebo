@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Stop hook: run checks only when there are uncommitted changes.
-# Exit 2 sends Claude back to work with stderr as the reason. Exit 0 lets it stop.
+# Exit 2 reports a failure with stderr as the reason. Exit 0 means all clear.
 set -u
 
-cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/..}" || exit 0
+cd "$(dirname "$0")/.." || exit 0
 
 changes="$(git status --porcelain 2>/dev/null)"
 [ -z "$changes" ] && exit 0

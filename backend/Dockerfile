@@ -19,5 +19,5 @@ COPY . .
 
 EXPOSE 8000
 
-# Exactly one process: APScheduler runs in-process (see CLAUDE.md).
+# Exactly one process: APScheduler runs in-process.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

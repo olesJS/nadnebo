@@ -2,7 +2,7 @@
 
 Run with ``make accuracy``. The sample generators and seeds repeat the reference tests in
 ``tests/astro`` so the numbers match what ``make test`` prints. Skyfield is used only here and in
-the tests; the API serves the committed file and never calls Skyfield (CLAUDE.md).
+the tests; the API serves the committed file and never calls Skyfield.
 """
 
 import json
