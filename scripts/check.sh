@@ -3,7 +3,7 @@
 # Exit 2 reports a failure with stderr as the reason. Exit 0 means all clear.
 set -u
 
-cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/..}" || exit 0
+cd "$(dirname "$0")/.." || exit 0
 
 changes="$(git status --porcelain 2>/dev/null)"
 [ -z "$changes" ] && exit 0
