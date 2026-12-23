@@ -7,10 +7,15 @@ export function heatLevel(q: number): number {
   return Math.min(HEAT_LEVELS - 1, Math.max(0, Math.floor(q / (100 / HEAT_LEVELS))));
 }
 
-/** Date of the night with the highest index; `null` if no night scores above zero. */
-export function bestNightDate(nights: { date: string; q: number | null }[]): string | null {
+/** Below this share of the dark time under forecast a night's index is only approximate (F13). */
+export const FULL_WEATHER_SHARE = 0.9;
+
+/** Date of the night with the highest index; `null` if no night scores above zero. A night the
+ * forecast covers only in part cannot be the best. */
+export function bestNightDate(nights: { date: string; q: number | null; weather_share: number }[]): string | null {
   let best: { date: string; q: number } | null = null;
-  for (const { date, q } of nights) {
+  for (const { date, q, weather_share } of nights) {
+    if (weather_share < FULL_WEATHER_SHARE) continue;
     if (q !== null && q > 0 && (best === null || q > best.q)) best = { date, q };
   }
   return best?.date ?? null;

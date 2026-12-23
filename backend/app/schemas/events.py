@@ -38,6 +38,7 @@ class SuggestedNight(BaseModel):
     starts_at: datetime  # event window of that night, UTC
     ends_at: datetime
     q: float  # night quality F13
+    weather_share: float  # share of the dark time covered by the forecast
     bright_passes: int  # P: visible passes brighter than 3.0 mag within the window
     score: float
 

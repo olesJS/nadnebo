@@ -62,7 +62,10 @@ def suggest_dates(
     start: time,
     end: time,
 ) -> list[SuggestedNight]:
-    """Nights of [first, last] ranked by F15, best first (ties: the earlier night)."""
+    """Nights of [first, last] ranked by F15, best first (ties: the earlier night).
+
+    Nights with less than FULL_WEATHER_SHARE of the dark time forecast come last.
+    """
     now = utcnow()
     candidates = {}
     # Bounded by the horizon, not by the requested range.
@@ -105,8 +108,13 @@ def suggest_dates(
                 starts_at=starts_at,
                 ends_at=ends_at,
                 q=round(q, 1),
+                weather_share=round(score.weather_share, 3),
                 bright_passes=count,
                 score=round(event_night_score(q, count), 1),  # F15
             )
         )
-    return sorted(found, key=lambda n: (-n.score, n.date))
+    # F15: a night the forecast covers only in part goes after the fully covered ones.
+    return sorted(
+        found,
+        key=lambda n: (n.weather_share < night.FULL_WEATHER_SHARE, -n.score, n.date),
+    )

@@ -81,7 +81,7 @@ def test_import_stores_hours_and_records_the_run(db: Session) -> None:
     params = fake.requests[0].url.params
     assert (params["latitude"], params["longitude"]) == ("49.8", "24.0")
     assert params["hourly"] == "cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high"
-    assert (params["forecast_days"], params["timezone"]) == ("7", "UTC")
+    assert (params["forecast_days"], params["timezone"]) == ("8", "UTC")  # 7 nights + 1 morning
 
 
 def test_newer_forecast_overwrites_the_same_hours(db: Session) -> None:

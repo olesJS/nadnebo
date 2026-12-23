@@ -119,6 +119,12 @@
   white-space: nowrap;
 }
 
+/* Numeric columns: a gap so right-aligned numbers never run into the previous column. */
+.table th + th,
+.table td + td {
+  padding-left: var(--sp-3);
+}
+
 .table th:first-child,
 .table td:first-child {
   padding-right: var(--sp-2);

@@ -64,7 +64,7 @@ def night_scores(
     db: DbSession,
     user: CurrentUser,
     location_id: int,
-    days: Annotated[int, Query(ge=1, le=7)] = 7,
+    days: Annotated[int, Query(ge=1, le=service.NIGHTS)] = service.NIGHTS,
 ) -> NightScores:
     """Night quality index F13 for the coming nights at one of the user's own locations."""
     location = db.scalar(

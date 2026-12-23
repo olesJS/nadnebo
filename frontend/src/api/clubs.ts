@@ -47,6 +47,8 @@ export type SuggestedNight = {
   starts_at: string;
   ends_at: string;
   q: number;
+  /** Share of the dark time under forecast; below 0.9 the night is ranked after full ones (F15). */
+  weather_share: number;
   bright_passes: number;
   score: number;
 };

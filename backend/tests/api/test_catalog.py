@@ -15,7 +15,7 @@ from app.models import (
     SatelliteGroupMember,
 )
 from app.models.enums import ImportStatus, UserRole
-from app.scheduler import create_scheduler, job_id, sync_jobs
+from app.scheduler import TICK_JOB_ID, create_scheduler, job_id, sync_jobs
 from tests.api.test_auth import PASSWORD, login, make_user
 from tests.ingest.test_celestrak import omm
 
@@ -160,8 +160,9 @@ def test_sync_jobs_is_idempotent(db: Session) -> None:
         job_id("gnss"): timedelta(hours=12),
         job_id("science"): timedelta(hours=12),
         "open-meteo": timedelta(hours=3),
+        TICK_JOB_ID: timedelta(minutes=1),
     }
-    assert len(jobs) == 5
+    assert len(jobs) == 6
 
     visual = db.scalar(select(SatelliteGroup).where(SatelliteGroup.code == "visual"))
     assert visual
@@ -173,6 +174,7 @@ def test_sync_jobs_is_idempotent(db: Session) -> None:
         job_id("science"),
         job_id("stations"),
         "open-meteo",
+        TICK_JOB_ID,
     ]
     scheduler.shutdown(wait=False)
 
@@ -193,6 +195,7 @@ def test_app_lifespan_starts_one_job_per_group(
                 job_id("gnss"),
                 job_id("science"),
                 "open-meteo",
+                TICK_JOB_ID,
             ]
             assert sorted(j.id for j in jobs) == sorted(expected)
 

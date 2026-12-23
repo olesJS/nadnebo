@@ -21,7 +21,8 @@ MIN_INTERVAL = timedelta(hours=1)
 MAX_ATTEMPTS = 3
 RETRY_DELAYS = (5.0, 15.0)  # seconds to wait before the 2nd and 3rd attempt
 TIMEOUT_SECONDS = 30.0
-FORECAST_DAYS = 7
+# One day more than the nights shown (services.night.NIGHTS): the last night ends the next morning.
+FORECAST_DAYS = 8
 
 # Open-Meteo hourly variable -> weather_forecasts column
 VARIABLES = {
