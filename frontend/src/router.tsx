@@ -1,19 +1,46 @@
+import { lazy } from "react";
 import { createBrowserRouter } from "react-router";
 import { AppShell } from "./components/AppShell/AppShell";
 import { NotFound } from "./components/NotFound/NotFound";
 import { RequireAuth } from "./features/auth/RequireAuth";
-import { AccuracyPage } from "./pages/AccuracyPage";
-import { AdminPage } from "./pages/AdminPage";
-import { ClubPage } from "./pages/ClubPage";
-import { ClubsPage } from "./pages/ClubsPage";
-import { EventPage } from "./pages/EventPage";
-import { HomePage } from "./pages/HomePage";
-import { JournalPage } from "./pages/JournalPage";
-import { LoginPage } from "./pages/LoginPage";
-import { ModerationPage } from "./pages/ModerationPage";
-import { NightPage } from "./pages/NightPage";
-import { PassesPage } from "./pages/PassesPage";
-import { RegisterPage } from "./pages/RegisterPage";
+
+// Each page is its own chunk: three.js and react-globe.gl load only with the home page.
+const AccuracyPage = lazy(() =>
+  import("./pages/AccuracyPage").then((m) => ({ default: m.AccuracyPage })),
+);
+const AdminPage = lazy(() =>
+  import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })),
+);
+const ClubPage = lazy(() =>
+  import("./pages/ClubPage").then((m) => ({ default: m.ClubPage })),
+);
+const ClubsPage = lazy(() =>
+  import("./pages/ClubsPage").then((m) => ({ default: m.ClubsPage })),
+);
+const EventPage = lazy(() =>
+  import("./pages/EventPage").then((m) => ({ default: m.EventPage })),
+);
+const HomePage = lazy(() =>
+  import("./pages/HomePage").then((m) => ({ default: m.HomePage })),
+);
+const JournalPage = lazy(() =>
+  import("./pages/JournalPage").then((m) => ({ default: m.JournalPage })),
+);
+const LoginPage = lazy(() =>
+  import("./pages/LoginPage").then((m) => ({ default: m.LoginPage })),
+);
+const ModerationPage = lazy(() =>
+  import("./pages/ModerationPage").then((m) => ({ default: m.ModerationPage })),
+);
+const NightPage = lazy(() =>
+  import("./pages/NightPage").then((m) => ({ default: m.NightPage })),
+);
+const PassesPage = lazy(() =>
+  import("./pages/PassesPage").then((m) => ({ default: m.PassesPage })),
+);
+const RegisterPage = lazy(() =>
+  import("./pages/RegisterPage").then((m) => ({ default: m.RegisterPage })),
+);
 
 export const router = createBrowserRouter([
   {
