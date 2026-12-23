@@ -17,14 +17,23 @@ test("heatLevel splits 0..100 into five steps", () => {
 
 test("bestNightDate skips nights without a forecast and without darkness", () => {
   const nights = [
-    { date: "2026-12-10", q: 41 },
-    { date: "2026-12-11", q: null },
-    { date: "2026-12-12", q: 73 },
-    { date: "2026-12-13", q: 73 },
+    { date: "2026-12-10", q: 41, weather_share: 1 },
+    { date: "2026-12-11", q: null, weather_share: 0 },
+    { date: "2026-12-12", q: 73, weather_share: 1 },
+    { date: "2026-12-13", q: 73, weather_share: 1 },
   ];
   assert.equal(bestNightDate(nights), "2026-12-12");
-  assert.equal(bestNightDate([{ date: "2026-06-21", q: 0 }]), null);
+  assert.equal(bestNightDate([{ date: "2026-06-21", q: 0, weather_share: 1 }]), null);
   assert.equal(bestNightDate([]), null);
+});
+
+test("bestNightDate passes over a night the forecast covers only in part", () => {
+  const nights = [
+    { date: "2026-12-23", q: 20, weather_share: 1 },
+    { date: "2026-12-29", q: 60, weather_share: 0.59 },
+  ];
+  assert.equal(bestNightDate(nights), "2026-12-23");
+  assert.equal(bestNightDate([{ date: "2026-12-29", q: 60, weather_share: 0.89 }]), null);
 });
 
 test("a night is named by its evening and the next morning", () => {

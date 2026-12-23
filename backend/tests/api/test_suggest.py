@@ -118,6 +118,37 @@ def test_ranking(api: TestClient, db: Session, sky: None) -> None:  # noqa: F811
     assert nights[0]["starts_at"] == "2024-01-11T18:00:00Z"
 
 
+def test_partly_forecast_night_goes_after_full_ones(
+    api: TestClient,
+    db: Session,
+    sky: None,  # noqa: F811
+) -> None:
+    club_id = make_club(api, db)
+    add_nights(db, [50])  # 10.01: half cloud, forecast for the whole night
+    for h in range(8):  # 11.01: clear, but the forecast ends at 20:00 UTC, early in the night
+        at = NOW + timedelta(hours=24 + h)
+        db.add(
+            WeatherForecast(
+                grid_cell=CELL,
+                forecast_at=at,
+                cloud_total=0,
+                cloud_low=0,
+                cloud_mid=0,
+                cloud_high=0,
+                fetched_at=NOW,
+            )
+        )
+    db.flush()
+
+    r = api.get(f"/api/v1/clubs/{club_id}/suggest-dates", params=PARAMS | {"to": "2024-01-11"})
+
+    nights = r.json()
+    assert [n["date"] for n in nights] == ["2024-01-10", "2024-01-11"]
+    assert nights[1]["score"] > nights[0]["score"]  # better on paper, but only partly forecast
+    assert nights[0]["weather_share"] == 1
+    assert nights[1]["weather_share"] < night.FULL_WEATHER_SHARE
+
+
 def test_nights_without_forecast_or_past_are_left_out(
     api: TestClient,
     db: Session,

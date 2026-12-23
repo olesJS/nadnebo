@@ -36,6 +36,9 @@ SETTING_KEYS = ("k_h", "k_m", "k_l", "t_ref_hours")
 
 # For points without a scheduled import: the period of that import.
 FORECAST_MAX_AGE = timedelta(hours=3)
+NIGHTS = 7  # nights scored and shown; the forecast request is a day longer
+# F13: a night whose forecast covers less of the dark time than this is only approximate
+FULL_WEATHER_SHARE = 0.9
 DEFAULT_BORTLE = 4  # for a point the user has no saved location at
 
 
@@ -163,7 +166,7 @@ def point_night(
     cell = grid_cell(lat, lon)
     bortle, elevation_m = site(db, user_id, cell)
     first = current_evening(now, lon)
-    covered = first <= evening < first + timedelta(days=open_meteo.FORECAST_DAYS)
+    covered = first <= evening < first + timedelta(days=NIGHTS)
     _, scores = score_point(
         db,
         lat,
