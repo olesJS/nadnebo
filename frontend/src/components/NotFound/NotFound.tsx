@@ -28,7 +28,7 @@ const TEXTS: Record<Kind, { title: string; note: string; more?: { to: string; la
 
 type Props = { kind?: Kind; compact?: boolean };
 
-/** «Not found» screen (DESIGN.md: what happened + what to do). `compact` is an inline notice. */
+/** «Not found» screen: what happened and what to do. `compact` is an inline notice. */
 export function NotFound({ kind = "page", compact = false }: Props) {
   const text = TEXTS[kind];
   const links = (

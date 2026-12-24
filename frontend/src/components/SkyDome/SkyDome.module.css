@@ -1,4 +1,4 @@
-/* Sky dome (docs/DESIGN.md, mockup "Прольоти"): colours from tokens only. */
+/* Sky dome: colours from tokens only. */
 .dome {
   display: flex;
   flex-direction: column;

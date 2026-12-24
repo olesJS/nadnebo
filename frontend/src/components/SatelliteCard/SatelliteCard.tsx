@@ -17,7 +17,7 @@ const whole = number(0);
 const oneDigit = number(1);
 const twoDigits = number(2);
 
-/** Card of the satellite clicked on the globe (SPEC §3 М1). */
+/** Card of the satellite clicked on the globe. */
 export function SatelliteCard({ satellite, at, onClose }: Props) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();

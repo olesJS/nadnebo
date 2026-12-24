@@ -50,7 +50,7 @@ function setMarkerVisibility(el: HTMLElement, isVisible: boolean) {
 }
 
 /**
- * Realistic Earth (SPEC §3 М1): NASA day/night textures blended at the terminator, atmosphere,
+ * Realistic Earth: NASA day/night textures blended at the terminator, atmosphere,
  * location marker, satellites, and the track and visibility zone of the selected one.
  */
 export function Globe({ sun, location, satellites, selectedId = null, getTime = systemTime, onSelect }: Props) {

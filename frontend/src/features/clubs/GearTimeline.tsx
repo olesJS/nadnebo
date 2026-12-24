@@ -24,7 +24,7 @@ function serverConflict(error: Error | null): Booking | undefined {
   return (error.data.conflict as Booking | null) ?? undefined;
 }
 
-/** Gear rows × 30-minute slots (DESIGN.md): click the first and the last slot, then book. */
+/** Gear rows × 30-minute slots: click the first and the last slot, then book. */
 export function GearTimeline({ gear, slots }: { gear: Gear[]; slots: Interval[] }) {
   const me = useMe();
   const bookings = useGearBookings(

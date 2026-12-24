@@ -1,4 +1,4 @@
-// Geometry of the sky dome (SPEC §3 М3): azimuthal equidistant projection seen from below.
+// Geometry of the sky dome: azimuthal equidistant projection seen from below.
 // Pure functions: computed once per (place, moment, track), never per animation frame.
 import type { TrackPoint } from "../../api/passes";
 import type { CatalogStar, ConstellationFigure } from "../../api/skyData";
@@ -27,7 +27,7 @@ function dot(x: number, y: number, r: number): string {
   return `M${f1(x - r)} ${f1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 }
 
-// Labelled figures (DESIGN mockup "Прольоти"); the rest are drawn without names.
+// Labelled figures; the rest are drawn without names.
 const LABELS: Record<string, string> = { UMa: "Велика Ведмедиця", Ori: "Оріон", Cas: "Кассіопея" };
 
 export type SkyLayers = {
@@ -88,7 +88,7 @@ export type TrackSample = { t: number; x: number; y: number; az: number; el: num
 
 export type TrackGeometry = { samples: TrackSample[]; lit: string; dark: string };
 
-/** Track from `/passes/{id}/track`: solid where the pass is visible (F8), dashed elsewhere. */
+/** Track from `/passes/{id}/track`: solid where the pass is visible, dashed elsewhere. */
 export function buildTrack(points: TrackPoint[], visibleFrom?: Date, visibleTo?: Date): TrackGeometry {
   const from = visibleFrom?.getTime() ?? -Infinity;
   const to = visibleTo?.getTime() ?? Infinity;

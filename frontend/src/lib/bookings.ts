@@ -65,7 +65,7 @@ export const isActive = (b: BookedPeriod) => b.status === "requested" || b.statu
  * decides whether a booking is accepted.
  */
 export function findOverlap<T extends BookedPeriod>(bookings: T[], { start, end }: Interval): T | undefined {
-  // F14: [s1, e1) and [s2, e2) intersect iff s1 < e2 and s2 < e1.
+  // [s1, e1) and [s2, e2) intersect iff s1 < e2 and s2 < e1.
   return bookings.find((b) => isActive(b) && Date.parse(b.starts_at) < end.getTime() && start.getTime() < Date.parse(b.ends_at));
 }
 

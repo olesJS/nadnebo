@@ -1,9 +1,9 @@
-/** "Only brighter than N mag" (SPEC §3 М2); objects of unknown brightness are handled by `matchesKnown`. */
+/** "Only brighter than N mag"; objects of unknown brightness are handled by `matchesKnown`. */
 export function matchesMagnitude(mag: number | null, maxMag: number | null): boolean {
   return maxMag === null || mag === null || mag <= maxMag;
 }
 
-/** Objects of unknown brightness are hidden unless the "show unknown" switch is on (SPEC §3 М2). */
+/** Objects of unknown brightness are hidden unless the "show unknown" switch is on. */
 export function matchesKnown(mag: number | null, showUnknown: boolean): boolean {
   return showUnknown || mag !== null;
 }
@@ -51,7 +51,7 @@ export const PASS_FILTER_KEYS = ["mag", "minEl", "days", "unknown", "group", "q"
 
 type CatalogEntry = { norad_id: number; orbit_type: string; groups: string[] };
 
-/** Groups of the objects passes are predicted for (LEO only, F16): the group filter offers only these. */
+/** Groups of the objects passes are predicted for (LEO only): the group filter offers only these. */
 export function leoGroups(catalog: CatalogEntry[]): string[] {
   return [...new Set(catalog.filter((e) => e.orbit_type === "LEO").flatMap((e) => e.groups))].sort();
 }

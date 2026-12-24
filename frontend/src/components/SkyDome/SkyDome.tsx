@@ -10,10 +10,10 @@ type Props = {
   lat: number;
   lon: number;
   locationName: string;
-  /** Moment for the star positions: the pass culmination (SPEC §3 М3). */
+  /** Moment for the star positions: the pass culmination. */
   at: Date;
   track?: TrackPoint[];
-  /** Visible part of the pass (F8); outside it the track is dashed and shows "не видно". */
+  /** Visible part of the pass; outside it the track is dashed and shows "не видно". */
   visibleFrom?: Date;
   visibleTo?: Date;
 };

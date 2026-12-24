@@ -24,7 +24,7 @@ const SELECTED_PX = 15;
 const PICK_RADIUS_PX = 10;
 const TRACK_RECOMPUTE_MS = 30_000;
 const FOOTPRINT_INTERVAL_MS = 500; // the visibility circle is redrawn at most twice a second
-const FOOTPRINT_FILL_OPACITY = 0.08; // F17 fill stays under 10 %
+const FOOTPRINT_FILL_OPACITY = 0.08; // the footprint fill stays under 10 %
 const FOOTPRINT_RINGS = [0.5, 1]; // fractions of the radius: keeps the fill on the sphere for wide circles
 const FOOTPRINT_POINTS = 72;
 const TRACK_POINTS = 180; // per half of the ±1 revolution
@@ -94,7 +94,7 @@ function behindGlobe(eye: Vector3, target: Vector3, radius: number): boolean {
 
 /**
  * All satellites as one `Points` object updated in place (no React re-renders), the selection
- * ring, and the track and visibility footprint (F17) of the selected satellite (the ISS by default).
+ * ring, and the track and visibility footprint of the selected satellite (the ISS by default).
  */
 export function createSatelliteLayer({ scene, globeRadius, getCoords, colors, satellites }: SatelliteLayerOptions) {
   const points = pointsObject(satellites.length, colors.point, POINT_PX, false);
@@ -134,7 +134,7 @@ export function createSatelliteLayer({ scene, globeRadius, getCoords, colors, sa
 
   /** Circle and fill (triangle fan over concentric rings) of the visibility zone around the sub-satellite point. */
   const drawFootprint = (state: SatelliteState) => {
-    const angle = footprintAngleRad(state.altKm); // F17
+    const angle = footprintAngleRad(state.altKm);
     const rings = FOOTPRINT_RINGS.map((f) => footprintCircle(state.lat, state.lon, angle * f, FOOTPRINT_POINTS));
     const vertices = [surface(state.lat, state.lon), ...rings.flat().map((p) => surface(p.lat, p.lon))];
     const n = FOOTPRINT_POINTS;

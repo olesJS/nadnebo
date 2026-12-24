@@ -40,14 +40,14 @@ export type ClubEvent = Omit<EventInput, "status"> & {
 };
 export type Registration = { user_id: number; display_name: string; status: RegistrationStatus; created_at: string };
 
-/** A candidate night of `GET /clubs/{id}/suggest-dates` (F15). */
+/** A candidate night of `GET /clubs/{id}/suggest-dates`. */
 export type SuggestedNight = {
   /** Date of the evening, "YYYY-MM-DD". */
   date: string;
   starts_at: string;
   ends_at: string;
   q: number;
-  /** Share of the dark time under forecast; below 0.9 the night is ranked after full ones (F15). */
+  /** Share of the dark time under forecast; below 0.9 the night is ranked after full ones. */
   weather_share: number;
   bright_passes: number;
   score: number;

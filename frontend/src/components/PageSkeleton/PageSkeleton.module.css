@@ -1,4 +1,4 @@
-/* Shown while a page's code loads: skeleton lines, not a spinner (DESIGN.md). */
+/* Shown while a page's code loads: skeleton lines, not a spinner. */
 .skeleton {
   display: grid;
   gap: var(--sp-3);

@@ -28,7 +28,7 @@ function azimuthAt(track: TrackPoint[] | undefined, at: string): number | undefi
   return track?.reduce((best, p) => (Math.abs(Date.parse(p.t) - t) < Math.abs(Date.parse(best.t) - t) ? p : best)).az;
 }
 
-/** Countdown to the nearest visible pass (SPEC §3 М1). It follows real time, not the slider. */
+/** Countdown to the nearest visible pass. It follows real time, not the slider. */
 export function NextPass({ lat, lon, locationName, now }: Props) {
   const passes = usePointPasses(lat, lon);
   const pass = passes.data && nextVisible(passes.data, now);

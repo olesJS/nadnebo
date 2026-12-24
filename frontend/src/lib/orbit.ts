@@ -8,7 +8,7 @@ export const ISS_NORAD_ID = 25544;
 
 const DAY_MS = 86_400_000;
 const MU_EARTH_KM3_S2 = 398600.4418;
-const STALE_AFTER_DAYS = 14; // F1
+const STALE_AFTER_DAYS = 14;
 
 export type TrackedSatellite = {
   noradId: number;
@@ -25,7 +25,6 @@ export type TrackedSatellite = {
 /** Geodetic position: degrees and km above the WGS-84 ellipsoid; speed in the inertial frame. */
 export type SatelliteState = { lat: number; lon: number; altKm: number; speedKmS: number };
 
-// F2
 export function orbitParameters(meanMotionRevPerDay: number): { periodMin: number; semiMajorAxisKm: number } {
   const nRadS = (meanMotionRevPerDay * 2 * Math.PI) / (DAY_MS / 1000);
   return { periodMin: 1440 / meanMotionRevPerDay, semiMajorAxisKm: Math.cbrt(MU_EARTH_KM3_S2 / nRadS ** 2) };
@@ -35,7 +34,7 @@ export function orbitParameters(meanMotionRevPerDay: number): { periodMin: numbe
 export function trackedSatellites(elements: CurrentElement[]): TrackedSatellite[] {
   const result: TrackedSatellite[] = [];
   for (const item of elements) {
-    const satrec = json2satrec(item.omm); // F1
+    const satrec = json2satrec(item.omm);
     if (satrec.error) continue;
     result.push({
       noradId: item.norad_id,
@@ -55,7 +54,7 @@ export function trackedSatellites(elements: CurrentElement[]): TrackedSatellite[
 
 /** Position at `at`, or `null` when SGP4 fails (e.g. a decayed orbit). */
 export function stateAt(satellite: TrackedSatellite, at: Date): SatelliteState | null {
-  const state = propagate(satellite.satrec, at); // F1
+  const state = propagate(satellite.satrec, at);
   if (!state) return null;
   const geodetic = eciToGeodetic(state.position, gstime(at));
   const { x, y, z } = state.velocity;
@@ -72,10 +71,10 @@ export type SkyObject = { noradId: number; name: string; altKm: number; azDeg: n
 
 /** Satellites above the observer's horizon at `at`, highest first. */
 export function aboveHorizon(satellites: TrackedSatellite[], observer: Observer, at: Date): SkyObject[] {
-  const gmst = gstime(at); // F3
+  const gmst = gstime(at);
   const result: SkyObject[] = [];
   for (const satellite of satellites) {
-    const state = propagate(satellite.satrec, at); // F1
+    const state = propagate(satellite.satrec, at);
     if (!state) continue;
     const { azDeg, elDeg } = lookAngles(state.position, gmst, observer);
     if (!(elDeg > 0)) continue;
@@ -104,7 +103,6 @@ export function elementsAgeDays(epoch: Date, at: Date): number {
   return (at.getTime() - epoch.getTime()) / DAY_MS;
 }
 
-// F1: element sets older than 14 days are flagged as stale
 export function isStale(epoch: Date, at: Date): boolean {
   return elementsAgeDays(epoch, at) > STALE_AFTER_DAYS;
 }

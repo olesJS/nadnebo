@@ -1,4 +1,4 @@
-// The nine user scenarios of THESIS_NOTES §3.3, in order, against the running site.
+// The nine user scenarios, in order, against the running site.
 // Every account, the admin included, is created here and deleted in global teardown.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

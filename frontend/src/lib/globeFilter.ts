@@ -6,7 +6,7 @@ export const ORBIT_TYPES: OrbitType[] = ["LEO", "MEO", "GEO", "HEO"];
 /** Minimum elevation of the "above the horizon" table on the home page. */
 export const HORIZON_MIN_ELEVATIONS = [0, 10, 30] as const;
 
-/** Home page filters (SPEC §3 М1), shared by the globe and the "above the horizon" table; they live
+/** Home page filters, shared by the globe and the "above the horizon" table; they live
  * in the URL as `?group=&orbit=&q=&featured=1&minEl=`. `minEl` applies to the table only. */
 export type GlobeFilter = { group: string; orbit: OrbitType | ""; q: string; featured: boolean; minEl: number };
 

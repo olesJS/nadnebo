@@ -51,7 +51,6 @@ export function HomePage() {
   const selected = shown.find((s) => s.noradId === selectedId);
   const closeCard = useCallback(() => setSelectedId(null), []);
 
-  // The night index block (SPEC §3 М1) joins the side column with `/night-scores` (module 6).
   return (
     <div className={styles.page}>
       <section className={styles.globeColumn} aria-labelledby="orbit-title">

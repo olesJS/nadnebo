@@ -1,4 +1,4 @@
-// Shared helpers for the end-to-end scenarios (THESIS_NOTES §3.3).
+// Shared helpers for the end-to-end scenarios.
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { expect, type Browser, type BrowserContext } from "@playwright/test";

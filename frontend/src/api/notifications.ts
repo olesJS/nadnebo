@@ -17,7 +17,7 @@ export const NOTIFICATIONS_LIMIT = 50;
 
 const POLL_MS = 60_000;
 
-/** Unread notifications of the signed-in user, polled once a minute (SPEC §3 М9). */
+/** Unread notifications of the signed-in user, polled once a minute. */
 export function useUnreadNotifications() {
   const me = useMe();
   return useQuery({

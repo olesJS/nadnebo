@@ -11,19 +11,19 @@ export type Vector = { x: number; y: number; z: number }; // km
 
 /** Azimuth (0 = north, clockwise) and elevation in degrees of a TEME position; `gmst` in radians. */
 export function lookAngles(rTeme: Vector, gmst: number, observer: Observer): { azDeg: number; elDeg: number } {
-  // F4: r_ECEF = R_z(θ)·r_TEME
+  // r_ECEF = R_z(θ)·r_TEME
   const x = Math.cos(gmst) * rTeme.x + Math.sin(gmst) * rTeme.y;
   const y = -Math.sin(gmst) * rTeme.x + Math.cos(gmst) * rTeme.y;
   const z = rTeme.z;
 
-  // F5: observer on the WGS-84 ellipsoid
+  // Observer on the WGS-84 ellipsoid
   const sinLat = Math.sin(observer.lat * DEG);
   const cosLat = Math.cos(observer.lat * DEG);
   const sinLon = Math.sin(observer.lon * DEG);
   const cosLon = Math.cos(observer.lon * DEG);
   const n = WGS84_A_KM / Math.sqrt(1 - WGS84_E2 * sinLat ** 2);
 
-  // F6: ρ = r_sat − r_obs, rotated into East-North-Up
+  // ρ = r_sat − r_obs, rotated into East-North-Up
   const dx = x - n * cosLat * cosLon;
   const dy = y - n * cosLat * sinLon;
   const dz = z - n * (1 - WGS84_E2) * sinLat;

@@ -8,7 +8,7 @@ type Props = Omit<ComponentProps<"input">, "type"> & {
   labelClassName?: string;
 };
 
-/** The one checkbox of the app (DESIGN.md): a native input restyled with tokens, so forms,
+/** The one checkbox of the app: a native input restyled with tokens, so forms,
  * react-hook-form (`ref` from `register`), keyboard and screen readers work as usual. */
 export function Checkbox({ label, labelClassName, className, ...input }: Props) {
   const box = <input type="checkbox" className={[styles.box, className].filter(Boolean).join(" ")} {...input} />;
