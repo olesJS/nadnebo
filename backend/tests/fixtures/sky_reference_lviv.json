@@ -1,5 +1,5 @@
 {
-  "note": "F12 reference case shared by backend/tests/astro/test_stars.py and frontend/src/lib/sky.test.ts. Az/El — Skyfield apparent, no refraction, UT1 = UTC; star coordinates — J2000 from frontend/public/data/stars.json.",
+  "note": "Star Az/El reference case shared by backend/tests/astro/test_stars.py and frontend/src/lib/sky.test.ts. Az/El — Skyfield apparent, no refraction, UT1 = UTC; star coordinates — J2000 from frontend/public/data/stars.json.",
   "at": "2026-12-15T20:00:00Z",
   "lat": 49.84,
   "lon": 24.03,

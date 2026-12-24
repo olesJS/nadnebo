@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { footprintAngleRad, footprintCircle, footprintRadiusKm } from "./footprint.ts";
 
-test("F17 reference example: h = 420 km, El_min = 10° gives d ≈ 1390 km", () => {
+test("reference example: h = 420 km, El_min = 10° gives d ≈ 1390 km", () => {
   assert.ok(Math.abs(footprintRadiusKm(420) - 1390) <= 5);
   assert.ok(Math.abs((footprintAngleRad(420) * 180) / Math.PI - 12.48) < 0.05);
 });

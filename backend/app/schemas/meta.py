@@ -6,7 +6,6 @@ from pydantic import BaseModel
 class AccuracyCheck(BaseModel):
     id: str
     name: str
-    formulas: str
     requirement: float
     unit: str
     n: int

@@ -5,7 +5,6 @@ import { apiFetch } from "./client";
 export type AccuracyCheck = {
   id: string;
   name: string;
-  formulas: string;
   requirement: number;
   unit: string;
   n: number;

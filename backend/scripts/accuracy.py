@@ -45,12 +45,11 @@ def sig(x: float) -> float:
     return float(f"{x:.4g}")
 
 
-def check(cid, name, formulas, requirement, unit, errors) -> dict:
+def check(cid, name, requirement, unit, errors) -> dict:
     errors = np.asarray(errors, dtype=float)
     return {
         "id": cid,
         "name": name,
-        "formulas": formulas,
         "requirement": requirement,
         "unit": unit,
         "n": int(errors.size),
@@ -108,10 +107,9 @@ def check_satellite_az_el(ts, sats):  # tests/astro/test_frames.py
         d_el.append(abs(np.degrees(el) - ref_alt.degrees))
         if abs(ref_alt.degrees) < 85:  # azimuth is ill-defined near zenith and nadir
             d_az.append(abs((np.degrees(az) - ref_az.degrees + 180) % 360 - 180))
-    f = "F1, F3, F4, F5, F6"
     return [
-        check("sat_el", "Елевація супутника", f, 0.05, "°", d_el),
-        check("sat_az", "Азимут супутника", f, 0.05, "°", d_az),
+        check("sat_el", "Елевація супутника", 0.05, "°", d_el),
+        check("sat_az", "Азимут супутника", 0.05, "°", d_az),
     ]
 
 
@@ -149,7 +147,7 @@ def check_passes(ts, records):  # tests/astro/test_passes.py
             for p, (rise, culm, set_) in zip(mine, ref, strict=True):
                 for a, b in ((p.rise_at, rise), (p.culm_at, culm), (p.set_at, set_)):
                     diffs.append(abs((a - b).total_seconds()))
-    return [check("passes", "Схід, кульмінація, захід", "F1, F10", 2.0, "с", diffs)]
+    return [check("passes", "Схід, кульмінація, захід", 2.0, "с", diffs)]
 
 
 def check_sun(ts, eph):  # tests/astro/test_sun.py
@@ -178,8 +176,8 @@ def check_sun(ts, eph):  # tests/astro/test_sun.py
         ref_az[i], ref_el[i] = azimuth.radians, alt.radians
     horiz = separation_deg(altaz_to_vec(az, el), altaz_to_vec(ref_az, ref_el))
     return [
-        check("sun_geo", "Сонце: напрямок (геоцентрично)", "F7", 0.02, "°", geo),
-        check("sun_azel", "Сонце: Az/El", "F4, F6, F7", 0.02, "°", horiz),
+        check("sun_geo", "Сонце: напрямок (геоцентрично)", 0.02, "°", geo),
+        check("sun_azel", "Сонце: Az/El", 0.02, "°", horiz),
     ]
 
 
@@ -199,7 +197,7 @@ def check_shadow(ts, eph, sats):  # tests/astro/test_visibility.py
     # Requirement: agreement ≥ 99 % ⇒ share of disagreeing moments ≤ 1 %. The per-case error is 0 or
     # 100, so "max" would always read 100; report the share instead (a single aggregated number).
     share = float(mismatch.mean())
-    row = check("shadow", "Освітленість (тінь Землі)", "F7, F9", 1.0, "%", [share])
+    row = check("shadow", "Освітленість (тінь Землі)", 1.0, "%", [share])
     row["n"] = N
     return [row]
 
@@ -229,7 +227,7 @@ def check_beta(ts, eph, sats):  # tests/astro/test_magnitude.py
             sky_sat.at(t).position.km, site.at(t).position.km, (sun - earth).at(t).position.km
         )
         errs[i] = np.degrees(abs(ours - ref))
-    return [check("beta", "Фазовий кут β", "F11", 0.05, "°", errs)]
+    return [check("beta", "Фазовий кут β", 0.05, "°", errs)]
 
 
 def check_stars(ts, eph):  # tests/astro/test_stars.py
@@ -252,7 +250,7 @@ def check_stars(ts, eph):  # tests/astro/test_stars.py
         errors.append(
             separation_deg(altaz_to_vec(ours_az, ours_el), altaz_to_vec(az.radians, alt.radians))
         )
-    return [check("stars", "Зорі: Az/El (з прецесією)", "F12", 0.05, "°", np.concatenate(errors))]
+    return [check("stars", "Зорі: Az/El (з прецесією)", 0.05, "°", np.concatenate(errors))]
 
 
 def main() -> None:
