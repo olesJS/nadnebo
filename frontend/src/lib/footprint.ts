@@ -1,17 +1,15 @@
-// Visibility footprint of a satellite (SPEC §5, F17), display only.
+// Visibility footprint of a satellite, display only.
 
-const EARTH_RADIUS_KM = 6371; // mean radius: the sphere model of F17
-const MIN_ELEVATION_RAD = (10 * Math.PI) / 180; // as in F8
+const EARTH_RADIUS_KM = 6371; // mean radius: spherical model
+const MIN_ELEVATION_RAD = (10 * Math.PI) / 180; // same threshold as for visible passes
 
 /** Angular radius ψ of the visibility circle, radians. */
-// F17
 export function footprintAngleRad(altKm: number, minElevationRad = MIN_ELEVATION_RAD): number {
   const cosine = (EARTH_RADIUS_KM / (EARTH_RADIUS_KM + altKm)) * Math.cos(minElevationRad);
   return Math.acos(Math.min(1, cosine)) - minElevationRad;
 }
 
 /** Ground radius of the visibility circle, km. */
-// F17
 export function footprintRadiusKm(altKm: number, minElevationRad = MIN_ELEVATION_RAD): number {
   return EARTH_RADIUS_KM * Math.max(0, footprintAngleRad(altKm, minElevationRad));
 }

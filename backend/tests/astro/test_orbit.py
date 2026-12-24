@@ -6,7 +6,7 @@ from app.astro_core.orbit import footprint_radius_km, orbit_type, orbit_type_of_
 
 
 def test_footprint_reference_example():
-    # SPEC §5 F17: h = 420 km, El_min = 10° → ψ ≈ 12.48°, d ≈ 1390 km
+    # h = 420 km, El_min = 10° → ψ ≈ 12.48°, d ≈ 1390 km
     assert footprint_radius_km(420.0) == pytest.approx(1390.0, abs=5.0)
 
 

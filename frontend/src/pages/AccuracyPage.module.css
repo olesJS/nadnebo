@@ -52,12 +52,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.formulas {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-12);
-}
-
 .stripCol {
   min-width: 160px;
 }

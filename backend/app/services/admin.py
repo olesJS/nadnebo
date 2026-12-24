@@ -1,4 +1,4 @@
-"""Admin panel operations (SPEC §3 М8)."""
+"""Admin panel operations."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -27,7 +27,7 @@ from app.schemas.admin import (
 USERS_PAGE_SIZE = 50
 CLEARED_SOURCE = "прибрано адміністратором"
 
-# F13 limits: k_h and k_m are weights in [0, 1]; k_l and T_ref are divisors, so above zero.
+# k_h and k_m are weights in [0, 1]; k_l and T_ref are divisors, so above zero.
 SETTING_LIMITS: dict[str, tuple[Decimal, Decimal]] = {
     "k_h": (Decimal(0), Decimal(1)),
     "k_m": (Decimal(0), Decimal(1)),
@@ -107,7 +107,7 @@ def _get_group(db: Session, group_id: int) -> SatelliteGroup:
 
 
 def create_group(db: Session, data: GroupCreate) -> GroupOut:
-    # code == celestrak_group: import_runs is keyed by it, so the 2 h rule (SPEC §4)
+    # code == celestrak_group: import_runs is keyed by it, so the 2 h rule
     # still holds after a group is deleted and added again.
     group = SatelliteGroup(code=data.celestrak_group, **data.model_dump())
     db.add(group)

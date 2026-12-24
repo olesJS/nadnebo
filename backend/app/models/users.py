@@ -17,7 +17,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base, created_at, id_pk
 from app.models.enums import UserRole, pg_enum
 
-# Pass cache key (SPEC §5): "49.8:24.0". Python code computing a key for a guest
+# Pass cache key: "49.8:24.0". Python code computing a key for a guest
 # must produce the same string (numeric rounding is half away from zero).
 GRID_CELL_SQL = "round(lat, 1)::text || ':' || round(lon, 1)::text"
 

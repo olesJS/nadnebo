@@ -6,7 +6,6 @@
     {
       "id": "sat_el",
       "name": "Елевація супутника",
-      "formulas": "F1, F3, F4, F5, F6",
       "requirement": 0.05,
       "unit": "°",
       "n": 1000,
@@ -16,7 +15,6 @@
     {
       "id": "sat_az",
       "name": "Азимут супутника",
-      "formulas": "F1, F3, F4, F5, F6",
       "requirement": 0.05,
       "unit": "°",
       "n": 994,
@@ -26,7 +24,6 @@
     {
       "id": "passes",
       "name": "Схід, кульмінація, захід",
-      "formulas": "F1, F10",
       "requirement": 2.0,
       "unit": "с",
       "n": 2109,
@@ -36,7 +33,6 @@
     {
       "id": "sun_geo",
       "name": "Сонце: напрямок (геоцентрично)",
-      "formulas": "F7",
       "requirement": 0.02,
       "unit": "°",
       "n": 1000,
@@ -46,7 +42,6 @@
     {
       "id": "sun_azel",
       "name": "Сонце: Az/El",
-      "formulas": "F4, F6, F7",
       "requirement": 0.02,
       "unit": "°",
       "n": 1000,
@@ -56,7 +51,6 @@
     {
       "id": "shadow",
       "name": "Освітленість (тінь Землі)",
-      "formulas": "F7, F9",
       "requirement": 1.0,
       "unit": "%",
       "n": 1000,
@@ -66,7 +60,6 @@
     {
       "id": "beta",
       "name": "Фазовий кут β",
-      "formulas": "F11",
       "requirement": 0.05,
       "unit": "°",
       "n": 1000,
@@ -76,7 +69,6 @@
     {
       "id": "stars",
       "name": "Зорі: Az/El (з прецесією)",
-      "formulas": "F12",
       "requirement": 0.05,
       "unit": "°",
       "n": 1000,

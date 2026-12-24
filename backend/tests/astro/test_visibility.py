@@ -11,7 +11,7 @@ from app.astro_core.timescale import julian_date
 from app.astro_core.visibility import is_sunlit, is_visible
 
 N_SAMPLES = 1000
-MIN_AGREEMENT = 0.99  # SPEC §5 "Accuracy": illumination agrees on ≥ 99 % of moments
+MIN_AGREEMENT = 0.99  # illumination agrees on ≥ 99 % of moments
 SUN = np.array([1.496e8, 0.0, 0.0])
 
 
@@ -47,7 +47,7 @@ def test_visibility_truth_table():
 
 
 def test_sunlit_matches_skyfield(ts, eph, omm_records):
-    """F7 + F9 vs Skyfield ``is_sunlit`` (DE421) on 1000 random moments and satellites."""
+    """Shadow model vs Skyfield ``is_sunlit`` (DE421) on 1000 random moments and satellites."""
     rng = np.random.default_rng(21)
     sats = []
     for fields in omm_records:
@@ -62,7 +62,7 @@ def test_sunlit_matches_skyfield(ts, eph, omm_records):
         satrec, sky_sat = sats[sat_idx[i]]
         moment = sky_sat.epoch.utc_datetime() + timedelta(seconds=float(offsets_s[i]))
         jd, fr = julian_date(moment)
-        err, r_teme, _ = satrec.sgp4(jd, fr)  # F1
+        err, r_teme, _ = satrec.sgp4(jd, fr)
         assert err == 0
         ours[i] = is_sunlit(r_teme, sun_position_teme(jd, fr))
         ref[i] = sky_sat.at(ts.from_datetime(moment)).is_sunlit(eph)

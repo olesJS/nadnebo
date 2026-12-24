@@ -1,4 +1,4 @@
-"""Notifications (SPEC §3 М9, §7 «Сповіщення»)."""
+"""Notifications."""
 
 from fastapi import APIRouter
 

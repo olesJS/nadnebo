@@ -12,7 +12,7 @@ Source = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, m
 GroupName = Annotated[
     str, StringConstraints(strip_whitespace=True, to_lower=True, pattern=r"^[A-Za-z0-9-]{1,50}$")
 ]
-# SPEC §4: a group is requested at most once per 2 h
+# A CelesTrak group is requested at most once per 2 h
 RefreshHours = Annotated[int, Field(ge=2, le=168)]
 
 

@@ -8,7 +8,7 @@ from skyfield.api import EarthSatellite, wgs84
 from app.astro_core.passes import find_passes
 from app.astro_core.propagation import satrec_from_omm
 
-TOLERANCE_S = 2.0  # SPEC §5 "Accuracy": rise/set < 2 s
+TOLERANCE_S = 2.0
 START = datetime(2026, 12, 9, tzinfo=UTC)  # fixture epochs are 2026-12-08…09
 DAYS = 7
 
@@ -86,7 +86,7 @@ def test_rejects_long_horizon_and_naive_time(omm_records):
 
 
 def test_benchmark_150_objects_7_days(omm_records, capsys):
-    """SPEC F10: 150 objects × 7 days must take < 30 s."""
+    """150 objects × 7 days must take < 30 s."""
     sats = []
     for k in range(150):
         fields = dict(omm_records[k % len(omm_records)])

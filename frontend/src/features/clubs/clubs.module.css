@@ -1,4 +1,4 @@
-/* Shared by the club list, the club page and the event page (DESIGN.md «Подія клубу»). */
+/* Shared by the club list, the club page and the event page. */
 .head {
   padding: var(--sp-22) 0 var(--sp-18);
   border-bottom: 1px solid var(--line);

@@ -13,7 +13,7 @@ type Props = {
   onPick: (night: SuggestedNight) => void;
 };
 
-/** "Найкращі ночі" (F15): ranked on request, because the first calculation of a place is slow. */
+/** "Найкращі ночі": ranked on request, because the first calculation of a place is slow. */
 export function BestNights({ clubId, form, onPick }: Props) {
   const [query, setQuery] = useState<string>();
   const current = suggestQuery(form, toKyivInput(new Date()).slice(0, 10));

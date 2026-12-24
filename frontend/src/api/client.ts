@@ -1,4 +1,4 @@
-/** Error returned by the backend as `{"detail": ..., "code": ...}` (SPEC §7), plus any extra fields. */
+/** Error returned by the backend as `{"detail": ..., "code": ...}`, plus any extra fields. */
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;

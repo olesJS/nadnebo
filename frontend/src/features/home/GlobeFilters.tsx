@@ -13,7 +13,7 @@ type Props = {
   onChange: (filter: GlobeFilter) => void;
 };
 
-/** Globe filters (SPEC §3 М1): group, orbit type, search by name or NORAD, featured only.
+/** Globe filters: group, orbit type, search by name or NORAD, featured only.
  * The "above the horizon" table follows the same filter. */
 export function GlobeFilters({ filter, groups, shown, total, onChange }: Props) {
   return (

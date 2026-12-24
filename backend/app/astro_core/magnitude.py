@@ -1,4 +1,4 @@
-"""Apparent visual magnitude of a satellite (SPEC §5, F11).
+"""Apparent visual magnitude of a satellite.
 
 Standard magnitude m_std follows the McCants convention: range 1000 km, half phase (β = 90°).
 """
@@ -12,7 +12,6 @@ STD_RANGE_KM = 1000.0
 HALF_PHASE_TERM = 0.753  # ≈ −2.5·lg(1/2): cancels the phase term at β = 90°
 
 
-# F11 (phase angle)
 def phase_angle(r_sat: ArrayLike, r_obs: ArrayLike, r_sun: ArrayLike) -> Array:
     """Phase angle β at the satellite: angle between the directions to the Sun and the observer.
 
@@ -28,7 +27,6 @@ def phase_angle(r_sat: ArrayLike, r_obs: ArrayLike, r_sun: ArrayLike) -> Array:
     return np.arccos(np.clip(cos_beta, -1.0, 1.0))
 
 
-# F11
 def apparent_magnitude(std_mag: float | None, range_km: ArrayLike, beta: ArrayLike) -> Array | None:
     """Apparent magnitude of a satellite.
 

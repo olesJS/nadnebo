@@ -70,7 +70,7 @@ def _local(day: datetime, hour: int, minute: int = 0) -> datetime:
     return local.astimezone(UTC)
 
 
-# Groups added after the first release; the same rows the migration inserts (SPEC §4).
+# Groups added after the first release; the same rows the migration inserts.
 EXTRA_GROUPS = [
     ("gnss", "Навігаційні (GNSS)"),
     ("science", "Наукові"),
@@ -276,7 +276,7 @@ def _seed_events(
         EventStatus.planned,
     )
     done = event(
-        "Минулий виїзд: Персеїди над Брюховичами",
+        "Минулий виїзд: зоряна ніч над Брюховичами",
         "Підсумковий вечір сезону.",
         -16,
         22,
@@ -289,7 +289,7 @@ def _seed_events(
     )
     db.flush()
 
-    # `small`: all seats taken and two people waiting (shows the waitlist, SPEC §5).
+    # `small`: all seats taken and two people waiting (shows the waitlist).
     order = [*members[:5], *members[5:7]]
     for i, user in enumerate(order):
         held = i < small.capacity

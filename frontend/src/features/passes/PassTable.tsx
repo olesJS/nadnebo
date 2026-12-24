@@ -10,7 +10,7 @@ type Props = {
   onSelect: (id: number) => void;
 };
 
-/** Visible passes (SPEC §3 М2). Time and azimuths describe the visible part, in Kyiv time. */
+/** Visible passes. Time and azimuths describe the visible part, in Kyiv time. */
 export function PassTable({ passes, selectedId, onSelect }: Props) {
   return (
     <ScrollRegion className={styles.scroll} label="Видимі прольоти">

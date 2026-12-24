@@ -12,7 +12,7 @@ export function AccuracyPage() {
       <div className={styles.head}>
         <h1 className={styles.title}>Точність розрахунків</h1>
         <p className={styles.hint}>
-          Власна математика (формули F1–F12) проти бібліотеки Skyfield на випадкових вибірках. Дані згенеровано
+          Власна математика проти бібліотеки Skyfield на випадкових вибірках. Дані згенеровано
           заздалегідь; сторінка не викликає Skyfield.
         </p>
       </div>
@@ -27,7 +27,6 @@ export function AccuracyPage() {
               <thead>
                 <tr>
                   <th>Перевірка</th>
-                  <th>Формули</th>
                   <th className={styles.num}>Вимога</th>
                   <th className={styles.num}>Max</th>
                   <th className={styles.num}>Середня</th>
@@ -41,7 +40,6 @@ export function AccuracyPage() {
                   return (
                     <tr key={c.id}>
                       <td>{c.name}</td>
-                      <td className={styles.formulas}>{c.formulas}</td>
                       <td className={styles.num}>
                         &lt; {formatError(c.requirement)} {c.unit}
                       </td>

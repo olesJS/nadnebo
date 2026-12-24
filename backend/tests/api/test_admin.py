@@ -138,7 +138,7 @@ def test_model_settings(api: TestClient, db: Session) -> None:
     assert keys == ["k_h", "k_l", "k_m", "t_ref_hours"]
 
     assert api.patch(f"{URL}/model-settings/k_h", json={"value": 0.7}).json()["value"] == 0.7
-    assert coefficients(db).k_h == 0.7  # used by F13 right away
+    assert coefficients(db).k_h == 0.7  # used by the night index right away
     assert db.get_one(ModelSetting, "k_h").updated_by == admin.id
 
     for key, value in (("k_h", 1.5), ("t_ref_hours", 0), ("k_l", 0)):

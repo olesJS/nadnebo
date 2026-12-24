@@ -28,7 +28,7 @@ class GearOut(BaseModel):
 
 
 class BookingIn(BaseModel):
-    """A half-open interval [starts_at, ends_at) (F14)."""
+    """A half-open interval [starts_at, ends_at)."""
 
     starts_at: AwareDatetime
     ends_at: AwareDatetime

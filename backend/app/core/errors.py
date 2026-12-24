@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 
 
 class ApiError(HTTPException):
-    """An HTTP error returned as `{"detail": ..., "code": ...}` (SPEC §7)."""
+    """An HTTP error returned as `{"detail": ..., "code": ...}`."""
 
     def __init__(
         self, status_code: int, code: str, detail: str, extra: dict[str, Any] | None = None

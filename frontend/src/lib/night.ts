@@ -1,4 +1,4 @@
-// Presentation of the night quality index (F13 is computed by the backend).
+// Presentation of the night quality index (computed by the backend).
 
 export const HEAT_LEVELS = 5;
 
@@ -7,7 +7,7 @@ export function heatLevel(q: number): number {
   return Math.min(HEAT_LEVELS - 1, Math.max(0, Math.floor(q / (100 / HEAT_LEVELS))));
 }
 
-/** Below this share of the dark time under forecast a night's index is only approximate (F13). */
+/** Below this share of the dark time under forecast a night's index is only approximate. */
 export const FULL_WEATHER_SHARE = 0.9;
 
 /** Date of the night with the highest index; `null` if no night scores above zero. A night the

@@ -1,4 +1,4 @@
-"""SQLAlchemy models for all 19 tables of SPEC §6. Importing this package registers them."""
+"""SQLAlchemy models for all 19 tables. Importing this package registers them."""
 
 from app.models.base import Base
 from app.models.catalog import (

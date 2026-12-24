@@ -38,7 +38,7 @@ function hint(state: RegistrationState, event: ClubEvent): string {
   }
 }
 
-/** Seat counter and the visitor's registration (SPEC §3 М5). */
+/** Seat counter and the visitor's registration. */
 export function RegistrationPanel({ event, signedIn, approvedMember }: Props) {
   const registration = useRegistration(event.id);
   const state = registrationState(

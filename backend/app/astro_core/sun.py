@@ -1,9 +1,9 @@
-"""Low-precision Sun position (SPEC §5, F7).
+"""Low-precision Sun position.
 
 Astronomical Almanac formula, accuracy ≈ 0.01° for 1950–2050. The result is equatorial
 coordinates of date; the difference from TEME (mean equinox vs true equinox, ≤ 1.1″) is
-neglected, so the vector is used directly together with SGP4 output (F9) and rotated by
-GMST into ECEF (F4).
+neglected, so the vector is used directly together with SGP4 output and rotated by
+GMST into ECEF.
 """
 
 import numpy as np
@@ -16,7 +16,6 @@ from app.astro_core.timescale import gmst82
 Array = NDArray[np.float64]
 
 
-# F7
 def sun_position_teme(jd: ArrayLike, fr: ArrayLike = 0.0) -> Array:
     """Geocentric Sun position in the equatorial frame of date (≈ TEME).
 
@@ -39,7 +38,6 @@ def sun_position_teme(jd: ArrayLike, fr: ArrayLike = 0.0) -> Array:
     return np.stack(np.broadcast_arrays(x, y, z), axis=-1)
 
 
-# F7 + F4 + F6
 def sun_look_angles(
     jd: ArrayLike, fr: ArrayLike, lat: ArrayLike, lon: ArrayLike, h: ArrayLike = 0.0
 ) -> tuple[Array, Array]:
@@ -53,7 +51,6 @@ def sun_look_angles(
     return az, el
 
 
-# F7 + F3 + F4
 def subsolar_point(jd: ArrayLike, fr: ArrayLike = 0.0) -> tuple[Array, Array]:
     """Point on the Earth where the Sun is at the zenith (for the day/night globe).
 

@@ -102,7 +102,7 @@ class ClubGear(Base):
 class GearBooking(Base):
     __tablename__ = "gear_bookings"
     __table_args__ = (
-        # F14: [s1, e1) and [s2, e2) overlap <=> s1 < e2 and s2 < e1 (`&&` on tstzrange).
+        # [s1, e1) and [s2, e2) overlap <=> s1 < e2 and s2 < e1 (`&&` on tstzrange).
         # The database, not only the code, rejects overlapping active bookings.
         ExcludeConstraint(
             ("gear_id", "="),

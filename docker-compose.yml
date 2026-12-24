@@ -21,7 +21,7 @@ services:
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
     volumes:
       - ./backend:/app
-      # Uploaded observation photos (SPEC §3 М7)
+      # Uploaded observation photos
       - media:/data/media
     ports:
       - "8000:8000"

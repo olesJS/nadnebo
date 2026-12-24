@@ -1,4 +1,4 @@
-/* Right column of the home page: sections divided by 1 px lines (docs/DESIGN.md). */
+/* Right column of the home page: sections divided by 1 px lines. */
 .section {
   padding: var(--sp-18) var(--sp-22);
 }

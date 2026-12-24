@@ -1,4 +1,4 @@
-// Age of orbital elements (SPEC §3 М1). CelesTrak sometimes publishes element sets whose epoch
+// Age of orbital elements. CelesTrak sometimes publishes element sets whose epoch
 // is a few days ahead (high orbits such as Chandra, fitted to a predicted ephemeris), so an
 // epoch can be later than "now": it must not show as a negative age or as the freshest data.
 

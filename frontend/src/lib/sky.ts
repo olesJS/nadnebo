@@ -1,4 +1,4 @@
-// Star positions in the browser for the sky dome (SPEC §5, F3 and F12).
+// Star positions in the browser for the sky dome.
 // A port of backend/app/astro_core/timescale.py (gmst82) and stars.py; both sides are checked
 // against the same Skyfield reference case (backend/tests/fixtures/sky_reference_lviv.json).
 // Kept free of imports so that `node --test` can run it without a bundler.
@@ -17,7 +17,6 @@ function daysSinceJ2000(at: Date): number {
   return at.getTime() / 86_400_000 + JD_UNIX_EPOCH - JD_J2000;
 }
 
-// F3
 /** Greenwich mean sidereal time (IAU-82) in radians, [0, 2π). */
 export function gmst82(at: Date): number {
   const t = daysSinceJ2000(at) / 36525;
@@ -25,7 +24,6 @@ export function gmst82(at: Date): number {
   return ((((seconds % SECONDS_PER_DAY) + SECONDS_PER_DAY) % SECONDS_PER_DAY) * TWO_PI) / SECONDS_PER_DAY;
 }
 
-// F12 (precession step)
 /**
  * Mean place J2000 → mean place of date (IAU 1976), radians in and out.
  * ζ, z, θ — polynomials in Julian centuries since J2000.0 (Meeus eq. 21.2–21.4).
@@ -42,7 +40,6 @@ export function precessFromJ2000(ra: number, dec: number, at: Date): { ra: numbe
   return { ra: mod2pi(Math.atan2(a, b) + z), dec: Math.asin(Math.min(1, Math.max(-1, c))) };
 }
 
-// F12
 /**
  * Hour angle H, declination δ, latitude φ (radians) → azimuth (0 = north, clockwise) and elevation.
  * sin h = sin δ sin φ + cos δ cos φ cos H; Az = atan2(−cos δ sin H, sin δ cos φ − cos δ sin φ cos H).
@@ -63,7 +60,6 @@ export function skyFrame(at: Date, latDeg: number, lonDeg: number): SkyFrame {
   return { lst: gmst82(at) + lonDeg * DEG, lat: latDeg * DEG, at }; // LST = GMST + λ
 }
 
-// F12 (+ F3)
 /** Az/El in degrees of a star given by its J2000 catalogue α, δ in degrees. Geometric, no refraction. */
 export function starAltAz(raDeg: number, decDeg: number, frame: SkyFrame): { azDeg: number; elDeg: number } {
   const p = precessFromJ2000(raDeg * DEG, decDeg * DEG, frame.at);

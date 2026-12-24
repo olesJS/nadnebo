@@ -11,7 +11,7 @@ from app.astro_core.timescale import gmst82, julian_date
 
 N_MOMENTS = 200
 STARS_PER_MOMENT = 5  # 200 × 5 = 1000 random (moment, place, star) cases
-TOLERANCE_DEG = 0.05  # SPEC §5 "Accuracy": F12 < 0.05°
+TOLERANCE_DEG = 0.05
 # Shared with frontend/src/lib/sky.test.ts: the TypeScript port must give the same answers.
 REFERENCE = Path(__file__).resolve().parents[1] / "fixtures" / "sky_reference_lviv.json"
 
@@ -56,7 +56,7 @@ def test_precession_identity_at_j2000_and_drift():
 
 
 def test_star_altaz_matches_skyfield(ts, eph):
-    """F12 with J2000 catalogue input vs Skyfield apparent Az/El (no refraction)."""
+    """Star Az/El with J2000 catalogue input vs Skyfield apparent Az/El (no refraction)."""
     rng = np.random.default_rng(12)
     start, _ = julian_date(datetime(2020, 1, 1, tzinfo=UTC))
     end, _ = julian_date(datetime(2031, 1, 1, tzinfo=UTC))
@@ -80,7 +80,7 @@ def test_star_altaz_matches_skyfield(ts, eph):
         )
         errors.append(separation_deg(altaz_to_vec(ours_az, ours_el), ref))
 
-        # Same formula without the precession step, for THESIS_NOTES §2.2.
+        # Same formula without the precession step, for comparison.
         h = gmst82(jd) + np.radians(lon) - np.radians(ra)
         raw_az, raw_el = hour_angle_to_horizontal(h, np.radians(dec), np.radians(lat))
         errors_no_precession.append(separation_deg(altaz_to_vec(raw_az, raw_el), ref))

@@ -13,7 +13,7 @@ function darkZones(start: string, end: string): { start: string; end: string } {
 const decimal = new Intl.NumberFormat("uk-UA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const hours = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 1 });
 
-/** The factors of one night's index (F13) and its hourly cloud cover. */
+/** The factors of one night's index and its hourly cloud cover. */
 export function NightDetails({ night, coefficients }: { night: Night; coefficients: NightScores["coefficients"] }) {
   const factors = [
     {

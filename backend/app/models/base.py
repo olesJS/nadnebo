@@ -19,7 +19,7 @@ class Base(DeclarativeBase):
 
 
 def id_pk() -> Mapped[int]:
-    """`bigint identity` primary key (SPEC §6 default)."""
+    """`bigint identity` primary key."""
     return mapped_column(BigInteger, Identity(), primary_key=True)
 
 

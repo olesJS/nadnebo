@@ -72,7 +72,7 @@ def latest_elements(db: Session, norad_id: int) -> OrbitalElements | None:
 
 
 def orbit_type_of(el: OrbitalElements) -> str:
-    return orbit_type_of_elements(el.mean_motion, el.eccentricity, el.inclination)  # F16
+    return orbit_type_of_elements(el.mean_motion, el.eccentricity, el.inclination)
 
 
 def current_elements(db: Session, group: str | None) -> list[tuple[Satellite, OrbitalElements]]:

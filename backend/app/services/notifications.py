@@ -1,4 +1,4 @@
-"""In-app notifications of the signed-in user (SPEC §3 М9)."""
+"""In-app notifications of the signed-in user."""
 
 from datetime import UTC, datetime
 

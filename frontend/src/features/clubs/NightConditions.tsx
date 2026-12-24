@@ -11,7 +11,7 @@ import styles from "./clubs.module.css";
 import { ErrorText, Skeleton } from "./states";
 
 const ISS = 25544;
-const PASS_HORIZON_MS = 7 * 86_400_000; // F1: passes are not predicted further
+const PASS_HORIZON_MS = 7 * 86_400_000; // passes are not predicted further
 
 function IssFact({ event }: { event: ClubEvent }) {
   const passes = usePointPasses(event.lat, event.lon);

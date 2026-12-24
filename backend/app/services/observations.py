@@ -1,4 +1,4 @@
-"""Observation journal (SPEC §3 М7).
+"""Observation journal.
 
 A record is `private` (the author only) or `public`; a public one enters the feed only
 after an administrator approves it. Whatever was not yet seen by a moderator sends the

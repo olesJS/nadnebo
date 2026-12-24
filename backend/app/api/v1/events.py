@@ -1,4 +1,4 @@
-"""Club events, registration with a waitlist, attendance (SPEC §3 М5, §7 «Події»)."""
+"""Club events, registration with a waitlist, attendance."""
 
 from typing import Annotated
 

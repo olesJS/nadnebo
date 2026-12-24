@@ -1,6 +1,6 @@
-"""Pass cache and queries (SPEC §5 "Кеш прольотів", F10).
+"""Pass cache and queries.
 
-Passes are computed for LEO objects only (F16) for the centre of a 0.1° grid cell at sea
+Passes are computed for LEO objects only, for the centre of a 0.1° grid cell at sea
 level; the visible ones are stored in `pass_predictions`. A cell is recomputed (a) after an
 orbit import, for cells that hold a location, and (b) on demand for a guest when its cache is
 older than 6 h. One process-wide lock serialises computations (the backend is a single process)
@@ -64,8 +64,8 @@ def compute_cell(db: Session, cell: str, now: datetime) -> int:
     rows = [
         (sat.norad_id, el)
         for sat, el in catalog.current_elements(db, None)
-        if not is_stale(el.epoch, now)  # F1: elements older than 14 days are not predicted
-        # F16: only LEO objects make naked-eye passes; MEO/GEO/HEO stay on the globe only.
+        if not is_stale(el.epoch, now)  # elements older than 14 days are not predicted
+        # Only LEO objects make naked-eye passes; MEO/GEO/HEO stay on the globe only.
         and catalog.orbit_type_of(el) == "LEO"
     ]
     std_mags = {
@@ -91,14 +91,14 @@ def compute_cell(db: Session, cell: str, now: datetime) -> int:
         now,
         MAX_HORIZON,
     )
-    # Lists, tracks and F15 use visible passes only, so invisible ones are not stored; a cell
+    # Only visible passes are used anywhere, so invisible ones are not stored; a cell
     # without any visible pass (e.g. a polar summer) keeps one so its cache time is known.
     visible = [p for p in found if p.vis_start_at is not None and p.vis_end_at is not None]
     predictions = []
     for p in visible or found[:1]:
         sat, el = satrecs[p.norad_id]
         min_mag = None
-        # Without a standard magnitude (F11) every sample is unknown: skip the track.
+        # Without a standard magnitude every sample is unknown: skip the track.
         if std_mags[p.norad_id] is not None and p.vis_start_at and p.vis_end_at:
             track = sample_track(
                 sat,
@@ -201,7 +201,7 @@ def visible_azimuths(db: Session, preds: list[PassPrediction]) -> dict[int, tupl
     """Azimuth in degrees where each visible pass of one cell appears and disappears, by pass id.
 
     These differ from `rise_az`/`set_az` (the horizon crossings) when the satellite is below 10°,
-    in Earth's shadow or in a bright sky at either end (F8). All moments of one element set are
+    in Earth's shadow or in a bright sky at either end. All moments of one element set are
     propagated in one vectorised call: a list holds over a thousand passes.
     """
     if not preds:
@@ -217,8 +217,8 @@ def visible_azimuths(db: Session, preds: list[PassPrediction]) -> dict[int, tupl
         group = by_elements[el.id]
         moments = [julian_date(t) for p in group for t in (p.vis_start_at, p.vis_end_at)]
         jd, fr = np.array(moments).T
-        r_teme = propagate(satrec_from_omm(el.raw_omm), jd, fr)  # F1
-        az, _, _ = look_angles(teme_to_ecef(r_teme, gmst82(jd, fr)), lat, lon, 0.0)  # F3–F6
+        r_teme = propagate(satrec_from_omm(el.raw_omm), jd, fr)
+        az, _, _ = look_angles(teme_to_ecef(r_teme, gmst82(jd, fr)), lat, lon, 0.0)
         for p, (a_start, a_end) in zip(group, np.degrees(az).reshape(-1, 2), strict=True):
             result[p.id] = (float(a_start), float(a_end))
     return result

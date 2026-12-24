@@ -1,4 +1,4 @@
-"""Uploaded photos (SPEC §3 М7): check the content, re-encode, store under a random name.
+"""Uploaded photos: check the content, re-encode, store under a random name.
 
 The file name and the declared content type are never trusted: the format is taken from
 the bytes, and only a freshly encoded image reaches the disk (no EXIF, no GPS position).

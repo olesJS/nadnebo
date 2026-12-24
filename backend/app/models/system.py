@@ -21,7 +21,7 @@ class WeatherForecast(Base):
 
 
 class ModelSetting(Base):
-    """Tunable model coefficients, e.g. F13 k_h, k_m, k_l, T_ref."""
+    """Tunable model coefficients, e.g. night index k_h, k_m, k_l, T_ref."""
 
     __tablename__ = "model_settings"
 

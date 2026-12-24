@@ -23,7 +23,7 @@ def omm_records() -> list[dict]:
 
 
 # JPL DE421, the reference for the Sun and the Earth shadow. Downloaded once into the gitignored
-# backend/data/ephemeris/ (SPEC §4: one-time download, cached locally).
+# backend/data/ephemeris/.
 EPHEMERIS_DIR = Path(__file__).resolve().parents[2] / "data" / "ephemeris"
 
 

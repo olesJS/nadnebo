@@ -43,7 +43,7 @@ const WINDOWS: { value: PassWindow; label: string }[] = [
   { value: "7d", label: "7 діб" },
 ];
 
-// `?at=2026-12-15T20:00:00Z` shows the sky alone for a fixed UTC moment (used to check F12).
+// `?at=2026-12-15T20:00:00Z` shows the sky alone for a fixed UTC moment (used to check star positions).
 function parseAt(value: string | null): Date | null {
   if (!value) return null;
   const d = new Date(value);

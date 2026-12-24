@@ -107,7 +107,7 @@ def test_dark_window_matches_skyfield(ts, eph, evening, lat, lon) -> None:
     dark = dark_samples(evening, lat, lon, 0.0)
     ref_start, ref_end = skyfield_dark_interval(eph, ts, evening, lat, lon)
     # Samples are 5 min apart, so the first/last dark sample lies within one step of the
-    # crossing; 30 s more covers the F7 error (≈ 0.01° of a Sun sinking ≈ 0.1°/min).
+    # crossing; 30 s more covers the Sun position error (≈ 0.01° of a Sun sinking ≈ 0.1°/min).
     low, high = timedelta(seconds=-30), timedelta(minutes=5, seconds=30)
     assert low <= dark[0] - ref_start < high
     assert low <= ref_end - dark[-1] < high

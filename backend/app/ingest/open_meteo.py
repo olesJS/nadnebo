@@ -1,4 +1,4 @@
-"""Open-Meteo importer (SPEC §4): hourly cloud cover for grid cells that hold a location."""
+"""Open-Meteo importer: hourly cloud cover for grid cells that hold a location."""
 
 import time
 from collections.abc import Callable

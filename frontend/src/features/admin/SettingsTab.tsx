@@ -48,7 +48,7 @@ export function SettingsTab() {
 
   return (
     <>
-      <p className={shared.hint}>Коефіцієнти індексу ночі (F13). Нові значення діють одразу.</p>
+      <p className={shared.hint}>Коефіцієнти індексу ночі. Нові значення діють одразу.</p>
       <ErrorText error={settings.error} />
       <ErrorText error={update.error} />
       {settings.isPending && <Skeleton />}

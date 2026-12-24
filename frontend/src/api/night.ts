@@ -12,7 +12,7 @@ export type NightHour = {
   cloud_eff: number | null;
 };
 
-/** One night of `GET /night-scores` (F13). Factors `w_*` are in [0, 1]. */
+/** One night of `GET /night-scores`. Factors `w_*` are in [0, 1]. */
 export type Night = {
   /** Date of the evening, "YYYY-MM-DD". */
   date: string;
@@ -55,7 +55,7 @@ export function usePointNight(userId: number | undefined, lat: number, lon: numb
 
 export function useNightScores(location: Location | undefined) {
   return useQuery({
-    // Everything F13 depends on, so that editing the location recomputes the scores.
+    // Everything the index depends on, so that editing the location recomputes the scores.
     queryKey: ["night-scores", location?.id, location?.lat, location?.lon, location?.elevation_m, location?.bortle],
     queryFn: () => apiFetch<NightScores>(`/night-scores?location_id=${location!.id}&days=7`),
     enabled: location !== undefined,

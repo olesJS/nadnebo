@@ -1,4 +1,4 @@
-.PHONY: up down logs prod-up prod-down prod-logs tunnel reset-passwords migrate revision test lint import seed ephemeris fe-install fe-dev fe-check e2e check sky-data textures accuracy deploy
+.PHONY: up down logs prod-up prod-down prod-logs tunnel reset-passwords migrate revision test lint import seed ephemeris fe-install fe-dev fe-check e2e check sky-data textures accuracy
 
 DC := docker compose
 BE := $(DC) run --rm backend
@@ -64,15 +64,15 @@ reset-passwords:
 ephemeris:
 	$(BE) python -c "from app.services.night import ephemeris; ephemeris()"
 
-# Regenerate backend/app/data/accuracy.json: our math vs Skyfield (SPEC §5; needs `make ephemeris`)
+# Regenerate backend/app/data/accuracy.json: our math vs Skyfield (needs `make ephemeris`)
 accuracy:
 	$(BE) python -m scripts.accuracy
 
-# One-time: HYG stars and d3-celestial lines -> frontend/public/data/ (SPEC §4)
+# One-time: HYG stars and d3-celestial lines -> frontend/public/data/
 sky-data:
 	$(DC) run --rm -v $(CURDIR)/scripts:/scripts:ro -v $(CURDIR)/frontend/public/data:/out backend python /scripts/build_sky_data.py /out
 
-# One-time: NASA Blue Marble / Black Marble -> frontend/public/textures/ (SPEC §4)
+# One-time: NASA Blue Marble / Black Marble -> frontend/public/textures/
 textures:
 	$(DC) run --rm -v $(CURDIR)/scripts:/scripts:ro -v $(CURDIR)/frontend/public/textures:/out backend uv run --frozen --with pillow python /scripts/fetch_textures.py /out
 
@@ -95,6 +95,3 @@ e2e:
 	@curl -sf -o /dev/null http://localhost:8000/api/v1/health || { echo "Backend is not running: make up"; exit 1; }
 	@curl -sf -o /dev/null $(E2E_BASE_URL) || { echo "Frontend is not running at $(E2E_BASE_URL): make fe-dev"; exit 1; }
 	cd frontend && set -a && . ../.env && set +a && E2E_BASE_URL=$(E2E_BASE_URL) npm run e2e
-
-deploy:
-	@echo "Deploy is optional (PLAN.md, module 12). See README once T37 is done."

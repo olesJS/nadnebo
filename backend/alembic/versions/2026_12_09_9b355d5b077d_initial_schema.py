@@ -21,7 +21,7 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-    # citext for users.email; btree_gist for the EXCLUDE constraint on gear_bookings (F14).
+    # citext for users.email; btree_gist for the EXCLUDE constraint on gear_bookings.
     op.execute("CREATE EXTENSION IF NOT EXISTS citext")
     op.execute("CREATE EXTENSION IF NOT EXISTS btree_gist")
 
@@ -570,7 +570,7 @@ def _seed() -> None:
         sa.column("value", sa.Numeric),
         sa.column("description", sa.String),
     )
-    # F13 night quality index coefficients (SPEC §5).
+    # Night quality index coefficients.
     op.bulk_insert(
         settings,
         [

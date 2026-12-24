@@ -1,4 +1,4 @@
-"""Club gear and bookings (SPEC §3 М6, §7 «Оренда»)."""
+"""Club gear and bookings."""
 
 from datetime import UTC, datetime, timedelta
 from typing import Annotated

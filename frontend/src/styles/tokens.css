@@ -1,4 +1,4 @@
-/* Design tokens: docs/DESIGN.md. Components must use these variables only. */
+/* Design tokens. Components must use these variables only. */
 :root {
   /* Colors: "Graphite" theme (default) */
   --bg: #0a0b0d;
@@ -60,7 +60,7 @@
   }
 }
 
-/* Night (red) mode. --muted/--ink are brighter than the first sketch in DESIGN.md to keep text >= 4.5:1. */
+/* Night (red) mode: --muted/--ink are bright enough to keep text >= 4.5:1. */
 [data-theme="night"] {
   --bg: #0a0000;
   --surface: #120201;
