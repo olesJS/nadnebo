@@ -1,4 +1,4 @@
-"""Download NASA Earth textures for the globe (SPEC §4, one-time download).
+"""Download NASA Earth textures for the globe (one-time download).
 
     make textures
 

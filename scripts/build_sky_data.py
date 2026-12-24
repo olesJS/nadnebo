@@ -1,4 +1,4 @@
-"""Build the static sky catalogue for the frontend (SPEC §4, one-time download).
+"""Build the static sky catalogue for the frontend (one-time download).
 
     make sky-data
 
