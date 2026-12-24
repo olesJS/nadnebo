@@ -1,4 +1,4 @@
-"""Observation journal and public feed (SPEC §3 М7, §7 «Журнал»)."""
+"""Observation journal and public feed."""
 
 from typing import Annotated
 

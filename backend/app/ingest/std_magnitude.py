@@ -1,4 +1,4 @@
-"""Standard magnitudes (F11 m_std) for well-known objects.
+"""Standard magnitudes (m_std) for well-known objects.
 
 Values: Mike McCants, Quicksat intrinsic magnitude file `quicksat.mag` (qsmag.zip,
 mmccants.org, version of 2026-09-14): magnitude at 1000 km range, 50 % illuminated.

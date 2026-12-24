@@ -1,4 +1,4 @@
-"""In-process APScheduler (SPEC §4). Runs in the single Uvicorn process."""
+"""In-process APScheduler. Runs in the single Uvicorn process."""
 
 import logging
 from datetime import UTC, datetime, timedelta

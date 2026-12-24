@@ -80,7 +80,7 @@ Index(
 
 
 class PassPrediction(Base):
-    """Pass cache per grid cell (SPEC §5, F10)."""
+    """Pass cache per grid cell."""
 
     __tablename__ = "pass_predictions"
     __table_args__ = (Index("ix_pass_predictions_grid_cell_rise_at", "grid_cell", "rise_at"),)

@@ -17,13 +17,13 @@ dependencies = [
     "httpx>=0.28",
     "numpy>=2.1",
     "sgp4>=2.23",
-    # F13: the Moon via JPL DE421, the one runtime exception (SPEC §5)
+    # The Moon via JPL DE421, the only runtime use of Skyfield
     "skyfield>=1.49",
-    # Observation photos: content check and re-encoding (SPEC §3 М7)
+    # Observation photos: content check and re-encoding
     "pillow>=11.0",
     # Multipart form parsing for file uploads
     "python-multipart>=0.0.18",
-    # Club report XLSX (SPEC §3 М10)
+    # Club report XLSX
     "openpyxl>=3.1",
 ]
 

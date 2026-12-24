@@ -1,4 +1,4 @@
-"""Club report download (SPEC §3 М10, §7 «Звіти»)."""
+"""Club report download."""
 
 from typing import Annotated
 

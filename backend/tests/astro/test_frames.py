@@ -10,7 +10,7 @@ from app.astro_core.frames import ecef_to_enu, geodetic_to_ecef, look_angles, te
 from app.astro_core.timescale import gmst82, julian_date
 
 N_SAMPLES = 1000
-TOLERANCE_DEG = 0.05  # SPEC §5 "Accuracy": Az/El < 0.05°
+TOLERANCE_DEG = 0.05
 
 
 def satrec_from_omm(fields: dict) -> Satrec:
@@ -75,7 +75,7 @@ def test_look_angles_zenith_and_north():
 
 
 def test_az_el_match_skyfield(ts, omm_records):
-    """F3–F6 chain vs Skyfield on 1000 random moments and observers."""
+    """TEME → Az/El chain vs Skyfield on 1000 random moments and observers."""
     rng = np.random.default_rng(42)
     sats = [(satrec_from_omm(f), EarthSatellite.from_omm(ts, f)) for f in omm_records]
     lat, lon, h_km = random_observers(rng, N_SAMPLES)
@@ -89,7 +89,7 @@ def test_az_el_match_skyfield(ts, omm_records):
         moment = epoch + timedelta(seconds=float(offsets_s[i]))
 
         jd, fr = julian_date(moment)
-        err, r_teme, _ = satrec.sgp4(jd, fr)  # F1
+        err, r_teme, _ = satrec.sgp4(jd, fr)
         assert err == 0
         r_ecef = teme_to_ecef(r_teme, gmst82(jd, fr))
         az, el, rng_km = look_angles(r_ecef, np.radians(lat[i]), np.radians(lon[i]), h_km[i])

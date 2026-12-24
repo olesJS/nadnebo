@@ -8,7 +8,7 @@ from app.astro_core.sun import sun_look_angles, sun_position_teme
 from app.astro_core.timescale import julian_date
 
 N_SAMPLES = 1000
-TOLERANCE_DEG = 0.02  # SPEC §5 "Accuracy": Sun < 0.02°
+TOLERANCE_DEG = 0.02
 
 
 def random_jd(rng, n):
@@ -44,7 +44,7 @@ def test_sun_solstice_declination():
 
 
 def test_sun_geocentric_matches_skyfield(ts, eph):
-    """F7 vs DE421 apparent equatorial position of date on 1000 random moments (2020–2030)."""
+    """Sun vs DE421 apparent equatorial position of date on 1000 random moments (2020–2030)."""
     jd = random_jd(np.random.default_rng(7), N_SAMPLES)
     ours = sun_position_teme(jd)
 
@@ -65,7 +65,7 @@ def test_sun_geocentric_matches_skyfield(ts, eph):
 
 
 def test_sun_altaz_matches_skyfield(ts, eph):
-    """F7 → F4 → F6 vs Skyfield topocentric apparent Az/El (no refraction), 1000 samples."""
+    """Sun Az/El vs Skyfield topocentric apparent Az/El (no refraction), 1000 samples."""
     rng = np.random.default_rng(11)
     jd = random_jd(rng, N_SAMPLES)
     lat = np.degrees(np.arcsin(rng.uniform(-1, 1, N_SAMPLES)))

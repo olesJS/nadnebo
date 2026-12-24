@@ -1,9 +1,9 @@
-"""Pass search for an observer (SPEC §5, F10).
+"""Pass search for an observer.
 
-A pass is the interval during which the satellite is at or above 10° elevation (the F8
+A pass is the interval during which the satellite is at or above 10° elevation (the visibility
 threshold), so rise and set are crossings of El(t) = 10°, not of the geometric horizon.
 
-Algorithm (F10):
+Algorithm:
 1. Coarse grid Δt = 60 s over [t₀, t₀ + duration]; all satellites at once via ``SatrecArray``
    (in blocks, to bound memory). Cost O(|S|·T/Δt).
 2. Grid local maxima of El above 10° − margin are candidate culminations; each is refined by
@@ -11,7 +11,7 @@ Algorithm (F10):
    that peak above 10° between two grid samples.
 3. Rise and set are bracketed by the nearest grid samples below 10° and refined by bisection
    to 1 s.
-4. The visible part is found by sampling F8 every 10 s between rise and set.
+4. The visible part is found by sampling the visibility conditions every 10 s between rise and set.
 Passes not complete inside the window (rise before t₀ or set after the end) are dropped.
 Steps 2–4 are vectorised across all passes of one satellite.
 """
@@ -83,7 +83,6 @@ class _Context:
         return self.start + timedelta(seconds=float(s))
 
 
-# F10
 def find_passes(
     sats: Sequence[Satrec],
     lat: float,
@@ -94,9 +93,9 @@ def find_passes(
 ) -> list[Pass]:
     """All complete passes above 10° of ``sats`` for an observer, sorted by rise time.
 
-    Input: satellites (F1); observer φ, λ in radians and h in km; aware ``start``;
-    ``duration`` ≤ 7 days (F1 horizon).
-    Output: list of ``Pass``; ``vis_*`` is None when no 10 s sample satisfies F8.
+    Input: satellites; observer φ, λ in radians and h in km; aware ``start``;
+    ``duration`` ≤ 7 days (prediction horizon).
+    Output: list of ``Pass``; ``vis_*`` is None when no 10 s sample meets the visibility conditions.
     """
     start = ensure_utc(start)
     if not timedelta(0) < duration <= MAX_HORIZON:
@@ -129,7 +128,7 @@ def _satellite_passes(ctx: _Context, sat: Satrec, grid: Array, el: Array) -> lis
     if idx.size == 0:
         return []
 
-    # F10: culmination by golden-section search
+    # Culmination by golden-section search
     t_culm, el_culm = _golden_max(ctx, sat, grid[idx - 1], grid[idx + 1])
     keep = el_culm >= thr
     t_culm, el_culm = t_culm[keep], el_culm[keep]
@@ -156,7 +155,7 @@ def _satellite_passes(ctx: _Context, sat: Satrec, grid: Array, el: Array) -> lis
     if t_culm.size == 0:
         return []
 
-    # F10: rise and set by bisection
+    # Rise and set by bisection
     t_rise = _bisect(ctx, sat, below_t=grid[left], above_t=t_culm)
     t_set = _bisect(ctx, sat, below_t=grid[right], above_t=t_culm)
     az_rise, _, _ = ctx.look(sat, t_rise)
@@ -179,7 +178,6 @@ def _satellite_passes(ctx: _Context, sat: Satrec, grid: Array, el: Array) -> lis
     ]
 
 
-# F10
 def _golden_max(ctx: _Context, sat: Satrec, a: Array, b: Array) -> tuple[Array, Array]:
     """Maximum of El on each interval [a, b] (unimodal) by golden-section search to 1 s."""
     a, b = a.astype(np.float64), b.astype(np.float64)
@@ -203,7 +201,6 @@ def _golden_max(ctx: _Context, sat: Satrec, a: Array, b: Array) -> tuple[Array, 
     return t, ctx.look(sat, t)[1]
 
 
-# F10
 def _bisect(ctx: _Context, sat: Satrec, below_t: Array, above_t: Array) -> Array:
     """Moments where El crosses 10° between ``below_t`` (El < 10°) and ``above_t`` (≥ 10°)."""
     lo, hi = below_t.astype(np.float64), above_t.astype(np.float64)
@@ -215,11 +212,10 @@ def _bisect(ctx: _Context, sat: Satrec, below_t: Array, above_t: Array) -> Array
     return (lo + hi) / 2.0
 
 
-# F10 + F8
 def _visible_parts(
     ctx: _Context, sat: Satrec, t_rise: Array, t_set: Array
 ) -> list[tuple[float, float] | None]:
-    """First and last 10 s sample of each pass that satisfies F8, or None."""
+    """First and last 10 s sample of each pass that meets the visibility conditions, or None."""
     samples = [
         np.append(np.arange(r, s, VISIBILITY_STEP_S), s) for r, s in zip(t_rise, t_set, strict=True)
     ]

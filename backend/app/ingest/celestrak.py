@@ -1,4 +1,4 @@
-"""CelesTrak GP importer (SPEC §4): OMM JSON per group into the catalog tables."""
+"""CelesTrak GP importer: OMM JSON per group into the catalog tables."""
 
 import logging
 import time

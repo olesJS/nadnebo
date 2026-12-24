@@ -1,4 +1,4 @@
-"""Club events, registration and the FIFO waitlist (SPEC §3 М5, §5 «Лист очікування»).
+"""Club events, registration and the FIFO waitlist.
 
 Every change that depends on the seat count runs in one transaction that first takes
 `SELECT … FROM events WHERE id = :id FOR UPDATE`. Concurrent registrations, cancellations
@@ -305,7 +305,7 @@ def mark_attendance(db: Session, event_id: int, marks: list[AttendanceMark]) -> 
 
 
 def event_calendar(db: Session, event_id: int) -> str:
-    """The event as an .ics file (SPEC §3 М11)."""
+    """The event as an .ics file."""
     event = get_event(db, event_id)
     return ical.build_event(
         uid=f"event-{event.id}@nadnebo",

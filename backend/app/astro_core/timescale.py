@@ -1,7 +1,7 @@
-"""Time scales: Julian date and Greenwich mean sidereal time (SPEC §5, F3).
+"""Time scales: Julian date and Greenwich mean sidereal time.
 
 UTC is used as UT1: |UT1 - UTC| < 0.9 s by definition, and the resulting error is part of
-the accuracy budget documented in THESIS_NOTES §2.2.
+the accuracy budget.
 """
 
 from datetime import UTC, datetime
@@ -21,7 +21,6 @@ def ensure_utc(dt: datetime) -> datetime:
     return dt.astimezone(UTC)
 
 
-# F3
 def julian_date(dt: datetime) -> tuple[float, float]:
     """Julian date of a timezone-aware moment, split as (jd, fr) for precision.
 
@@ -40,7 +39,6 @@ def julian_date(dt: datetime) -> tuple[float, float]:
     return jdn - 0.5, seconds / SECONDS_PER_DAY
 
 
-# F3
 def gmst82(jd: ArrayLike, fr: ArrayLike = 0.0) -> NDArray[np.float64]:
     """Greenwich mean sidereal time, IAU-82 model.
 

@@ -66,7 +66,7 @@ def night_scores(
     location_id: int,
     days: Annotated[int, Query(ge=1, le=service.NIGHTS)] = service.NIGHTS,
 ) -> NightScores:
-    """Night quality index F13 for the coming nights at one of the user's own locations."""
+    """Night quality index for the coming nights at one of the user's own locations."""
     location = db.scalar(
         select(Location).where(Location.id == location_id, Location.user_id == user.id)
     )
@@ -89,7 +89,7 @@ def point_night(
     lon: Annotated[float, Query(ge=-180, le=180)],
     evening: Annotated[date, Query(alias="date")],
 ) -> PointNight:
-    """Night quality F13 for any point and the night that starts on `date`.
+    """Night quality for any point and the night that starts on `date`.
 
     `q` is null when no forecast covers the night. Signed-in users only: a new point makes the
     server request Open-Meteo.

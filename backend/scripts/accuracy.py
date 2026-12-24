@@ -1,4 +1,4 @@
-"""Generate ``app/data/accuracy.json``: our math (astro_core) against Skyfield (SPEC §5 "Accuracy").
+"""Generate ``app/data/accuracy.json``: our math (astro_core) against Skyfield.
 
 Run with ``make accuracy``. The sample generators and seeds repeat the reference tests in
 ``tests/astro`` so the numbers match what ``make test`` prints. Skyfield is used only here and in
@@ -100,7 +100,7 @@ def check_satellite_az_el(ts, sats):  # tests/astro/test_frames.py
         satrec, sky_sat = sats[sat_idx[i]]
         moment = moment_of(sky_sat, offsets_s[i])
         jd, fr = julian_date(moment)
-        _, r_teme, _ = satrec.sgp4(jd, fr)  # F1
+        _, r_teme, _ = satrec.sgp4(jd, fr)
         r_ecef = teme_to_ecef(r_teme, gmst82(jd, fr))
         az, el, _ = look_angles(r_ecef, np.radians(lat[i]), np.radians(lon[i]), h_km[i])
         topos = wgs84.latlon(lat[i], lon[i], elevation_m=h_km[i] * 1000)
@@ -192,7 +192,7 @@ def check_shadow(ts, eph, sats):  # tests/astro/test_visibility.py
         satrec, sky_sat = sats[sat_idx[i]]
         moment = moment_of(sky_sat, offsets_s[i])
         jd, fr = julian_date(moment)
-        _, r_teme, _ = satrec.sgp4(jd, fr)  # F1
+        _, r_teme, _ = satrec.sgp4(jd, fr)
         ours[i] = is_sunlit(r_teme, sun_position_teme(jd, fr))
         ref[i] = sky_sat.at(ts.from_datetime(moment)).is_sunlit(eph)
     mismatch = (ours != ref).astype(float) * 100

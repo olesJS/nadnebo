@@ -1,4 +1,4 @@
-"""The signed-in user's observing sites (SPEC §3 М2, §6 `locations`).
+"""The signed-in user's observing sites.
 
 A user with at least one location has exactly one default.
 """

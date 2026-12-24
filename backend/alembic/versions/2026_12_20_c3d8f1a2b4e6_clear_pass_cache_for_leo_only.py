@@ -1,4 +1,4 @@
-"""clear the pass cache: passes are now predicted for LEO objects only (F16)
+"""clear the pass cache: passes are now predicted for LEO objects only
 
 Revision ID: c3d8f1a2b4e6
 Revises: a1c4e7d20b3f

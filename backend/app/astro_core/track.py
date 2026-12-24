@@ -1,6 +1,6 @@
-"""Sampled track of a satellite over an interval: Az, El, magnitude, visibility (SPEC §5).
+"""Sampled track of a satellite over an interval: Az, El, magnitude, visibility.
 
-Combines F1 (propagation), F3–F6 (frames), F7–F9 (Sun, shadow, visibility) and F11 (magnitude).
+Combines propagation, frames, Sun, shadow, visibility and magnitude.
 """
 
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ from app.astro_core.visibility import is_sunlit, is_visible
 
 Array = NDArray[np.float64]
 
-TRACK_STEP_S = 10.0  # same step as the F10 visibility sampling
+TRACK_STEP_S = 10.0  # same step as the visibility sampling in `passes`
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,7 +28,7 @@ class Track:
     """Samples at ``times``; angles in radians; ``mag`` is NaN where undefined.
 
     ``mag`` is undefined when m_std is unknown, the satellite is in Earth's shadow, or the
-    phase angle leaves no lit side (β = 180°). ``visible`` is F8.
+    phase angle leaves no lit side (β = 180°). ``visible`` is naked-eye visibility.
     """
 
     times: list[datetime]
@@ -38,7 +38,6 @@ class Track:
     visible: Array
 
 
-# F10 + F8 + F11
 def sample_track(
     sat: Satrec,
     std_mag: float | None,
@@ -49,9 +48,9 @@ def sample_track(
     end: datetime,
     step_s: float = TRACK_STEP_S,
 ) -> Track:
-    """Az, El, F11 magnitude and F8 visibility every ``step_s`` seconds from ``start`` to ``end``.
+    """Az, El, magnitude and visibility every ``step_s`` seconds from ``start`` to ``end``.
 
-    Input: satellite (F1); observer φ, λ in radians, h in km; aware ``start`` ≤ ``end``;
+    Input: satellite; observer φ, λ in radians, h in km; aware ``start`` ≤ ``end``;
     m_std (None if unknown). The last sample is exactly ``end``.
     """
     start, end = ensure_utc(start), ensure_utc(end)

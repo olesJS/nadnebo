@@ -1,4 +1,4 @@
-"""Moderation of public observations (SPEC §3 М7, §7 «Модерація»); administrators only."""
+"""Moderation of public observations; administrators only."""
 
 from typing import Annotated
 

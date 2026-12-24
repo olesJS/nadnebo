@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 
 class NightCoefficients(BaseModel):
-    """F13 coefficients in use (from `model_settings`)."""
+    """Night index coefficients in use (from `model_settings`)."""
 
     k_h: float
     k_m: float
@@ -24,7 +24,7 @@ class NightHour(BaseModel):
 
 
 class NightScoreOut(BaseModel):
-    """One night (F13). `q` is null when the dark time has no forecast; 0 when it is not dark.
+    """One night. `q` is null when the dark time has no forecast; 0 when it is not dark.
 
     Factors w_* are in [0, 1]; Q = 100·w_c·w_m·w_l·w_d.
     """

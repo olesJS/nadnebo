@@ -1,4 +1,4 @@
-"""Best nights for a club event (SPEC §3 М5, F15).
+"""Best nights for a club event.
 
 A candidate is an evening of the requested range with the event held at the same wall-clock
 hours in Kyiv. Only nights that both the weather forecast and the 7-day pass prediction cover
@@ -17,7 +17,7 @@ from app.schemas.events import SuggestedNight
 from app.services import night, passes
 
 BRIGHT_MAG = 3.0
-HORIZON = timedelta(days=7)  # F1
+HORIZON = timedelta(days=7)  # the pass prediction horizon
 
 
 def utcnow() -> datetime:
@@ -39,7 +39,7 @@ def event_window(evening: date, start: time, end: time) -> tuple[datetime, datet
 
 
 def _bright_passes(db: Session, cell: str, start: datetime, end: datetime) -> int:
-    """P of F15: passes whose visible part overlaps [start, end)."""
+    """Number of bright passes whose visible part overlaps [start, end)."""
     return db.scalar(
         select(func.count())
         .select_from(PassPrediction)
@@ -62,7 +62,7 @@ def suggest_dates(
     start: time,
     end: time,
 ) -> list[SuggestedNight]:
-    """Nights of [first, last] ranked by F15, best first (ties: the earlier night).
+    """Nights of [first, last] ranked by score, best first (ties: the earlier night).
 
     Nights with less than FULL_WEATHER_SHARE of the dark time forecast come last.
     """
@@ -110,10 +110,10 @@ def suggest_dates(
                 q=round(q, 1),
                 weather_share=round(score.weather_share, 3),
                 bright_passes=count,
-                score=round(event_night_score(q, count), 1),  # F15
+                score=round(event_night_score(q, count), 1),
             )
         )
-    # F15: a night the forecast covers only in part goes after the fully covered ones.
+    # A night the forecast covers only in part goes after the fully covered ones.
     return sorted(
         found,
         key=lambda n: (n.weather_share < night.FULL_WEATHER_SHARE, -n.score, n.date),

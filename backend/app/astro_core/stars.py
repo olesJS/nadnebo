@@ -1,4 +1,4 @@
-"""Stars: equatorial → horizontal coordinates (SPEC §5, F12).
+"""Stars: equatorial → horizontal coordinates.
 
 Catalogue positions (HYG) are J2000; they are first precessed to the mean equator and equinox
 of date (IAU 1976, Meeus "Astronomical Algorithms" eq. 21.2–21.4), otherwise the 2026 error
@@ -17,7 +17,6 @@ Array = NDArray[np.float64]
 ARCSEC = np.pi / (180.0 * 3600.0)
 
 
-# F12 (precession step)
 def precess_from_j2000(ra: ArrayLike, dec: ArrayLike, jd: ArrayLike, fr: ArrayLike = 0.0):
     """Mean place J2000 → mean place of date (IAU 1976 precession).
 
@@ -42,7 +41,6 @@ def precess_from_j2000(ra: ArrayLike, dec: ArrayLike, jd: ArrayLike, fr: ArrayLi
     return ra_date, dec_date
 
 
-# F12
 def hour_angle_to_horizontal(ha: ArrayLike, dec: ArrayLike, lat: ArrayLike) -> tuple[Array, Array]:
     """Hour angle and declination → (Az, El).
 
@@ -63,7 +61,6 @@ def hour_angle_to_horizontal(ha: ArrayLike, dec: ArrayLike, lat: ArrayLike) -> t
     return np.mod(az, 2.0 * np.pi), el
 
 
-# F12 (+ F3 for GMST)
 def star_look_angles(
     ra: ArrayLike, dec: ArrayLike, jd: ArrayLike, fr: ArrayLike, lat: ArrayLike, lon: ArrayLike
 ) -> tuple[Array, Array]:

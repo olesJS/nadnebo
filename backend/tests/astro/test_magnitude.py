@@ -12,7 +12,7 @@ from app.astro_core.sun import sun_position_teme
 from app.astro_core.timescale import gmst82, julian_date
 
 N_SAMPLES = 1000
-MAX_BETA_ERROR_DEG = 0.05  # SPEC §5 "Accuracy": angles < 0.05°
+MAX_BETA_ERROR_DEG = 0.05
 SUN_FAR = np.array([1.496e8, 0.0, 0.0])
 HALF_PI = np.pi / 2
 
@@ -62,7 +62,7 @@ def test_phase_angle_geometry():
 
 
 def test_phase_angle_matches_skyfield(ts, eph, omm_records):
-    """F1 + F4 + F5 + F7 + β vs Skyfield (DE421) on 1000 random moments, satellites, sites."""
+    """Phase angle β vs Skyfield (DE421) on 1000 random moments, satellites, sites."""
     rng = np.random.default_rng(11)
     sats = []
     for fields in omm_records:

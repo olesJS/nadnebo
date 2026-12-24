@@ -1,4 +1,4 @@
-"""Minimal RFC 5545 writer for single-event calendar files (SPEC §3 М2, М11)."""
+"""Minimal RFC 5545 writer for single-event calendar files."""
 
 from datetime import UTC, datetime
 

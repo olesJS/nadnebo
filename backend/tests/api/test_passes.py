@@ -191,7 +191,7 @@ def test_track(api: TestClient, sky: None) -> None:
     assert all(s == 10 for s in steps[:-1]) and 0 < steps[-1] <= 10
     assert all(0 <= p["az"] < 360 and p["el"] >= 9.9 for p in pts)
     assert max(p["el"] for p in pts) == pytest.approx(iss["max_el"], abs=0.1)
-    # the cached minimum is taken over the visible part only (F8), the track covers rise..set
+    # the cached minimum is taken over the visible part only, the track covers rise..set
     in_visible = [
         p["mag"]
         for p in pts
@@ -289,7 +289,7 @@ def test_pass_ics(api: TestClient, sky: None) -> None:
 
 
 def test_only_leo_objects_are_predicted(db: Session, sky: None) -> None:
-    """F16: GNSS (MEO) and GEO objects stay on the globe but get no passes."""
+    """GNSS (MEO) and GEO objects stay on the globe but get no passes."""
     iss = next(r for r in json.loads(OMM_SAMPLE.read_text()) if r["NORAD_CAT_ID"] == 25544)
     others = {
         90001: {"MEAN_MOTION": 2.00563, "ECCENTRICITY": 0.005, "INCLINATION": 55.0},  # MEO

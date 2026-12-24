@@ -1,4 +1,4 @@
-"""Night quality scores for a location (SPEC §3 М4, F13), computed on the fly.
+"""Night quality scores for a location, computed on the fly.
 
 Weather comes from `weather_forecasts` of the location's grid cell; a cell without any forecast
 for the requested nights (e.g. a location created after the last 3-hourly import) is fetched
@@ -37,7 +37,7 @@ SETTING_KEYS = ("k_h", "k_m", "k_l", "t_ref_hours")
 # For points without a scheduled import: the period of that import.
 FORECAST_MAX_AGE = timedelta(hours=3)
 NIGHTS = 7  # nights scored and shown; the forecast request is a day longer
-# F13: a night whose forecast covers less of the dark time than this is only approximate
+# A night whose forecast covers less of the dark time than this is only approximate
 FULL_WEATHER_SHARE = 0.9
 DEFAULT_BORTLE = 4  # for a point the user has no saved location at
 
@@ -54,7 +54,7 @@ def ephemeris() -> tuple[Timescale, SpiceKernel]:
 
 
 def coefficients(db: Session) -> Coefficients:
-    """F13 coefficients from `model_settings`; a missing key keeps the SPEC default."""
+    """Index coefficients from `model_settings`; a missing key keeps the default."""
     rows = db.execute(
         select(ModelSetting.key, ModelSetting.value).where(ModelSetting.key.in_(SETTING_KEYS))
     ).all()
@@ -127,7 +127,7 @@ def score_point(
     max_age: timedelta | None = None,
     fetch: bool = True,
 ) -> tuple[Coefficients, list[NightScore]]:
-    """F13 for the consecutive `evenings` at any point whose forecast cell is `cell`.
+    """Scores for the consecutive `evenings` at any point whose forecast cell is `cell`.
 
     `fetch=False` uses only the stored forecast (for nights no forecast can cover).
     """
@@ -162,7 +162,7 @@ def site(db: Session, user_id: int, cell: str) -> tuple[int, int]:
 def point_night(
     db: Session, user_id: int, lat: float, lon: float, evening: date, now: datetime
 ) -> tuple[NightScore, datetime | None, datetime | None]:
-    """F13 of one night at an arbitrary point, with the moonrise and moonset of that night."""
+    """Score of one night at an arbitrary point, with the moonrise and moonset of that night."""
     cell = grid_cell(lat, lon)
     bortle, elevation_m = site(db, user_id, cell)
     first = current_evening(now, lon)

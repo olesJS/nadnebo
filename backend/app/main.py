@@ -61,7 +61,7 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     # PostgreSQL text cannot hold NUL: reject it in any request text with 422, not 500.
     app.add_middleware(RejectNulMiddleware)
-    # SPEC §8: at most 5 login attempts per minute per IP.
+    # At most 5 login attempts per minute per IP.
     app.state.login_limiter = RateLimiter(limit=5, window_seconds=60)
 
     api = APIRouter(prefix=API_PREFIX)

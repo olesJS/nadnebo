@@ -1,12 +1,12 @@
-"""Night quality index (SPEC §5, F13).
+"""Night quality index.
 
 A night is the local-mean-solar-time window from noon to the next noon, so it never splits the
 dark period and needs no time-zone data. The window is sampled every 5 minutes (at the middle
-of each step); only samples of astronomical darkness (Sun centre below −18°, F7) count. Cloud
+of each step); only samples of astronomical darkness (Sun centre below −18°) count. Cloud
 cover comes from the hourly forecast nearest to each dark sample.
 
-The Moon (altitude and illuminated fraction) is computed with Skyfield and JPL DE421: the single
-runtime exception to "Skyfield only in tests" (SPEC §5, F13). The Sun stays on our own F7.
+The Moon (altitude and illuminated fraction) is computed with Skyfield and JPL DE421, the only
+runtime use of Skyfield. The Sun is computed by our own `sun` module.
 """
 
 from collections.abc import Mapping
@@ -33,7 +33,7 @@ MORNING_CUTOFF = timedelta(hours=6)
 
 @dataclass(frozen=True)
 class Coefficients:
-    """F13 coefficients; the defaults are the SPEC values, the live ones are in `model_settings`."""
+    """Index coefficients: defaults here, live values in `model_settings`."""
 
     k_h: float = 0.5
     k_m: float = 0.6
@@ -88,7 +88,6 @@ def _clamp01(x: float) -> float:
     return min(1.0, max(0.0, x))
 
 
-# F13
 def effective_cloud(low: ArrayLike, mid: ArrayLike, high: ArrayLike, k_h: float) -> Array:
     """C_eff = max(C_low, C_mid, k_h·C_high): high cirrus dims the sky less than low cloud.
 
@@ -103,7 +102,6 @@ def effective_cloud(low: ArrayLike, mid: ArrayLike, high: ArrayLike, k_h: float)
     )
 
 
-# F13
 def night_quality(
     mean_cloud_eff: float | None,
     moon_fraction: float,
@@ -131,7 +129,6 @@ def night_quality(
     return Quality(q=q, w_c=w_c, w_m=w_m, w_l=w_l, w_d=w_d)
 
 
-# F15
 def event_night_score(q: float, bright_passes: int) -> float:
     """score = 0.7·Q + 0.3·min(100, 20·P); Q in [0, 100], P = bright visible passes."""
     return 0.7 * q + 0.3 * min(100.0, 20.0 * bright_passes)
@@ -153,7 +150,6 @@ def night_window(evening: date, lon_deg: float) -> tuple[datetime, datetime]:
     return start, start + timedelta(days=1)
 
 
-# F7 + F6 → dark samples
 def dark_samples(
     evening: date, lat_deg: float, lon_deg: float, elevation_m: float
 ) -> list[datetime]:
@@ -182,7 +178,7 @@ def moon_state(
 ) -> tuple[Array, Array]:
     """Moon altitude (deg, apparent, no refraction) and illuminated fraction at `times`.
 
-    Skyfield + DE421 (the F13 exception). Returns two arrays of len(times).
+    Skyfield + DE421. Returns two arrays of len(times).
     """
     t = ts.from_datetimes(times)
     observer = eph["earth"] + wgs84.latlon(lat_deg, lon_deg, elevation_m=elevation_m)
@@ -191,7 +187,6 @@ def moon_state(
     return np.atleast_1d(alt.degrees), np.atleast_1d(np.asarray(fraction, dtype=np.float64))
 
 
-# F13 (Moon through Skyfield)
 def moon_crossings(
     evening: date,
     lat_deg: float,
@@ -234,7 +229,6 @@ def _effective(cloud: Cloud, k_h: float) -> float | None:
     return float(effective_cloud(cloud.low, cloud.mid, cloud.high, k_h))
 
 
-# F13
 def score_night(
     evening: date,
     lat_deg: float,
@@ -246,7 +240,7 @@ def score_night(
     ts: Timescale,
     eph: SpiceKernel,
 ) -> NightScore:
-    """F13 for one night. `clouds` maps whole UTC hours to the forecast for that hour."""
+    """Quality index of one night. `clouds` maps whole UTC hours to the forecast for that hour."""
     dark = dark_samples(evening, lat_deg, lon_deg, elevation_m)
     dark_hours = len(dark) * SAMPLE_STEP.total_seconds() / 3600.0
     if not dark:

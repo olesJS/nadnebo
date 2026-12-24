@@ -1,4 +1,4 @@
-"""Monthly club report as XLSX (SPEC §3 М10)."""
+"""Monthly club report as XLSX."""
 
 import re
 from datetime import UTC, datetime
@@ -107,7 +107,7 @@ def club_report(db: Session, club_id: int, month: str) -> tuple[bytes, str]:
             ]
         )
 
-    window = Range(start, end, bounds="[)")  # F14: overlap with the month
+    window = Range(start, end, bounds="[)")  # overlap with the month
     booking_rows: list[list] = []
     bookings = db.execute(
         select(GearBooking, ClubGear.name, User.display_name)

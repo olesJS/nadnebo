@@ -1,4 +1,4 @@
-"""Clubs: public catalogue, management by organizers, join requests (SPEC §3 М5)."""
+"""Clubs: public catalogue, management by organizers, join requests."""
 
 from datetime import date, time
 from typing import Annotated
@@ -75,7 +75,7 @@ def suggest_dates(
     start: time = time(20),
     end: time = time(23),
 ) -> list[SuggestedNight]:
-    """Nights of [from, to] ranked for an event at the point (F15), best first.
+    """Nights of [from, to] ranked for an event at the point, best first.
 
     `start`/`end` are the Kyiv wall-clock hours of the event. Nights that already started or lie
     beyond the 7-day forecast are left out.

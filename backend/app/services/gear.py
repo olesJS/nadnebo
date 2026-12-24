@@ -1,4 +1,4 @@
-"""Club gear and its bookings (SPEC §3 М6, F14).
+"""Club gear and its bookings.
 
 Overlapping active bookings are rejected by the database itself: the
 `ex_gear_bookings_no_overlap` EXCLUDE constraint on `gear_bookings`. The code does not
@@ -41,7 +41,7 @@ def _now() -> datetime:
 
 
 def _period(start: datetime, end: datetime) -> Range[datetime]:
-    return Range(start, end, bounds="[)")  # F14: half-open [s, e)
+    return Range(start, end, bounds="[)")  # half-open [s, e)
 
 
 # --- Gear (organizer CRUD) ---
@@ -155,7 +155,7 @@ def _organizer_ids(db: Session, club_id: int) -> list[int]:
 
 
 def _conflict(db: Session, gear_id: int, period: Range[datetime]) -> BookingOut | None:
-    """The active booking that the database found overlapping (F14), if it still exists."""
+    """The active booking that the database found overlapping, if it still exists."""
     booking = db.scalar(
         select(GearBooking)
         .where(

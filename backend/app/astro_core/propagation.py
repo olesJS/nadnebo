@@ -1,7 +1,7 @@
-"""SGP4 propagation and derived orbit parameters (SPEC §5, F1–F2).
+"""SGP4 propagation and derived orbit parameters.
 
-The ``sgp4`` library is the only third-party math used at runtime (F1). Output positions are
-TEME, km; times are given as a Julian date split into ``jd + fr`` days (F3).
+The ``sgp4`` library is the only third-party math used at runtime. Output positions are
+TEME, km; times are given as a Julian date split into ``jd + fr`` days.
 """
 
 from collections.abc import Mapping, Sequence
@@ -18,13 +18,12 @@ from app.astro_core.timescale import ensure_utc
 
 Array = NDArray[np.float64]
 
-# F1: never predict further than this from the current moment
+# Never predict further than this from the current moment
 MAX_HORIZON = timedelta(days=7)
-# F1: element sets older than this are flagged as stale
+# Element sets older than this are flagged as stale
 STALE_AFTER = timedelta(days=14)
 
 
-# F1
 def satrec_from_omm(fields: Mapping[str, Any]) -> Satrec:
     """Initialise an SGP4 model from a CelesTrak OMM record (JSON fields, WGS-72 constants)."""
     sat = Satrec()
@@ -32,13 +31,11 @@ def satrec_from_omm(fields: Mapping[str, Any]) -> Satrec:
     return sat
 
 
-# F1
 def is_stale(epoch: datetime, at: datetime) -> bool:
     """Whether elements with ``epoch`` are older than 14 days at moment ``at``."""
     return ensure_utc(at) - ensure_utc(epoch) > STALE_AFTER
 
 
-# F1
 def propagate_many(sats: Sequence[Satrec], jd: float, fr: ArrayLike) -> Array:
     """Positions of many satellites at many moments, vectorised with ``SatrecArray``.
 
@@ -53,7 +50,6 @@ def propagate_many(sats: Sequence[Satrec], jd: float, fr: ArrayLike) -> Array:
     return r
 
 
-# F1
 def propagate(sat: Satrec, jd: float, fr: ArrayLike) -> Array:
     """Positions of one satellite at moments ``jd + fr``: (n_time, 3) km TEME, NaN on error."""
     fr = np.ascontiguousarray(np.atleast_1d(fr), dtype=np.float64)
@@ -69,7 +65,6 @@ class OrbitParameters(NamedTuple):
     perigee_km: Array
 
 
-# F2
 def orbit_parameters(mean_motion: ArrayLike, eccentricity: ArrayLike) -> OrbitParameters:
     """Period, semi-major axis and apogee/perigee heights from OMM mean elements.
 

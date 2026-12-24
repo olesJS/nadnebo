@@ -35,7 +35,7 @@ def test_track_samples_and_angles(iss_pass) -> None:
     gaps = np.diff([x.timestamp() for x in t.times])
     assert np.all(gaps[:-1] == 10.0) and 0 < gaps[-1] <= 10.0
 
-    # Az/El agree with a direct recomputation (F1, F4, F6)
+    # Az/El agree with a direct recomputation
     jd, fr = julian_date(p.rise_at)
     fr_t = fr + np.array([(x - p.rise_at).total_seconds() for x in t.times]) / 86400.0
     az, el, _ = look_angles(teme_to_ecef(propagate(iss, jd, fr_t), gmst82(jd, fr_t)), LAT, LON, 0.0)

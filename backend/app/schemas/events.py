@@ -32,12 +32,12 @@ class EventUpdate(EventIn):
 
 
 class SuggestedNight(BaseModel):
-    """One candidate night for an event (F15)."""
+    """One candidate night for an event."""
 
     date: date  # evening
     starts_at: datetime  # event window of that night, UTC
     ends_at: datetime
-    q: float  # night quality F13
+    q: float  # night quality index
     weather_share: float  # share of the dark time covered by the forecast
     bright_passes: int  # P: visible passes brighter than 3.0 mag within the window
     score: float

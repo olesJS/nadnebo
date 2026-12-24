@@ -1,4 +1,4 @@
-"""Clubs and membership requests (SPEC §3 М5, §6 `clubs`, `club_members`)."""
+"""Clubs and membership requests."""
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -62,7 +62,7 @@ def _commit_unique_name(db: Session) -> None:
 
 
 def create_club(db: Session, data: ClubIn, user: User) -> Club:
-    """Create a club; its creator becomes the organizer (SPEC §2)."""
+    """Create a club; its creator becomes the organizer."""
     club = Club(created_by=user.id, **data.model_dump())
     db.add(club)
     try:

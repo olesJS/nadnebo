@@ -13,12 +13,11 @@ def test_accuracy_serves_the_committed_file(client: TestClient):
     checks = body["checks"]
     assert len(checks) >= 6
     ids = {c["id"] for c in checks}
-    # Az/El, rise/set, Sun, Earth shadow, β, stars (F12): the SPEC §5 "Accuracy" list.
     assert {"sat_el", "sat_az", "passes", "sun_azel", "shadow", "beta", "stars"} <= ids
     for c in checks:
         assert c["n"] > 0 and c["requirement"] > 0
         assert c["mean"] <= c["max"]
-        assert c["max"] < c["requirement"], c["name"]  # the committed numbers meet the SPEC
+        assert c["max"] < c["requirement"], c["name"]
 
 
 def test_accuracy_response_matches_file(client: TestClient):

@@ -76,7 +76,7 @@ def test_overlap_is_rejected_with_the_conflicting_booking(api: TestClient, db: S
 
 def test_adjacent_intervals_are_allowed(api: TestClient, db: Session) -> None:
     _, gear_id = setup_gear(api, db, "a@example.com", "b@example.com")
-    # F14: [18:00, 19:00) and [19:00, 20:00) share only the boundary point.
+    # [18:00, 19:00) and [19:00, 20:00) share only the boundary point.
     assert book(api, db, gear_id, "a@example.com", 18, 19).status_code == 201
     assert book(api, db, gear_id, "b@example.com", 19, 20).status_code == 201
     assert book(api, db, gear_id, "b@example.com", 17, 18).status_code == 201
